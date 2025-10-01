@@ -305,28 +305,47 @@ export function exportConsolidatedReportCard(
   results: ExamResult[],
   settings: ConsolidatedExportSettings
 ): boolean {
-  if (settings.reportType === "master") {
-    return exportMasterSheet(results, settings);
-  }
-  
-  const filteredResults = results.filter(
-    (r) => r.grade === settings.grade && r.examType === settings.examType
-  );
-
-  const subjectResultsMap = new Map<string, ExamResult>();
-  filteredResults.forEach((result) => {
-    if (result.subject && settings.subjects.includes(result.subject)) {
-      subjectResultsMap.set(result.subject, result);
+  try {
+    if (settings.reportType === "master") {
+      return exportMasterSheet(results, settings);
     }
-  });
+    
+    const filteredResults = results.filter(
+      (r) => r.grade === settings.grade && r.examType === settings.examType
+    );
 
-  const availableSubjects = settings.subjects.filter((subject) =>
-    subjectResultsMap.has(subject)
-  );
+    const isSpellingBee = settings.examType === "Spelling Bee";
+    const subjectResultsMap = new Map<string, ExamResult>();
+    const subjectLabelsMap = new Map<string, string>();
+    
+    if (isSpellingBee) {
+      // For Spelling Bee, include all results sorted by date and use unique ID as key
+      const sortedResults = filteredResults.sort((a, b) => 
+        new Date(a.date).getTime() - new Date(b.date).getTime()
+      );
+      sortedResults.forEach((result, index) => {
+        const uniqueKey = result.id;
+        const displayLabel = `Spelling Bee ${new Date(result.date).toLocaleDateString()}`;
+        subjectResultsMap.set(uniqueKey, result);
+        subjectLabelsMap.set(uniqueKey, displayLabel);
+      });
+    } else {
+      // For regular exams, filter by selected subjects
+      filteredResults.forEach((result) => {
+        if (result.subject && settings.subjects.includes(result.subject)) {
+          subjectResultsMap.set(result.subject, result);
+          subjectLabelsMap.set(result.subject, result.subject);
+        }
+      });
+    }
 
-  if (availableSubjects.length === 0) {
-    return false;
-  }
+    const availableSubjects = isSpellingBee
+      ? Array.from(subjectResultsMap.keys())
+      : settings.subjects.filter((subject) => subjectResultsMap.has(subject));
+
+    if (availableSubjects.length === 0) {
+      return false;
+    }
 
   const rows: string[][] = [];
 
@@ -337,10 +356,11 @@ export function exportConsolidatedReportCard(
 
   const headerRow: string[] = ["Student Name"];
   availableSubjects.forEach((subject) => {
-    if (settings.includeMarks) headerRow.push(`${subject} - Marks`);
-    if (settings.includePercentage) headerRow.push(`${subject} - %`);
-    if (settings.includeGrade) headerRow.push(`${subject} - Grade`);
-    if (settings.includePassFail) headerRow.push(`${subject} - Pass/Fail`);
+    const label = subjectLabelsMap.get(subject) || subject;
+    if (settings.includeMarks) headerRow.push(`${label} - Marks`);
+    if (settings.includePercentage) headerRow.push(`${label} - %`);
+    if (settings.includeGrade) headerRow.push(`${label} - Grade`);
+    if (settings.includePassFail) headerRow.push(`${label} - Pass/Fail`);
   });
   rows.push(headerRow);
 
@@ -399,7 +419,8 @@ export function exportConsolidatedReportCard(
 
   rows.push([]);
   rows.push(["Report generated on:", new Date().toLocaleDateString()]);
-  rows.push(["Subjects included:", availableSubjects.join(", ")]);
+  const subjectList = availableSubjects.map(s => subjectLabelsMap.get(s) ?? s).join(", ");
+  rows.push(["Subjects included:", subjectList]);
 
   const csvContent = rows
     .map((row) => row.map((cell) => `"${cell}"`).join(","))
@@ -421,6 +442,9 @@ export function exportConsolidatedReportCard(
   document.body.removeChild(link);
   
   return true;
+  } catch (error) {
+    return false;
+  }
 }
 
 export function exportMasterSheet(
@@ -431,16 +455,34 @@ export function exportMasterSheet(
     (r) => r.grade === settings.grade && r.examType === settings.examType
   );
 
+  const isSpellingBee = settings.examType === "Spelling Bee";
   const subjectResultsMap = new Map<string, ExamResult>();
-  filteredResults.forEach((result) => {
-    if (result.subject && settings.subjects.includes(result.subject)) {
-      subjectResultsMap.set(result.subject, result);
-    }
-  });
+  const subjectLabelsMap = new Map<string, string>();
+  
+  if (isSpellingBee) {
+    // For Spelling Bee, include all results sorted by date and use unique ID as key
+    const sortedResults = filteredResults.sort((a, b) => 
+      new Date(a.date).getTime() - new Date(b.date).getTime()
+    );
+    sortedResults.forEach((result, index) => {
+      const uniqueKey = result.id;
+      const displayLabel = `Spelling Bee ${new Date(result.date).toLocaleDateString()}`;
+      subjectResultsMap.set(uniqueKey, result);
+      subjectLabelsMap.set(uniqueKey, displayLabel);
+    });
+  } else {
+    // For regular exams, filter by selected subjects
+    filteredResults.forEach((result) => {
+      if (result.subject && settings.subjects.includes(result.subject)) {
+        subjectResultsMap.set(result.subject, result);
+        subjectLabelsMap.set(result.subject, result.subject);
+      }
+    });
+  }
 
-  const availableSubjects = settings.subjects.filter((subject) =>
-    subjectResultsMap.has(subject)
-  );
+  const availableSubjects = isSpellingBee 
+    ? Array.from(subjectResultsMap.keys())
+    : settings.subjects.filter((subject) => subjectResultsMap.has(subject));
 
   if (availableSubjects.length === 0) {
     return false;
@@ -561,7 +603,8 @@ export function exportMasterSheet(
   const headerRow: string[] = ["Student Name"];
   availableSubjects.forEach((subject) => {
     const result = subjectResultsMap.get(subject);
-    headerRow.push(`${subject} (/${result?.totalMarks || 0})`);
+    const label = subjectLabelsMap.get(subject) || subject;
+    headerRow.push(`${label} (/${result?.totalMarks || 0})`);
   });
   headerRow.push(`Total Obtained (/${combinedTotalMarks})`);
   headerRow.push("Grade");
@@ -593,7 +636,8 @@ export function exportMasterSheet(
 
   rows.push([]);
   rows.push(["Report generated on:", new Date().toLocaleDateString()]);
-  rows.push(["Subjects included:", availableSubjects.join(", ")]);
+  const subjectListMaster = availableSubjects.map(s => subjectLabelsMap.get(s) ?? s).join(", ");
+  rows.push(["Subjects included:", subjectListMaster]);
   rows.push(["Combined Total Marks:", combinedTotalMarks.toString()]);
 
   const csvContent = rows

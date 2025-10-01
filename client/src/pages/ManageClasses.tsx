@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Plus, Users, Trash2, Eye, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { getGradeLabel } from "@/lib/students";
 import type { Class } from "@shared/schema";
 import { AddClassDialog } from "@/components/AddClassDialog";
 import { ViewEditClassDialog } from "@/components/ViewEditClassDialog";
@@ -126,7 +127,7 @@ export default function ManageClasses() {
                 <div className="flex items-start justify-between mb-4">
                   <div>
                     <h3 className="text-lg font-semibold">
-                      {classItem.name ? `${classItem.grade} - ${classItem.name}` : classItem.grade}
+                      {getGradeLabel(classItem.grade, classItem.name)}
                     </h3>
                   </div>
                   <div className="flex gap-1">

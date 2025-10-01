@@ -66,12 +66,12 @@ function Navigation() {
 
   return (
     <nav className="border-b bg-card">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex items-center justify-between h-16 gap-4">
+          <div className="flex items-center gap-4 sm:gap-6 overflow-x-auto flex-shrink min-w-0">
             <Link
               href="/"
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md transition-colors ${
+              className={`flex items-center gap-1.5 px-2 py-1 rounded-md transition-colors whitespace-nowrap ${
                 isActive("/")
                   ? "bg-primary text-primary-foreground"
                   : "hover-elevate"
@@ -79,11 +79,11 @@ function Navigation() {
               data-testid="link-new-result"
             >
               <Plus className="h-4 w-4" />
-              <span className="font-medium">New Result</span>
+              <span className="font-medium text-sm">New Result</span>
             </Link>
             <Link
               href="/results"
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md transition-colors ${
+              className={`flex items-center gap-1.5 px-2 py-1 rounded-md transition-colors whitespace-nowrap ${
                 isActive("/results")
                   ? "bg-primary text-primary-foreground"
                   : "hover-elevate"
@@ -91,11 +91,11 @@ function Navigation() {
               data-testid="link-view-results"
             >
               <FileText className="h-4 w-4" />
-              <span className="font-medium">View Results</span>
+              <span className="font-medium text-sm">View Results</span>
             </Link>
             <Link
               href="/classes"
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md transition-colors ${
+              className={`flex items-center gap-1.5 px-2 py-1 rounded-md transition-colors whitespace-nowrap ${
                 isActive("/classes")
                   ? "bg-primary text-primary-foreground"
                   : "hover-elevate"
@@ -103,11 +103,11 @@ function Navigation() {
               data-testid="link-manage-classes"
             >
               <Users className="h-4 w-4" />
-              <span className="font-medium">Manage Classes</span>
+              <span className="font-medium text-sm">Manage Classes</span>
             </Link>
             <Link
               href="/schools"
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md transition-colors ${
+              className={`flex items-center gap-1.5 px-2 py-1 rounded-md transition-colors whitespace-nowrap ${
                 isActive("/schools")
                   ? "bg-primary text-primary-foreground"
                   : "hover-elevate"
@@ -115,11 +115,11 @@ function Navigation() {
               data-testid="link-manage-schools"
             >
               <School className="h-4 w-4" />
-              <span className="font-medium">Manage Schools</span>
+              <span className="font-medium text-sm">Manage Schools</span>
             </Link>
           </div>
-          <div className="flex items-center gap-4">
-            <div className="text-sm text-muted-foreground" data-testid="text-profile-info">
+          <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
+            <div className="hidden md:block text-sm text-muted-foreground" data-testid="text-profile-info">
               {selectedProfile.teacher.name} • {selectedProfile.school.name}
             </div>
             <Button
@@ -127,9 +127,21 @@ function Navigation() {
               size="sm"
               onClick={handleLogout}
               data-testid="button-change-profile"
+              className="hidden sm:flex"
             >
               <LogOut className="h-4 w-4 mr-2" />
               Change Profile
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={handleLogout}
+              data-testid="button-change-profile-mobile"
+              className="sm:hidden flex-shrink-0"
+              title="Change Profile"
+              aria-label="Change Profile"
+            >
+              <LogOut className="h-4 w-4" />
             </Button>
             <ThemeToggle />
           </div>

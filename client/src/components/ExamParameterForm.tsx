@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { GRADES, EXAM_TYPES, SUBJECTS } from "@/lib/students";
+import { GRADES, EXAM_TYPES, SUBJECTS, getGradeLabel } from "@/lib/students";
 import { Calendar, BookOpen, GraduationCap, Target, Users } from "lucide-react";
 import type { Class } from "@shared/schema";
 
@@ -144,7 +144,7 @@ export function ExamParameterForm({ onSubmit, schoolId }: ExamParameterFormProps
                     <SelectContent>
                       {filteredClasses.map((classItem) => (
                         <SelectItem key={classItem.id} value={classItem.id}>
-                          {classItem.name ? `${classItem.grade} - ${classItem.name}` : classItem.grade}
+                          {getGradeLabel(classItem.grade, classItem.name)}
                         </SelectItem>
                       ))}
                     </SelectContent>

@@ -47,3 +47,8 @@ export function calculateGrade(percentage: number): string {
 export function calculatePercentage(score: number, totalMarks: number): number {
   return Math.round((score / totalMarks) * 100);
 }
+
+export function getGradeLabel(grade: string, sectionName?: string | null): string {
+  const gradePrefix = grade === "Nursery" || grade === "Prep" ? grade : `Grade ${grade}`;
+  return sectionName ? `${gradePrefix} - ${sectionName}` : gradePrefix;
+}
