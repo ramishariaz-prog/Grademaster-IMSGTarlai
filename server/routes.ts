@@ -72,6 +72,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/classes/with-students", async (req, res) => {
     try {
       const { name, grade, students } = req.body;
+      
       const classValidated = insertClassSchema.parse({ name, grade });
       
       const studentsValidated = students.map((s: any) =>

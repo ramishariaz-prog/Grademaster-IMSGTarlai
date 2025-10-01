@@ -79,6 +79,11 @@ export function ExamParameterForm({ onSubmit }: ExamParameterFormProps) {
       if (form.getValues("classId") && !filteredClasses.find(c => c.id === form.getValues("classId"))) {
         form.setValue("classId", "");
       }
+    } else if (selectedGrade && filteredClasses.length === 0) {
+      // Clear classId if grade has no classes
+      if (form.getValues("classId")) {
+        form.setValue("classId", "");
+      }
     } else if (!selectedGrade) {
       form.setValue("classId", "");
     }
@@ -253,7 +258,18 @@ export function ExamParameterForm({ onSubmit }: ExamParameterFormProps) {
           />
         </div>
 
-        <Button type="submit" className="w-full md:w-auto" data-testid="button-generate-list">
+        {selectedGrade && filteredClasses.length === 0 && (
+          <p className="text-sm text-muted-foreground" data-testid="message-no-classes">
+            No classes available for {selectedGrade}. Please create a class first.
+          </p>
+        )}
+
+        <Button 
+          type="submit" 
+          className="w-full md:w-auto" 
+          data-testid="button-generate-list"
+          disabled={!selectedClassId || !selectedGrade}
+        >
           Generate Student List
         </Button>
       </form>
