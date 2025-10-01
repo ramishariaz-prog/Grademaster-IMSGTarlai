@@ -22,6 +22,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Plus, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { GRADES } from "@/lib/students";
 
 interface StudentInput {
   id: string;
@@ -128,16 +129,6 @@ export function AddClassDialog({ open, onOpenChange }: AddClassDialogProps) {
     });
   };
 
-  const grades = [
-    "Nursery",
-    "Prep",
-    "Grade 1",
-    "Grade 2",
-    "Grade 3",
-    "Grade 4",
-    "Grade 5",
-  ];
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" data-testid="dialog-add-class">
@@ -157,7 +148,7 @@ export function AddClassDialog({ open, onOpenChange }: AddClassDialogProps) {
                   <SelectValue placeholder="Select grade" />
                 </SelectTrigger>
                 <SelectContent>
-                  {grades.map((g) => (
+                  {GRADES.map((g) => (
                     <SelectItem key={g} value={g}>
                       {g}
                     </SelectItem>

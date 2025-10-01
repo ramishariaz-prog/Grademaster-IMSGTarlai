@@ -99,7 +99,7 @@ export function ExamParameterForm({ onSubmit }: ExamParameterFormProps) {
                     ) : (
                       classes.map((classItem) => (
                         <SelectItem key={classItem.id} value={classItem.id}>
-                          {classItem.name} (Grade {classItem.grade})
+                          {classItem.name ? `${classItem.name} (Grade ${classItem.grade})` : `Grade ${classItem.grade}`}
                         </SelectItem>
                       ))
                     )}
@@ -147,13 +147,13 @@ export function ExamParameterForm({ onSubmit }: ExamParameterFormProps) {
                 >
                   <FormControl>
                     <SelectTrigger data-testid="select-grade">
-                      <SelectValue placeholder={selectedClass ? selectedClass.grade : "Select grade"} />
+                      <SelectValue placeholder="Select grade" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
                     {GRADES.map((grade) => (
                       <SelectItem key={grade} value={grade}>
-                        Grade {grade}
+                        {grade}
                       </SelectItem>
                     ))}
                   </SelectContent>
