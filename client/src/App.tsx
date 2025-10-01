@@ -1,32 +1,64 @@
-import { Switch, Route, Link, useLocation } from "wouter";
+import { Switch, Route, Link, useLocation, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { SelectedProfileProvider, useSelectedProfile } from "@/contexts/SelectedProfileContext";
 import Home from "@/pages/Home";
 import ViewResults from "@/pages/ViewResults";
 import ManageClasses from "@/pages/ManageClasses";
+import SelectProfile from "@/pages/SelectProfile";
 import NotFound from "@/pages/not-found";
-import { Plus, FileText, Users } from "lucide-react";
+import { Plus, FileText, Users, LogOut } from "lucide-react";
 import { useEffect } from "react";
 import { posthog } from "@/lib/posthog";
+import { Button } from "@/components/ui/button";
+
+function ProtectedRoute({ component: Component, path }: { component: any; path: string }) {
+  const { selectedProfile } = useSelectedProfile();
+  
+  if (!selectedProfile) {
+    return <Redirect to="/select-profile" />;
+  }
+  
+  return <Component />;
+}
 
 function Router() {
+  const { selectedProfile } = useSelectedProfile();
+  
   return (
     <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/results" component={ViewResults} />
-      <Route path="/classes" component={ManageClasses} />
+      <Route path="/select-profile" component={SelectProfile} />
+      <Route path="/">
+        {() => <ProtectedRoute component={Home} path="/" />}
+      </Route>
+      <Route path="/results">
+        {() => <ProtectedRoute component={ViewResults} path="/results" />}
+      </Route>
+      <Route path="/classes">
+        {() => <ProtectedRoute component={ManageClasses} path="/classes" />}
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );
 }
 
 function Navigation() {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
+  const { selectedProfile, clearSelectedProfile } = useSelectedProfile();
 
   const isActive = (path: string) => location === path;
+
+  const handleLogout = () => {
+    clearSelectedProfile();
+    setLocation("/select-profile");
+  };
+
+  if (location === "/select-profile" || !selectedProfile) {
+    return null;
+  }
 
   return (
     <nav className="border-b bg-card">
@@ -70,14 +102,28 @@ function Navigation() {
               <span className="font-medium">Manage Classes</span>
             </Link>
           </div>
-          <ThemeToggle />
+          <div className="flex items-center gap-4">
+            <div className="text-sm text-muted-foreground" data-testid="text-profile-info">
+              {selectedProfile.teacher.name} • {selectedProfile.school.name}
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleLogout}
+              data-testid="button-change-profile"
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Change Profile
+            </Button>
+            <ThemeToggle />
+          </div>
         </div>
       </div>
     </nav>
   );
 }
 
-function App() {
+function AppContent() {
   const [location] = useLocation();
 
   useEffect(() => {
@@ -88,12 +134,20 @@ function App() {
   }, [location]);
 
   return (
+    <div className="min-h-screen bg-background">
+      <Navigation />
+      <Router />
+    </div>
+  );
+}
+
+function App() {
+  return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <div className="min-h-screen bg-background">
-          <Navigation />
-          <Router />
-        </div>
+        <SelectedProfileProvider>
+          <AppContent />
+        </SelectedProfileProvider>
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
