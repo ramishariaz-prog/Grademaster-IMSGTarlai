@@ -7,7 +7,13 @@ import {
   type InsertClass,
   students,
   type Student,
-  type InsertStudent
+  type InsertStudent,
+  schools,
+  type School,
+  type InsertSchool,
+  teachers,
+  type Teacher,
+  type InsertTeacher
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -31,6 +37,16 @@ export interface IStorage {
   getStudentsByClass(classId: string): Promise<Student[]>;
   updateStudent(id: string, student: Partial<InsertStudent>): Promise<Student | undefined>;
   deleteStudent(id: string): Promise<void>;
+  
+  getAllSchools(): Promise<School[]>;
+  createSchool(school: InsertSchool): Promise<School>;
+  getSchool(id: string): Promise<School | undefined>;
+  
+  getTeachersBySchool(schoolId: string): Promise<Teacher[]>;
+  createTeacher(teacher: InsertTeacher): Promise<Teacher>;
+  getTeacher(id: string): Promise<Teacher | undefined>;
+  
+  onboardSchool(schoolName: string, teacherName: string): Promise<{ school: School; teacher: Teacher }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -171,6 +187,69 @@ export class DatabaseStorage implements IStorage {
     await db
       .delete(students)
       .where(eq(students.id, id));
+  }
+
+  async getAllSchools(): Promise<School[]> {
+    return await db
+      .select()
+      .from(schools)
+      .orderBy(desc(schools.createdAt));
+  }
+
+  async createSchool(school: InsertSchool): Promise<School> {
+    const [created] = await db
+      .insert(schools)
+      .values(school)
+      .returning();
+    return created;
+  }
+
+  async getSchool(id: string): Promise<School | undefined> {
+    const [school] = await db
+      .select()
+      .from(schools)
+      .where(eq(schools.id, id));
+    return school;
+  }
+
+  async getTeachersBySchool(schoolId: string): Promise<Teacher[]> {
+    return await db
+      .select()
+      .from(teachers)
+      .where(eq(teachers.schoolId, schoolId))
+      .orderBy(desc(teachers.createdAt));
+  }
+
+  async createTeacher(teacher: InsertTeacher): Promise<Teacher> {
+    const [created] = await db
+      .insert(teachers)
+      .values(teacher)
+      .returning();
+    return created;
+  }
+
+  async getTeacher(id: string): Promise<Teacher | undefined> {
+    const [teacher] = await db
+      .select()
+      .from(teachers)
+      .where(eq(teachers.id, id));
+    return teacher;
+  }
+
+  async onboardSchool(schoolName: string, teacherName: string): Promise<{ school: School; teacher: Teacher }> {
+    return await db.transaction(async (tx) => {
+      const [createdSchool] = await tx
+        .insert(schools)
+        .values({ name: schoolName })
+        .returning();
+
+      const [createdTeacher] = await tx
+        .insert(teachers)
+        .values({ name: teacherName, schoolId: createdSchool.id })
+        .returning();
+
+      return { school: createdSchool, teacher: createdTeacher };
+    });
   }
 }
 

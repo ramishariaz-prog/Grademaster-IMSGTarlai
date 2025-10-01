@@ -1,7 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertExamResultSchema, insertClassSchema, insertStudentSchema } from "@shared/schema";
+import { insertExamResultSchema, insertClassSchema, insertStudentSchema, insertSchoolSchema, insertTeacherSchema } from "@shared/schema";
+import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/results", async (req, res) => {
@@ -187,6 +188,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/schools", async (req, res) => {
+    try {
+      const schools = await storage.getAllSchools();
+      res.json(schools);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/schools", async (req, res) => {
+    try {
+      const validatedData = insertSchoolSchema.parse(req.body);
+      const school = await storage.createSchool(validatedData);
+      res.json(school);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/schools/:id/teachers", async (req, res) => {
+    try {
+      const teachers = await storage.getTeachersBySchool(req.params.id);
+      res.json(teachers);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/teachers", async (req, res) => {
+    try {
+      const validatedData = insertTeacherSchema.parse(req.body);
+      const teacher = await storage.createTeacher(validatedData);
+      res.json(teacher);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  const onboardSchoolSchema = z.object({
+    schoolName: z.string().min(1),
+    teacherName: z.string().min(1),
+  });
+
+  app.post("/api/onboard", async (req, res) => {
+    try {
+      const { schoolName, teacherName } = onboardSchoolSchema.parse(req.body);
+      const result = await storage.onboardSchool(schoolName, teacherName);
+      res.json(result);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
     }
   });
 
