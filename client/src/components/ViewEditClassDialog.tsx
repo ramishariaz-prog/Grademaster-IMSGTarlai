@@ -44,7 +44,7 @@ export function ViewEditClassDialog({
   classId,
 }: ViewEditClassDialogProps) {
   const { toast } = useToast();
-  const [className, setClassName] = useState("");
+  const [sectionName, setSectionName] = useState("");
   const [students, setStudents] = useState<StudentInput[]>([]);
   const [studentsToDelete, setStudentsToDelete] = useState<string[]>([]);
 
@@ -60,7 +60,7 @@ export function ViewEditClassDialog({
 
   useEffect(() => {
     if (classData && existingStudents) {
-      setClassName(classData.name);
+      setSectionName(classData.name || "");
       setStudents(
         existingStudents.map((s) => ({
           id: s.id,
@@ -75,7 +75,7 @@ export function ViewEditClassDialog({
 
   const updateClassMutation = useMutation({
     mutationFn: async (data: {
-      name: string;
+      name: string | null;
       studentsToAdd: { name: string; rollNumber: string }[];
       studentsToUpdate: { id: string; name: string; rollNumber: string }[];
       studentsToDelete: string[];
@@ -130,7 +130,7 @@ export function ViewEditClassDialog({
   });
 
   const handleClose = () => {
-    setClassName("");
+    setSectionName("");
     setStudents([]);
     setStudentsToDelete([]);
     onOpenChange(false);
@@ -138,7 +138,8 @@ export function ViewEditClassDialog({
 
   const handleAddStudent = () => {
     const newId = `new-${Date.now()}`;
-    setStudents([...students, { id: newId, name: "", rollNumber: "", isNew: true }]);
+    const nextRollNumber = String(students.length + 1);
+    setStudents([...students, { id: newId, name: "", rollNumber: nextRollNumber, isNew: true }]);
   };
 
   const handleRemoveStudent = (id: string, isNew: boolean) => {
@@ -167,7 +168,7 @@ export function ViewEditClassDialog({
     const studentsToUpdate = students.filter((s) => !s.isNew);
 
     updateClassMutation.mutate({
-      name: className || "",
+      name: sectionName || null,
       studentsToAdd: studentsToAdd.map(({ name, rollNumber }) => ({
         name,
         rollNumber,
@@ -202,13 +203,13 @@ export function ViewEditClassDialog({
               <Input value={classData.grade} disabled data-testid="input-grade" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-class-name">Section/Class Name (Optional)</Label>
+              <Label htmlFor="edit-section-name">Section Name (Optional)</Label>
               <Input
-                id="edit-class-name"
-                placeholder="e.g., Section A"
-                value={className}
-                onChange={(e) => setClassName(e.target.value)}
-                data-testid="input-edit-class-name"
+                id="edit-section-name"
+                placeholder="e.g., A, B, C"
+                value={sectionName}
+                onChange={(e) => setSectionName(e.target.value)}
+                data-testid="input-edit-section-name"
               />
             </div>
           </div>

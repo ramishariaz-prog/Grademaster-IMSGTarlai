@@ -131,3 +131,273 @@ export async function exportResultToPDF(result: ExamResult) {
 
   doc.save(filename);
 }
+
+export interface ConsolidatedExportSettings {
+  reportType: "detailed" | "master";
+  format: "pdf" | "csv";
+  grade: string;
+  examType: string;
+  subjects: string[];
+  includeMarks: boolean;
+  includePercentage: boolean;
+  includeGrade: boolean;
+  includePassFail: boolean;
+}
+
+export async function exportConsolidatedReportCardToPDF(
+  results: ExamResult[],
+  settings: ConsolidatedExportSettings
+) {
+  const filteredResults = results.filter(
+    (r) => r.grade === settings.grade && r.examType === settings.examType
+  );
+
+  const subjectResultsMap = new Map<string, ExamResult>();
+  filteredResults.forEach((result) => {
+    if (result.subject && settings.subjects.includes(result.subject)) {
+      subjectResultsMap.set(result.subject, result);
+    }
+  });
+
+  const availableSubjects = settings.subjects.filter((subject) =>
+    subjectResultsMap.has(subject)
+  );
+
+  if (availableSubjects.length === 0) {
+    throw new Error("No results found for selected subjects");
+  }
+
+  const combinedTotalMarks = availableSubjects.reduce((sum, subject) => {
+    const result = subjectResultsMap.get(subject);
+    return sum + (result?.totalMarks || 0);
+  }, 0);
+
+  const allStudentIds = new Set<string>();
+  filteredResults.forEach((result) => {
+    Object.keys(result.studentScores).forEach((id) => allStudentIds.add(id));
+  });
+
+  const students: Student[] = await Promise.all(
+    Array.from(allStudentIds).map(async (id) => {
+      try {
+        const response = await fetch(`/api/students/${id}`);
+        if (!response.ok) return null;
+        return await response.json();
+      } catch {
+        return null;
+      }
+    })
+  ).then(results => results.filter((s): s is Student => s !== null));
+
+  const doc = new jsPDF("landscape");
+
+  doc.setFontSize(16);
+  doc.text(`${settings.reportType === "master" ? "Master Sheet" : "Detailed Report"}`, 14, 15);
+  
+  doc.setFontSize(11);
+  doc.text(`Grade: ${settings.grade}`, 14, 25);
+  doc.text(`Assessment Type: ${settings.examType}`, 14, 32);
+  doc.text(`Subjects: ${availableSubjects.join(", ")}`, 14, 39);
+
+  if (settings.reportType === "master") {
+    interface StudentMasterData {
+      id: string;
+      name: string;
+      subjectMarks: Record<string, number | string | null>;
+      totalObtained: number | null;
+      percentage: number | null;
+      grade: string | null;
+      performance: string;
+      position: number | null;
+    }
+
+    const studentMasterData: StudentMasterData[] = students.map((student) => {
+      const subjectMarks: Record<string, number | string | null> = {};
+      let totalObtained = 0;
+      let hasAnyAbsent = false;
+      let hasAnyNull = false;
+
+      availableSubjects.forEach((subject) => {
+        const result = subjectResultsMap.get(subject);
+        if (!result) {
+          subjectMarks[subject] = null;
+          hasAnyNull = true;
+          return;
+        }
+
+        const scoreData = result.studentScores[student.id];
+        if (!scoreData) {
+          subjectMarks[subject] = null;
+          hasAnyNull = true;
+          return;
+        }
+
+        if (scoreData.absent) {
+          subjectMarks[subject] = "Absent";
+          hasAnyAbsent = true;
+          return;
+        }
+
+        if (scoreData.score === null) {
+          subjectMarks[subject] = null;
+          hasAnyNull = true;
+          return;
+        }
+
+        subjectMarks[subject] = scoreData.score;
+        totalObtained += scoreData.score;
+      });
+
+      const finalTotalObtained = hasAnyAbsent || hasAnyNull ? null : totalObtained;
+      const percentage = finalTotalObtained !== null
+        ? calculatePercentage(finalTotalObtained, combinedTotalMarks)
+        : null;
+      const grade = percentage !== null ? calculateGrade(percentage) : null;
+
+      return {
+        id: student.id,
+        name: student.name,
+        subjectMarks,
+        totalObtained: finalTotalObtained,
+        percentage,
+        grade,
+        performance: "",
+        position: null,
+      };
+    });
+
+    const presentStudents = studentMasterData.filter(
+      (s) => s.totalObtained !== null
+    );
+
+    const sortedStudents = [...presentStudents].sort(
+      (a, b) => (b.totalObtained || 0) - (a.totalObtained || 0)
+    );
+
+    sortedStudents.forEach((student, index) => {
+      const matchingStudent = studentMasterData.find((s) => s.id === student.id);
+      if (matchingStudent) {
+        matchingStudent.position = index + 1;
+      }
+    });
+
+    if (presentStudents.length > 0) {
+      const averagePercentage =
+        presentStudents.reduce((sum, s) => sum + (s.percentage || 0), 0) /
+        presentStudents.length;
+
+      studentMasterData.forEach((student) => {
+        if (student.percentage !== null) {
+          if (student.percentage > averagePercentage) {
+            student.performance = "Above Average";
+          } else if (student.percentage < averagePercentage) {
+            student.performance = "Below Average";
+          } else {
+            student.performance = "Average";
+          }
+        } else {
+          student.performance = "-";
+        }
+      });
+    }
+
+    const headers = ["Student Name"];
+    availableSubjects.forEach((subject) => {
+      const result = subjectResultsMap.get(subject);
+      headers.push(`${subject}\n(/${result?.totalMarks || 0})`);
+    });
+    headers.push(`Total\n(/${combinedTotalMarks})`);
+    headers.push("Grade");
+    headers.push("Performance");
+    headers.push("Position");
+
+    const tableData = studentMasterData.map((student) => {
+      const row: any[] = [student.name];
+
+      availableSubjects.forEach((subject) => {
+        const mark = student.subjectMarks[subject];
+        row.push(mark === "Absent" ? "Absent" : mark === null ? "-" : mark.toString());
+      });
+
+      row.push(student.totalObtained !== null ? student.totalObtained.toString() : "-");
+      row.push(student.grade || "-");
+      row.push(student.performance || "-");
+      row.push(student.position !== null ? student.position.toString() : "-");
+
+      return row;
+    });
+
+    autoTable(doc, {
+      startY: 50,
+      head: [headers],
+      body: tableData,
+      theme: "striped",
+      headStyles: { fillColor: [66, 139, 202], fontSize: 9 },
+      styles: { fontSize: 8, cellPadding: 2 },
+    });
+  } else {
+    const headers = ["Student Name"];
+    availableSubjects.forEach((subject) => {
+      const params = [];
+      if (settings.includeMarks) params.push("Marks");
+      if (settings.includePercentage) params.push("%");
+      if (settings.includeGrade) params.push("Grade");
+      if (settings.includePassFail) params.push("P/F");
+      headers.push(`${subject}\n${params.join(", ")}`);
+    });
+
+    const tableData = students.map((student) => {
+      const row: any[] = [student.name];
+
+      availableSubjects.forEach((subject) => {
+        const result = subjectResultsMap.get(subject);
+        if (!result) {
+          row.push("-");
+          return;
+        }
+
+        const scoreData = result.studentScores[student.id];
+        if (!scoreData) {
+          row.push("-");
+          return;
+        }
+
+        if (scoreData.absent) {
+          row.push("Absent");
+          return;
+        }
+
+        if (scoreData.score === null) {
+          row.push("-");
+          return;
+        }
+
+        const percentage = calculatePercentage(scoreData.score, result.totalMarks);
+        const grade = calculateGrade(percentage);
+        const passFail = percentage >= 50 ? "Pass" : "Fail";
+
+        const cellParts = [];
+        if (settings.includeMarks) cellParts.push(`${scoreData.score}/${result.totalMarks}`);
+        if (settings.includePercentage) cellParts.push(`${percentage}%`);
+        if (settings.includeGrade) cellParts.push(grade);
+        if (settings.includePassFail) cellParts.push(passFail);
+
+        row.push(cellParts.join(" "));
+      });
+
+      return row;
+    });
+
+    autoTable(doc, {
+      startY: 50,
+      head: [headers],
+      body: tableData,
+      theme: "striped",
+      headStyles: { fillColor: [66, 139, 202], fontSize: 9 },
+      styles: { fontSize: 8, cellPadding: 2 },
+    });
+  }
+
+  const filename = `Consolidated_${settings.reportType}_${settings.grade}_${settings.examType}_${new Date().toISOString().split("T")[0]}.pdf`;
+  doc.save(filename);
+}

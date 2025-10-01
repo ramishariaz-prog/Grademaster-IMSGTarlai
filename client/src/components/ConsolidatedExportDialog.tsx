@@ -29,6 +29,7 @@ import { GRADES, EXAM_TYPES, SUBJECTS } from "@/lib/students";
 
 export interface ConsolidatedExportSettings {
   reportType: "detailed" | "master";
+  format: "pdf" | "csv";
   grade: string;
   examType: string;
   subjects: string[];
@@ -51,7 +52,8 @@ export function ConsolidatedExportDialog({
 }: ConsolidatedExportDialogProps) {
   const form = useForm<ConsolidatedExportSettings>({
     defaultValues: {
-      reportType: "detailed",
+      reportType: "master",
+      format: "pdf",
       grade: "",
       examType: "",
       subjects: [],
@@ -64,6 +66,7 @@ export function ConsolidatedExportDialog({
 
   const selectedSubjects = form.watch("subjects");
   const reportType = form.watch("reportType");
+  const format = form.watch("format");
 
   const handleSubjectToggle = (subject: string, checked: boolean) => {
     const currentSubjects = selectedSubjects;
@@ -99,52 +102,6 @@ export function ConsolidatedExportDialog({
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleExport)} className="space-y-6">
             <>
-            <div className="space-y-4">
-              <h4 className="font-medium text-sm">Report Type</h4>
-              <FormField
-                control={form.control}
-                name="reportType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        value={field.value}
-                        className="flex flex-col gap-3"
-                      >
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem
-                            value="detailed"
-                            id="report-detailed"
-                            data-testid="radio-report-detailed"
-                          />
-                          <label
-                            htmlFor="report-detailed"
-                            className="text-sm font-normal cursor-pointer"
-                          >
-                            <span className="font-medium">Detailed Report</span> - Shows selected parameters (marks, percentage, grade, pass/fail) for each subject
-                          </label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem
-                            value="master"
-                            id="report-master"
-                            data-testid="radio-report-master"
-                          />
-                          <label
-                            htmlFor="report-master"
-                            className="text-sm font-normal cursor-pointer"
-                          >
-                            <span className="font-medium">Master Sheet</span> - Shows only marks per subject, combined total, obtained marks, grade, performance, and position
-                          </label>
-                        </div>
-                      </RadioGroup>
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-            </div>
-
             <div className="space-y-4">
               <h4 className="font-medium text-sm">Basic Filters</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -311,6 +268,59 @@ export function ConsolidatedExportDialog({
             </div>
             )}
 
+            <div className="space-y-4">
+              <h4 className="font-medium text-sm">Export Options</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="reportType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Report Type</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        value={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger data-testid="consolidated-select-report-type">
+                            <SelectValue placeholder="Select report type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="master">Master Sheet</SelectItem>
+                          <SelectItem value="detailed">Detailed Report</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="format"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Format</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        value={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger data-testid="consolidated-select-format">
+                            <SelectValue placeholder="Select format" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="pdf">PDF</SelectItem>
+                          <SelectItem value="csv">Excel (CSV)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+
             <DialogFooter>
               <Button
                 type="button"
@@ -330,7 +340,7 @@ export function ConsolidatedExportDialog({
                 data-testid="button-confirm-consolidated-export"
               >
                 <Download className="h-4 w-4 mr-2" />
-                Export CSV
+                Export {format === "pdf" ? "PDF" : "CSV"}
               </Button>
             </DialogFooter>
             </>

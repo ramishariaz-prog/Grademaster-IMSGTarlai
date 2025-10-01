@@ -9,7 +9,7 @@ import { FileText, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { exportResultToCSV, exportConsolidatedReportCard } from "@/lib/csvExport";
-import { exportResultToPDF } from "@/lib/pdfExport";
+import { exportResultToPDF, exportConsolidatedReportCardToPDF } from "@/lib/pdfExport";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -170,17 +170,33 @@ export default function ViewResults() {
     setExportDialogOpen(true);
   };
 
-  const handleExportWithSettings = (settings: ConsolidatedExportSettings) => {
-    const success = exportConsolidatedReportCard(parsedResults, settings);
-    if (success) {
-      toast({
-        title: "Export successful",
-        description: `Consolidated report card exported successfully`,
-      });
-    } else {
+  const handleExportWithSettings = async (settings: ConsolidatedExportSettings) => {
+    try {
+      if (settings.format === "pdf") {
+        await exportConsolidatedReportCardToPDF(parsedResults, settings);
+        toast({
+          title: "Export successful",
+          description: "Consolidated report exported to PDF file",
+        });
+      } else {
+        const success = exportConsolidatedReportCard(parsedResults, settings);
+        if (success) {
+          toast({
+            title: "Export successful",
+            description: `Consolidated report card exported to CSV successfully`,
+          });
+        } else {
+          toast({
+            title: "Export failed",
+            description: "No results found for the selected grade, assessment type, and subjects. Please add results for these criteria first.",
+            variant: "destructive",
+          });
+        }
+      }
+    } catch (error) {
       toast({
         title: "Export failed",
-        description: "No results found for the selected grade, assessment type, and subjects. Please add results for these criteria first.",
+        description: "Failed to export consolidated report. Please try again.",
         variant: "destructive",
       });
     }

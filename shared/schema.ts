@@ -38,7 +38,7 @@ export type User = typeof users.$inferSelect;
 
 export const classes = pgTable("classes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  name: text("name").notNull(),
+  name: text("name"),
   grade: text("grade").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 });

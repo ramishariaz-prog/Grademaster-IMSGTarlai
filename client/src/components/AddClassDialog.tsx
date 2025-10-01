@@ -37,15 +37,15 @@ interface AddClassDialogProps {
 
 export function AddClassDialog({ open, onOpenChange }: AddClassDialogProps) {
   const { toast } = useToast();
-  const [className, setClassName] = useState("");
+  const [sectionName, setSectionName] = useState("");
   const [grade, setGrade] = useState("");
   const [students, setStudents] = useState<StudentInput[]>([
-    { id: "1", name: "", rollNumber: "" },
+    { id: "1", name: "", rollNumber: "1" },
   ]);
 
   const createClassMutation = useMutation({
     mutationFn: async (data: {
-      name: string;
+      name: string | null;
       grade: string;
       students: { name: string; rollNumber: string }[];
     }) => {
@@ -75,15 +75,16 @@ export function AddClassDialog({ open, onOpenChange }: AddClassDialogProps) {
   });
 
   const handleClose = () => {
-    setClassName("");
+    setSectionName("");
     setGrade("");
-    setStudents([{ id: "1", name: "", rollNumber: "" }]);
+    setStudents([{ id: "1", name: "", rollNumber: "1" }]);
     onOpenChange(false);
   };
 
   const handleAddStudent = () => {
     const newId = String(students.length + 1);
-    setStudents([...students, { id: newId, name: "", rollNumber: "" }]);
+    const nextRollNumber = String(students.length + 1);
+    setStudents([...students, { id: newId, name: "", rollNumber: nextRollNumber }]);
   };
 
   const handleRemoveStudent = (id: string) => {
@@ -123,7 +124,7 @@ export function AddClassDialog({ open, onOpenChange }: AddClassDialogProps) {
     }
 
     createClassMutation.mutate({
-      name: className || "",
+      name: sectionName || null,
       grade,
       students: validStudents,
     });
@@ -157,13 +158,13 @@ export function AddClassDialog({ open, onOpenChange }: AddClassDialogProps) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="class-name">Section/Class Name (Optional)</Label>
+              <Label htmlFor="section-name">Section Name (Optional)</Label>
               <Input
-                id="class-name"
-                placeholder="e.g., Section A"
-                value={className}
-                onChange={(e) => setClassName(e.target.value)}
-                data-testid="input-class-name"
+                id="section-name"
+                placeholder="e.g., A, B, C"
+                value={sectionName}
+                onChange={(e) => setSectionName(e.target.value)}
+                data-testid="input-section-name"
               />
             </div>
           </div>
