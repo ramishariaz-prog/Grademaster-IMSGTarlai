@@ -17,8 +17,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/results", async (req, res) => {
     try {
       const results = await storage.getAllExamResults();
+      console.log("GET /api/results - Found", results.length, "results");
       res.json(results);
     } catch (error: any) {
+      console.error("GET /api/results error:", error);
       res.status(500).json({ error: error.message });
     }
   });
