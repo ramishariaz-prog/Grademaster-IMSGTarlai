@@ -67,6 +67,8 @@ export function ConsolidatedExportDialog({
   const selectedSubjects = form.watch("subjects");
   const reportType = form.watch("reportType");
   const format = form.watch("format");
+  const examType = form.watch("examType");
+  const isSpellingBee = examType === "Spelling Bee";
 
   const handleSubjectToggle = (subject: string, checked: boolean) => {
     const currentSubjects = selectedSubjects;
@@ -78,7 +80,8 @@ export function ConsolidatedExportDialog({
   };
 
   const handleExport = (data: ConsolidatedExportSettings) => {
-    if (!data.grade || !data.examType || data.subjects.length === 0) {
+    const isSpellingBeeExport = data.examType === "Spelling Bee";
+    if (!data.grade || !data.examType || (!isSpellingBeeExport && data.subjects.length === 0)) {
       return;
     }
     onExport(data);
@@ -161,33 +164,35 @@ export function ConsolidatedExportDialog({
               </div>
             </div>
 
-            <div className="space-y-4">
-              <h4 className="font-medium text-sm">Select Subjects *</h4>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {SUBJECTS.map((subject) => (
-                  <div
-                    key={subject}
-                    className="flex items-center space-x-2 space-y-0"
-                  >
-                    <Checkbox
-                      checked={selectedSubjects.includes(subject)}
-                      onCheckedChange={(checked) =>
-                        handleSubjectToggle(subject, checked as boolean)
-                      }
-                      data-testid={`consolidated-checkbox-subject-${subject.toLowerCase().replace(/\s+/g, "-")}`}
-                    />
-                    <label className="text-sm font-normal cursor-pointer">
-                      {subject}
-                    </label>
-                  </div>
-                ))}
+            {!isSpellingBee && (
+              <div className="space-y-4">
+                <h4 className="font-medium text-sm">Select Subjects *</h4>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  {SUBJECTS.map((subject) => (
+                    <div
+                      key={subject}
+                      className="flex items-center space-x-2 space-y-0"
+                    >
+                      <Checkbox
+                        checked={selectedSubjects.includes(subject)}
+                        onCheckedChange={(checked) =>
+                          handleSubjectToggle(subject, checked as boolean)
+                        }
+                        data-testid={`consolidated-checkbox-subject-${subject.toLowerCase().replace(/\s+/g, "-")}`}
+                      />
+                      <label className="text-sm font-normal cursor-pointer">
+                        {subject}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+                {selectedSubjects.length === 0 && (
+                  <p className="text-sm text-destructive">
+                    Please select at least one subject
+                  </p>
+                )}
               </div>
-              {selectedSubjects.length === 0 && (
-                <p className="text-sm text-destructive">
-                  Please select at least one subject
-                </p>
-              )}
-            </div>
+            )}
 
             {reportType === "detailed" && (
               <div className="space-y-4">
@@ -335,7 +340,7 @@ export function ConsolidatedExportDialog({
                 disabled={
                   !form.watch("grade") ||
                   !form.watch("examType") ||
-                  selectedSubjects.length === 0
+                  (!isSpellingBee && selectedSubjects.length === 0)
                 }
                 data-testid="button-confirm-consolidated-export"
               >

@@ -126,7 +126,7 @@ export default function ManageClasses() {
                 <div className="flex items-start justify-between mb-4">
                   <div>
                     <h3 className="text-lg font-semibold">
-                      {classItem.name ? `${classItem.grade} Section ${classItem.name}` : classItem.grade}
+                      {classItem.name ? `${classItem.grade} - ${classItem.name}` : classItem.grade}
                     </h3>
                   </div>
                   <div className="flex gap-1">

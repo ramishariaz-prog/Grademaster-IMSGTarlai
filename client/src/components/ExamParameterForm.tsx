@@ -144,7 +144,7 @@ export function ExamParameterForm({ onSubmit, schoolId }: ExamParameterFormProps
                     <SelectContent>
                       {filteredClasses.map((classItem) => (
                         <SelectItem key={classItem.id} value={classItem.id}>
-                          {classItem.name ? `Section ${classItem.name}` : classItem.grade}
+                          {classItem.name ? `${classItem.grade} - ${classItem.name}` : classItem.grade}
                         </SelectItem>
                       ))}
                     </SelectContent>
