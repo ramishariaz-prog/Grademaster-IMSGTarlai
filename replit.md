@@ -1,0 +1,153 @@
+# Teacher Result Compilation Tool
+
+## Overview
+
+The Teacher Result Compilation Tool is a web-based application designed to help teachers efficiently manage and compile student exam results. The application enables teachers to input exam parameters, record student scores, view historical results, and export data in various formats. Built with a focus on simplicity and clarity, the tool streamlines the workflow of result management for educational institutions.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Framework & Build System**
+- **React + TypeScript**: Component-based UI with type safety
+- **Vite**: Fast development server and optimized production builds
+- **Wouter**: Lightweight client-side routing (replacing React Router)
+
+**UI Component System**
+- **shadcn/ui**: Radix UI primitives with Tailwind CSS styling
+- **Design System**: Material Design principles adapted for educational context
+- **Theme Support**: Light/dark mode with CSS custom properties
+- **Typography**: Inter font for UI, JetBrains Mono for numeric data
+
+**State Management**
+- **TanStack Query (React Query)**: Server state management, caching, and synchronization
+- **React Hook Form**: Form state management with Zod validation
+- **Local State**: React hooks for component-level state
+
+**Key Features Implementation**
+- Form-based exam parameter input (date, grade, exam type, subject, total marks)
+- Dynamic student score entry with absent/present tracking
+- Results filtering and search functionality
+- Detailed result views with ranking and grading
+- CSV export functionality for individual and bulk results
+
+### Backend Architecture
+
+**Server Framework**
+- **Express.js**: HTTP server with middleware-based request handling
+- **TypeScript**: Type-safe server-side code
+- **RESTful API**: Standard HTTP methods for CRUD operations
+
+**API Endpoints**
+- `POST /api/results` - Create new exam result
+- `GET /api/results` - Retrieve all exam results
+- `GET /api/results/:id` - Retrieve specific exam result
+- `PUT /api/results/:id` - Update exam result
+- `DELETE /api/results/:id` - Delete exam result (implemented in storage layer)
+
+**Architecture Patterns**
+- **Storage Interface Pattern**: `IStorage` interface abstracts database operations, allowing easy swapping of storage implementations
+- **Request Validation**: Zod schemas validate incoming data before database operations
+- **Error Handling**: Centralized error handling middleware
+- **Logging**: Request/response logging for API endpoints
+
+### Data Storage
+
+**Database Solution**
+- **PostgreSQL**: Primary relational database via Neon serverless
+- **Drizzle ORM**: Type-safe database queries and migrations
+- **Connection Pooling**: Efficient database connection management
+
+**Schema Design**
+
+*exam_results table*:
+- `id` (UUID): Primary key
+- `date` (text): Exam date
+- `grade` (text): Student grade/class level
+- `examType` (text): Type of examination
+- `subject` (text, optional): Subject name
+- `totalMarks` (integer): Maximum possible marks
+- `studentScores` (text/JSON): Serialized student score data with structure: `{studentId: {score: number|null, absent: boolean}}`
+- `createdAt` (timestamp): Record creation timestamp
+
+*users table* (authentication placeholder):
+- `id` (UUID): Primary key
+- `username` (text, unique): User login name
+- `password` (text): Hashed password
+
+**Data Model Decisions**
+- **JSON Storage for Student Scores**: Chosen for flexibility in handling variable numbers of students and to avoid complex joins. The `studentScores` field stores a JSON object mapping student IDs to their score data.
+- **Normalized Exam Metadata**: Exam parameters stored as separate fields for efficient filtering and querying.
+
+### Application Data Flow
+
+1. **Result Creation Flow**:
+   - User fills exam parameter form → Validation → Student list generated
+   - User enters scores per student → Local state management
+   - Save action → POST request with validated data → Database insert → Confirmation
+
+2. **Result Viewing Flow**:
+   - Page load → GET request → Database query (ordered by date) → Parse JSON scores → Display in table
+   - Filter application → Client-side filtering of cached data
+   - Detail view → Modal with calculated rankings and grades
+
+3. **Export Flow**:
+   - Export action → Retrieve result data → Calculate derived metrics (percentage, grade, position) → Generate CSV → Download
+
+### External Dependencies
+
+**Build & Development Tools**
+- **Vite**: Development server and build tool
+- **PostCSS & Autoprefixer**: CSS processing
+- **Tailwind CSS**: Utility-first CSS framework
+- **ESBuild**: Server-side bundling for production
+
+**UI Component Libraries**
+- **Radix UI**: Accessible component primitives (dialogs, dropdowns, forms, etc.)
+- **Lucide React**: Icon library
+- **class-variance-authority**: Component variant management
+- **cmdk**: Command palette component
+
+**Form & Validation**
+- **React Hook Form**: Form state management
+- **Zod**: Schema validation
+- **@hookform/resolvers**: Integration between React Hook Form and Zod
+- **drizzle-zod**: Drizzle schema to Zod schema conversion
+
+**Data Fetching & State**
+- **TanStack Query**: Server state management
+- **date-fns**: Date formatting and manipulation
+
+**Database & Backend**
+- **@neondatabase/serverless**: Serverless PostgreSQL client
+- **Drizzle ORM**: Type-safe ORM with migration support
+- **ws**: WebSocket library for Neon database connections
+
+**Utilities**
+- **clsx & tailwind-merge**: Conditional className construction
+- **nanoid**: Unique ID generation
+
+**Replit-Specific**
+- **@replit/vite-plugin-runtime-error-modal**: Development error overlay
+- **@replit/vite-plugin-cartographer**: Replit integration
+- **@replit/vite-plugin-dev-banner**: Development banner
+
+### Configuration & Environment
+
+**Required Environment Variables**
+- `DATABASE_URL`: PostgreSQL connection string (provisioned by Replit or Neon)
+
+**Build Scripts**
+- `dev`: Development mode with tsx watch
+- `build`: Production build (Vite frontend + ESBuild backend)
+- `start`: Production server
+- `db:push`: Push schema changes to database
+
+**Path Aliases**
+- `@/*` → `client/src/*`
+- `@shared/*` → `shared/*`
+- `@assets/*` → `attached_assets/*`
