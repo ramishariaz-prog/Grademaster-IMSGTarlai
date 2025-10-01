@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -19,7 +20,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { GRADES, EXAM_TYPES, SUBJECTS } from "@/lib/students";
-import { Calendar, BookOpen, GraduationCap, Target } from "lucide-react";
+import { Calendar, BookOpen, GraduationCap, Target, Users } from "lucide-react";
+import type { Class } from "@shared/schema";
 
 const formSchema = z.object({
   date: z.string().min(1, "Date is required"),
@@ -27,6 +29,7 @@ const formSchema = z.object({
   examType: z.string().min(1, "Exam type is required"),
   subject: z.string().optional(),
   totalMarks: z.string().min(1, "Total marks is required"),
+  classId: z.string().min(1, "Class is required"),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -36,6 +39,10 @@ interface ExamParameterFormProps {
 }
 
 export function ExamParameterForm({ onSubmit }: ExamParameterFormProps) {
+  const { data: classes = [], isLoading: isLoadingClasses } = useQuery<Class[]>({
+    queryKey: ["/api/classes"],
+  });
+
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -44,6 +51,7 @@ export function ExamParameterForm({ onSubmit }: ExamParameterFormProps) {
       examType: "",
       subject: "",
       totalMarks: "",
+      classId: "",
     },
   });
 
@@ -54,6 +62,44 @@ export function ExamParameterForm({ onSubmit }: ExamParameterFormProps) {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <FormField
+            control={form.control}
+            name="classId"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="flex items-center gap-2">
+                  <Users className="h-4 w-4" />
+                  Class
+                </FormLabel>
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <FormControl>
+                    <SelectTrigger data-testid="select-class">
+                      <SelectValue placeholder="Select class" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {isLoadingClasses ? (
+                      <SelectItem value="loading" disabled>
+                        Loading classes...
+                      </SelectItem>
+                    ) : classes.length === 0 ? (
+                      <SelectItem value="empty" disabled>
+                        No classes available
+                      </SelectItem>
+                    ) : (
+                      classes.map((classItem) => (
+                        <SelectItem key={classItem.id} value={classItem.id}>
+                          {classItem.name} (Grade {classItem.grade})
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
           <FormField
             control={form.control}
             name="date"

@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { ExamParameterForm } from "@/components/ExamParameterForm";
 import { StudentScoresList, type StudentScoreData } from "@/components/StudentScoresList";
-import { PAKISTANI_STUDENTS } from "@/lib/students";
 import { useToast } from "@/hooks/use-toast";
-import { BookOpen } from "lucide-react";
+import { BookOpen, ArrowUpDown, SortAsc } from "lucide-react";
+import type { Student } from "@shared/schema";
 
 interface ExamParameters {
   date: string;
@@ -12,12 +14,27 @@ interface ExamParameters {
   examType: string;
   subject?: string;
   totalMarks: string;
+  classId: string;
 }
 
 export default function Home() {
   const [examParams, setExamParams] = useState<ExamParameters | null>(null);
   const [scores, setScores] = useState<Record<string, StudentScoreData>>({});
+  const [sortBy, setSortBy] = useState<"roll" | "name">("roll");
   const { toast } = useToast();
+
+  const { data: students = [], isLoading: isLoadingStudents } = useQuery<Student[]>({
+    queryKey: ["/api/students/class", examParams?.classId],
+    enabled: !!examParams?.classId,
+  });
+
+  const sortedStudents = [...students].sort((a, b) => {
+    if (sortBy === "roll") {
+      return a.rollNumber.localeCompare(b.rollNumber, undefined, { numeric: true });
+    } else {
+      return a.name.localeCompare(b.name);
+    }
+  });
 
   const handleParameterSubmit = (data: ExamParameters) => {
     setExamParams(data);
@@ -128,13 +145,49 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-              <StudentScoresList
-                students={PAKISTANI_STUDENTS}
-                totalMarks={parseInt(examParams.totalMarks)}
-                scores={scores}
-                onScoreChange={handleScoreChange}
-                onSave={handleSaveResults}
-              />
+
+              {isLoadingStudents ? (
+                <div className="text-center py-8">
+                  <p className="text-muted-foreground">Loading students...</p>
+                </div>
+              ) : students.length === 0 ? (
+                <div className="text-center py-8">
+                  <p className="text-muted-foreground">
+                    No students found in this class.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2 mb-4">
+                    <span className="text-sm text-muted-foreground">Sort by:</span>
+                    <Button
+                      variant={sortBy === "roll" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setSortBy("roll")}
+                      data-testid="button-sort-roll"
+                    >
+                      <ArrowUpDown className="h-4 w-4 mr-2" />
+                      Roll Number
+                    </Button>
+                    <Button
+                      variant={sortBy === "name" ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => setSortBy("name")}
+                      data-testid="button-sort-name"
+                    >
+                      <SortAsc className="h-4 w-4 mr-2" />
+                      Alphabetical
+                    </Button>
+                  </div>
+                  <StudentScoresList
+                    students={sortedStudents}
+                    totalMarks={parseInt(examParams.totalMarks)}
+                    scores={scores}
+                    onScoreChange={handleScoreChange}
+                    onSave={handleSaveResults}
+                  />
+                </>
+              )}
             </Card>
           </div>
         )}
