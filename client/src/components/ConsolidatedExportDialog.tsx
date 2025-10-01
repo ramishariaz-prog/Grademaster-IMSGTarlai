@@ -71,7 +71,7 @@ export function ConsolidatedExportDialog({
   };
 
   const handleExport = (data: ConsolidatedExportSettings) => {
-    if (data.subjects.length === 0) {
+    if (!data.grade || !data.examType || data.subjects.length === 0) {
       return;
     }
     onExport(data);

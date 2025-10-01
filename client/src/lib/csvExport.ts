@@ -303,7 +303,7 @@ export interface ConsolidatedExportSettings {
 export function exportConsolidatedReportCard(
   results: ExamResult[],
   settings: ConsolidatedExportSettings
-): void {
+): boolean {
   const filteredResults = results.filter(
     (r) => r.grade === settings.grade && r.examType === settings.examType
   );
@@ -320,7 +320,7 @@ export function exportConsolidatedReportCard(
   );
 
   if (availableSubjects.length === 0) {
-    return;
+    return false;
   }
 
   const rows: string[][] = [];
@@ -414,4 +414,6 @@ export function exportConsolidatedReportCard(
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  
+  return true;
 }

@@ -3,12 +3,12 @@ import { Card } from "@/components/ui/card";
 import { ResultsFilter } from "@/components/ResultsFilter";
 import { ResultsTable, type StudentScoreData } from "@/components/ResultsTable";
 import { DetailedResultView } from "@/components/DetailedResultView";
-import { ExportDialog } from "@/components/ExportDialog";
+import { ConsolidatedExportDialog, type ConsolidatedExportSettings } from "@/components/ConsolidatedExportDialog";
 import { useToast } from "@/hooks/use-toast";
 import { FileText, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
-import { exportResultToCSV, exportAllResultsToCSV, type ExportSettings } from "@/lib/csvExport";
+import { exportResultToCSV, exportConsolidatedReportCard } from "@/lib/csvExport";
 
 interface ExamResult {
   id: string;
@@ -122,12 +122,20 @@ export default function ViewResults() {
     setExportDialogOpen(true);
   };
 
-  const handleExportWithSettings = (settings: ExportSettings) => {
-    exportAllResultsToCSV(filteredResults, settings);
-    toast({
-      title: "Export successful",
-      description: `Exported ${filteredResults.length} result(s) to CSV file`,
-    });
+  const handleExportWithSettings = (settings: ConsolidatedExportSettings) => {
+    const success = exportConsolidatedReportCard(parsedResults, settings);
+    if (success) {
+      toast({
+        title: "Export successful",
+        description: `Consolidated report card exported successfully`,
+      });
+    } else {
+      toast({
+        title: "Export failed",
+        description: "No results found for the selected grade, assessment type, and subjects. Please add results for these criteria first.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -144,9 +152,9 @@ export default function ViewResults() {
                 </p>
               </div>
             </div>
-            <Button onClick={handleExportAll} data-testid="button-export-all">
+            <Button onClick={handleExportAll} data-testid="button-export-consolidated">
               <Download className="h-4 w-4 mr-2" />
-              Export All
+              Export Consolidated
             </Button>
           </div>
         </div>
@@ -181,7 +189,7 @@ export default function ViewResults() {
           }}
         />
 
-        <ExportDialog
+        <ConsolidatedExportDialog
           open={exportDialogOpen}
           onOpenChange={setExportDialogOpen}
           onExport={handleExportWithSettings}
