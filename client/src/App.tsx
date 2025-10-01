@@ -10,7 +10,7 @@ import ManageClasses from "@/pages/ManageClasses";
 import NotFound from "@/pages/not-found";
 import { Plus, FileText, Users } from "lucide-react";
 import { useEffect } from "react";
-import { initPostHog } from "@/lib/posthog";
+import { posthog } from "@/lib/posthog";
 
 function Router() {
   return (
@@ -78,9 +78,14 @@ function Navigation() {
 }
 
 function App() {
+  const [location] = useLocation();
+
   useEffect(() => {
-    initPostHog();
-  }, []);
+    posthog.capture('$pageview', {
+      $current_url: window.location.origin + window.location.pathname,
+      $pathname: window.location.pathname,
+    });
+  }, [location]);
 
   return (
     <QueryClientProvider client={queryClient}>
