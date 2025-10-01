@@ -8,9 +8,10 @@ import { SelectedProfileProvider, useSelectedProfile } from "@/contexts/Selected
 import Home from "@/pages/Home";
 import ViewResults from "@/pages/ViewResults";
 import ManageClasses from "@/pages/ManageClasses";
+import ManageSchools from "@/pages/ManageSchools";
 import SelectProfile from "@/pages/SelectProfile";
 import NotFound from "@/pages/not-found";
-import { Plus, FileText, Users, LogOut } from "lucide-react";
+import { Plus, FileText, Users, School, LogOut } from "lucide-react";
 import { useEffect } from "react";
 import { posthog } from "@/lib/posthog";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,9 @@ function Router() {
       </Route>
       <Route path="/classes">
         {() => <ProtectedRoute component={ManageClasses} path="/classes" />}
+      </Route>
+      <Route path="/schools">
+        {() => <ProtectedRoute component={ManageSchools} path="/schools" />}
       </Route>
       <Route component={NotFound} />
     </Switch>
@@ -100,6 +104,18 @@ function Navigation() {
             >
               <Users className="h-4 w-4" />
               <span className="font-medium">Manage Classes</span>
+            </Link>
+            <Link
+              href="/schools"
+              className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
+                isActive("/schools")
+                  ? "bg-primary text-primary-foreground"
+                  : "hover-elevate"
+              }`}
+              data-testid="link-manage-schools"
+            >
+              <School className="h-4 w-4" />
+              <span className="font-medium">Manage Schools</span>
             </Link>
           </div>
           <div className="flex items-center gap-4">
