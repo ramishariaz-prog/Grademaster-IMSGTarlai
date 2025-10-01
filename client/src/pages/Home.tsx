@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { ExamParameterForm } from "@/components/ExamParameterForm";
-import { StudentScoresList } from "@/components/StudentScoresList";
+import { StudentScoresList, type StudentScoreData } from "@/components/StudentScoresList";
 import { PAKISTANI_STUDENTS } from "@/lib/students";
 import { useToast } from "@/hooks/use-toast";
 import { BookOpen } from "lucide-react";
@@ -16,7 +16,7 @@ interface ExamParameters {
 
 export default function Home() {
   const [examParams, setExamParams] = useState<ExamParameters | null>(null);
-  const [scores, setScores] = useState<Record<string, number>>({});
+  const [scores, setScores] = useState<Record<string, StudentScoreData>>({});
   const { toast } = useToast();
 
   const handleParameterSubmit = (data: ExamParameters) => {
@@ -28,8 +28,8 @@ export default function Home() {
     });
   };
 
-  const handleScoreChange = (studentId: string, score: number) => {
-    setScores((prev) => ({ ...prev, [studentId]: score }));
+  const handleScoreChange = (studentId: string, score: number | null, absent: boolean) => {
+    setScores((prev) => ({ ...prev, [studentId]: { score, absent } }));
   };
 
   const handleSaveResults = () => {

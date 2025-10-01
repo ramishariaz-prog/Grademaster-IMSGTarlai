@@ -8,8 +8,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Pencil, Download, FileText } from "lucide-react";
+import { Pencil, Download, FileText, Eye } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+
+export interface StudentScoreData {
+  score: number | null;
+  absent: boolean;
+}
 
 interface ExamResult {
   id: string;
@@ -18,22 +23,29 @@ interface ExamResult {
   examType: string;
   subject?: string;
   totalMarks: number;
-  studentScores: Record<string, number>;
+  studentScores: Record<string, StudentScoreData>;
 }
 
 interface ResultsTableProps {
   results: ExamResult[];
   onEdit: (resultId: string) => void;
+  onView: (resultId: string) => void;
   onExport: (resultId: string, format: "csv" | "pdf") => void;
 }
 
-export function ResultsTable({ results, onEdit, onExport }: ResultsTableProps) {
+export function ResultsTable({ results, onEdit, onView, onExport }: ResultsTableProps) {
   const [exportingId, setExportingId] = useState<string | null>(null);
 
   const handleExport = (resultId: string, format: "csv" | "pdf") => {
     setExportingId(resultId);
     onExport(resultId, format);
     setTimeout(() => setExportingId(null), 1000);
+  };
+
+  const getStudentCount = (studentScores: Record<string, StudentScoreData>) => {
+    const presentCount = Object.values(studentScores).filter(s => !s.absent).length;
+    const totalCount = Object.keys(studentScores).length;
+    return `${presentCount}/${totalCount}`;
   };
 
   if (results.length === 0) {
@@ -70,7 +82,7 @@ export function ResultsTable({ results, onEdit, onExport }: ResultsTableProps) {
               </TableCell>
               <TableCell>
                 <Badge variant="secondary" data-testid={`text-grade-${result.id}`}>
-                  Grade {result.grade}
+                  {result.grade === "Nursery" || result.grade === "Prep" ? result.grade : `Grade ${result.grade}`}
                 </Badge>
               </TableCell>
               <TableCell data-testid={`text-exam-type-${result.id}`}>
@@ -83,10 +95,18 @@ export function ResultsTable({ results, onEdit, onExport }: ResultsTableProps) {
                 {result.totalMarks}
               </TableCell>
               <TableCell data-testid={`text-student-count-${result.id}`}>
-                {Object.keys(result.studentScores).length}
+                {getStudentCount(result.studentScores)}
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onView(result.id)}
+                    data-testid={`button-view-${result.id}`}
+                  >
+                    <Eye className="h-4 w-4" />
+                  </Button>
                   <Button
                     variant="ghost"
                     size="icon"

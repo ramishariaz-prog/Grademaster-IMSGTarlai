@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { StudentScoresList } from '../StudentScoresList'
+import { StudentScoresList, type StudentScoreData } from '../StudentScoresList'
 
 const mockStudents = [
   { id: "1", name: "Ahmed Hassan" },
@@ -11,13 +11,14 @@ const mockStudents = [
 ];
 
 export default function StudentScoresListExample() {
-  const [scores, setScores] = useState<Record<string, number>>({
-    "1": 85,
-    "2": 92,
+  const [scores, setScores] = useState<Record<string, StudentScoreData>>({
+    "1": { score: 85, absent: false },
+    "2": { score: 92, absent: false },
+    "3": { score: null, absent: true },
   });
 
-  const handleScoreChange = (studentId: string, score: number) => {
-    setScores(prev => ({ ...prev, [studentId]: score }));
+  const handleScoreChange = (studentId: string, score: number | null, absent: boolean) => {
+    setScores(prev => ({ ...prev, [studentId]: { score, absent } }));
   };
 
   return (

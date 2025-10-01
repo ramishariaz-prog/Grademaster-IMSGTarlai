@@ -16,7 +16,7 @@ export const PAKISTANI_STUDENTS = [
   { id: "15", name: "Saad Iqbal" },
 ];
 
-export const GRADES = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
+export const GRADES = ["Nursery", "Prep", "1", "2", "3", "4", "5"];
 
 export const EXAM_TYPES = [
   "Term Assessment",
@@ -26,11 +26,24 @@ export const EXAM_TYPES = [
 ];
 
 export const SUBJECTS = [
-  "Mathematics",
   "English",
   "Urdu",
+  "Math",
   "Science",
-  "Social Studies",
-  "Islamiyat",
-  "Computer Science",
+  "General Knowledge",
+  "Islamiat",
+  "Nazra",
 ];
+
+export function calculateGrade(percentage: number): string {
+  if (percentage >= 90) return "A+";
+  if (percentage >= 80) return "A";
+  if (percentage >= 70) return "B";
+  if (percentage >= 60) return "C";
+  if (percentage >= 50) return "D";
+  return "F";
+}
+
+export function calculatePercentage(score: number, totalMarks: number): number {
+  return Math.round((score / totalMarks) * 100);
+}

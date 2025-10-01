@@ -1,4 +1,4 @@
-import { ResultsTable } from '../ResultsTable'
+import { ResultsTable, type StudentScoreData } from '../ResultsTable'
 
 const mockResults = [
   {
@@ -6,27 +6,27 @@ const mockResults = [
     date: "2025-01-15",
     grade: "5",
     examType: "Monthly Assessment",
-    subject: "Mathematics",
+    subject: "Math",
     totalMarks: 100,
     studentScores: {
-      "1": 85,
-      "2": 92,
-      "3": 78,
-      "4": 88,
-      "5": 95,
-    } as Record<string, number>,
+      "1": { score: 85, absent: false },
+      "2": { score: 92, absent: false },
+      "3": { score: null, absent: true },
+      "4": { score: 88, absent: false },
+      "5": { score: 95, absent: false },
+    } as Record<string, StudentScoreData>,
   },
   {
     id: "2",
     date: "2025-01-10",
-    grade: "5",
+    grade: "Nursery",
     examType: "Spelling Bee",
     totalMarks: 50,
     studentScores: {
-      "1": 45,
-      "2": 48,
-      "3": 42,
-    } as Record<string, number>,
+      "1": { score: 45, absent: false },
+      "2": { score: 48, absent: false },
+      "3": { score: 42, absent: false },
+    } as Record<string, StudentScoreData>,
   },
 ];
 
@@ -36,6 +36,7 @@ export default function ResultsTableExample() {
       <ResultsTable 
         results={mockResults}
         onEdit={(id) => console.log('Edit result:', id)}
+        onView={(id) => console.log('View result:', id)}
         onExport={(id, format) => console.log('Export result:', id, format)}
       />
     </div>
