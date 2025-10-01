@@ -1,0 +1,115 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Pencil, Download, FileText } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+
+interface ExamResult {
+  id: string;
+  date: string;
+  grade: string;
+  examType: string;
+  subject?: string;
+  totalMarks: number;
+  studentScores: Record<string, number>;
+}
+
+interface ResultsTableProps {
+  results: ExamResult[];
+  onEdit: (resultId: string) => void;
+  onExport: (resultId: string, format: "csv" | "pdf") => void;
+}
+
+export function ResultsTable({ results, onEdit, onExport }: ResultsTableProps) {
+  const [exportingId, setExportingId] = useState<string | null>(null);
+
+  const handleExport = (resultId: string, format: "csv" | "pdf") => {
+    setExportingId(resultId);
+    onExport(resultId, format);
+    setTimeout(() => setExportingId(null), 1000);
+  };
+
+  if (results.length === 0) {
+    return (
+      <div className="text-center py-12 border rounded-lg">
+        <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+        <h3 className="text-lg font-medium mb-2">No results found</h3>
+        <p className="text-muted-foreground">
+          Try adjusting your filters or create a new result entry
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="border rounded-lg overflow-hidden">
+      <Table>
+        <TableHeader>
+          <TableRow className="bg-muted/50">
+            <TableHead className="font-semibold">Date</TableHead>
+            <TableHead className="font-semibold">Grade</TableHead>
+            <TableHead className="font-semibold">Exam Type</TableHead>
+            <TableHead className="font-semibold">Subject</TableHead>
+            <TableHead className="font-semibold">Total Marks</TableHead>
+            <TableHead className="font-semibold">Students</TableHead>
+            <TableHead className="font-semibold text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {results.map((result, index) => (
+            <TableRow key={result.id} className={index % 2 === 1 ? "bg-muted/20" : ""}>
+              <TableCell data-testid={`text-date-${result.id}`}>
+                {new Date(result.date).toLocaleDateString()}
+              </TableCell>
+              <TableCell>
+                <Badge variant="secondary" data-testid={`text-grade-${result.id}`}>
+                  Grade {result.grade}
+                </Badge>
+              </TableCell>
+              <TableCell data-testid={`text-exam-type-${result.id}`}>
+                {result.examType}
+              </TableCell>
+              <TableCell data-testid={`text-subject-${result.id}`}>
+                {result.subject || "N/A"}
+              </TableCell>
+              <TableCell className="font-mono" data-testid={`text-total-marks-${result.id}`}>
+                {result.totalMarks}
+              </TableCell>
+              <TableCell data-testid={`text-student-count-${result.id}`}>
+                {Object.keys(result.studentScores).length}
+              </TableCell>
+              <TableCell className="text-right">
+                <div className="flex justify-end gap-2">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onEdit(result.id)}
+                    data-testid={`button-edit-${result.id}`}
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleExport(result.id, "csv")}
+                    disabled={exportingId === result.id}
+                    data-testid={`button-export-csv-${result.id}`}
+                  >
+                    <Download className="h-4 w-4" />
+                  </Button>
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
