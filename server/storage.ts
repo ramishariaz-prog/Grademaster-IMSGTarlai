@@ -1,7 +1,13 @@
 import { 
   examResults,
   type ExamResult,
-  type InsertExamResult
+  type InsertExamResult,
+  classes,
+  type Class,
+  type InsertClass,
+  students,
+  type Student,
+  type InsertStudent
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -12,6 +18,15 @@ export interface IStorage {
   getExamResult(id: string): Promise<ExamResult | undefined>;
   updateExamResult(id: string, result: Partial<InsertExamResult>): Promise<ExamResult | undefined>;
   deleteExamResult(id: string): Promise<void>;
+  
+  createClass(classData: InsertClass): Promise<Class>;
+  getAllClasses(): Promise<Class[]>;
+  getClass(id: string): Promise<Class | undefined>;
+  deleteClass(id: string): Promise<void>;
+  
+  createStudent(student: InsertStudent): Promise<Student>;
+  getStudentsByClass(classId: string): Promise<Student[]>;
+  deleteStudent(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -51,6 +66,57 @@ export class DatabaseStorage implements IStorage {
     await db
       .delete(examResults)
       .where(eq(examResults.id, id));
+  }
+
+  async createClass(classData: InsertClass): Promise<Class> {
+    const [created] = await db
+      .insert(classes)
+      .values(classData)
+      .returning();
+    return created;
+  }
+
+  async getAllClasses(): Promise<Class[]> {
+    return await db
+      .select()
+      .from(classes)
+      .orderBy(desc(classes.createdAt));
+  }
+
+  async getClass(id: string): Promise<Class | undefined> {
+    const [classData] = await db
+      .select()
+      .from(classes)
+      .where(eq(classes.id, id));
+    return classData;
+  }
+
+  async deleteClass(id: string): Promise<void> {
+    await db
+      .delete(classes)
+      .where(eq(classes.id, id));
+  }
+
+  async createStudent(student: InsertStudent): Promise<Student> {
+    const [created] = await db
+      .insert(students)
+      .values(student)
+      .returning();
+    return created;
+  }
+
+  async getStudentsByClass(classId: string): Promise<Student[]> {
+    return await db
+      .select()
+      .from(students)
+      .where(eq(students.classId, classId))
+      .orderBy(students.rollNumber);
+  }
+
+  async deleteStudent(id: string): Promise<void> {
+    await db
+      .delete(students)
+      .where(eq(students.id, id));
   }
 }
 
