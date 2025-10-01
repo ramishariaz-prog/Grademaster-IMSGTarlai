@@ -31,7 +31,10 @@ Preferred communication style: Simple, everyday language.
 **Key Features Implementation**
 - **Class Management**: Create and manage student classes with roll numbers and names
   - Grade selection prioritized as first field in class creation dialog
-  - Class/Section name is optional (can be left empty)
+  - Section name is optional - displays as "Grade X Section Y" when present, "Grade X" otherwise
+  - Class name field is nullable in database for backward compatibility
+  - Auto-incrementing roll numbers starting from 1 for each class
+  - Manual roll number editing capability
   - Uses consistent GRADES constant across all components
 - **Class-based Result Entry**: Select class to load students for result entry
   - Auto-populates grade field from selected class
@@ -41,13 +44,21 @@ Preferred communication style: Simple, everyday language.
 - Results filtering and search functionality
 - Detailed result views with ranking and grading
 - Delete result functionality with confirmation dialog
-- **CSV Export**: Individual result export to CSV format
-- **PDF Export**: Individual result export to PDF format using jsPDF and jspdf-autotable
+- **Individual Export**: 
+  - CSV format for single exam results
+  - PDF format for single exam results using jsPDF and jspdf-autotable
   - Automatically fetches student details from database
   - Includes position, roll number, name, score, percentage, grade, and status
   - Sorted by roll number for easy review
-- Consolidated CSV export across multiple subjects with customizable parameters
-- **Master Sheet Export**: Generate simplified report showing marks, grades, performance, and rankings
+- **Consolidated Export**: Multi-subject report cards with dual format support
+  - Export Options positioned at bottom of dialog for better UX flow
+  - Report Type dropdown with "Master Sheet" as default (previously radio buttons)
+  - Format dropdown with "PDF" as default, switchable to "Excel (CSV)"
+  - Two report types:
+    - Master Sheet: Shows marks per subject, combined total, obtained marks, grade, performance (average comparison), and position
+    - Detailed Report: Shows customizable parameters (marks, percentage, grade, pass/fail) for each subject
+  - PDF export uses landscape orientation for better table layout
+  - Dynamic export button text based on selected format ("Export PDF" or "Export CSV")
 
 ### Backend Architecture
 
@@ -104,14 +115,14 @@ Preferred communication style: Simple, everyday language.
 
 *classes table*:
 - `id` (UUID): Primary key
-- `name` (text): Class name (e.g., "Section A")
-- `grade` (text): Grade level (e.g., "Grade 3")
+- `name` (text, nullable): Optional section name (e.g., "Section A", can be null)
+- `grade` (text): Grade level (e.g., "3", "Nursery", "Prep")
 - `createdAt` (timestamp): Record creation timestamp
 
 *students table*:
 - `id` (UUID): Primary key
 - `name` (text): Student name
-- `rollNumber` (text): Student roll number
+- `rollNumber` (text): Student roll number (auto-incrementing from 1 per class, manually editable)
 - `classId` (UUID, foreign key): References classes.id with cascade delete
 - `createdAt` (timestamp): Record creation timestamp
 
@@ -132,8 +143,13 @@ Preferred communication style: Simple, everyday language.
    - Detail view → Modal with calculated rankings and grades
 
 3. **Export Flow**:
-   - **Individual Export**: Export action → Retrieve result data → Calculate derived metrics (percentage, grade, position) → Generate CSV → Download
-   - **Consolidated Export**: User selects grade, assessment type, and multiple subjects → System filters results by criteria → Generates consolidated report with student names and subject-wise data (marks, percentage, grade, pass/fail) → Returns success/failure status → Generate CSV if data found → Download
+   - **Individual Export**: Export action → Retrieve result data → Calculate derived metrics (percentage, grade, position) → Generate CSV/PDF → Download
+   - **Consolidated Export**: 
+     - User opens consolidated export dialog → Selects grade, assessment type, multiple subjects → Chooses report type (Master Sheet/Detailed) → Selects format (PDF/CSV)
+     - System filters results by grade and assessment type → Matches selected subjects → Fetches student data from database
+     - For PDF: Uses jsPDF with landscape orientation → Generates table with autoTable → Downloads PDF file
+     - For CSV: Generates CSV content → Creates blob → Downloads CSV file
+     - Shows success toast on completion or error toast if no matching results found
 
 ### External Dependencies
 
@@ -158,6 +174,10 @@ Preferred communication style: Simple, everyday language.
 **Data Fetching & State**
 - **TanStack Query**: Server state management
 - **date-fns**: Date formatting and manipulation
+
+**PDF Generation**
+- **jsPDF**: PDF document generation
+- **jspdf-autotable**: Table generation for PDFs with support for headers, body, and styling
 
 **Database & Backend**
 - **@neondatabase/serverless**: Serverless PostgreSQL client
