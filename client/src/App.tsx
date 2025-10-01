@@ -6,14 +6,16 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import Home from "@/pages/Home";
 import ViewResults from "@/pages/ViewResults";
+import ManageClasses from "@/pages/ManageClasses";
 import NotFound from "@/pages/not-found";
-import { Plus, FileText } from "lucide-react";
+import { Plus, FileText, Users } from "lucide-react";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/results" component={ViewResults} />
+      <Route path="/classes" component={ManageClasses} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -52,6 +54,18 @@ function Navigation() {
             >
               <FileText className="h-4 w-4" />
               <span className="font-medium">View Results</span>
+            </Link>
+            <Link
+              href="/classes"
+              className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
+                isActive("/classes")
+                  ? "bg-primary text-primary-foreground"
+                  : "hover-elevate"
+              }`}
+              data-testid="link-manage-classes"
+            >
+              <Users className="h-4 w-4" />
+              <span className="font-medium">Manage Classes</span>
             </Link>
           </div>
           <ThemeToggle />
