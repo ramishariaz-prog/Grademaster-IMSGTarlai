@@ -30,14 +30,22 @@ Preferred communication style: Simple, everyday language.
 
 **Key Features Implementation**
 - **Class Management**: Create and manage student classes with roll numbers and names
+  - Grade selection prioritized as first field in class creation dialog
+  - Class/Section name is optional (can be left empty)
+  - Uses consistent GRADES constant across all components
 - **Class-based Result Entry**: Select class to load students for result entry
+  - Auto-populates grade field from selected class
 - Form-based exam parameter input (date, class, exam type, subject, total marks)
 - Dynamic student score entry with absent/present tracking and automatic marks capping at total marks
 - **Student Sorting**: Sort students by roll number or alphabetically during result entry
 - Results filtering and search functionality
 - Detailed result views with ranking and grading
 - Delete result functionality with confirmation dialog
-- CSV export for individual results
+- **CSV Export**: Individual result export to CSV format
+- **PDF Export**: Individual result export to PDF format using jsPDF and jspdf-autotable
+  - Automatically fetches student details from database
+  - Includes position, roll number, name, score, percentage, grade, and status
+  - Sorted by roll number for easy review
 - Consolidated CSV export across multiple subjects with customizable parameters
 - **Master Sheet Export**: Generate simplified report showing marks, grades, performance, and rankings
 
@@ -60,6 +68,7 @@ Preferred communication style: Simple, everyday language.
 - `GET /api/classes/:id` - Retrieve specific class
 - `DELETE /api/classes/:id` - Delete class (cascades to students)
 - `POST /api/students` - Create new student
+- `GET /api/students/:id` - Retrieve specific student by ID (for PDF export)
 - `GET /api/students/class/:classId` - Get students by class
 - `DELETE /api/students/:id` - Delete student
 
