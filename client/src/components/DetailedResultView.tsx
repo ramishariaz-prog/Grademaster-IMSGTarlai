@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -13,8 +14,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { calculatePercentage, calculateGrade } from "@/lib/students";
 import { PAKISTANI_STUDENTS } from "@/lib/students";
+import { ArrowUpDown } from "lucide-react";
 
 export interface StudentScoreData {
   score: number | null;
@@ -48,6 +57,8 @@ interface StudentResult {
 }
 
 export function DetailedResultView({ result, open, onClose }: DetailedResultViewProps) {
+  const [sortBy, setSortBy] = useState<"rollNumber" | "score" | "name">("rollNumber");
+
   if (!result) return null;
 
   const studentResults: StudentResult[] = PAKISTANI_STUDENTS.map((student) => {
@@ -98,6 +109,21 @@ export function DetailedResultView({ result, open, onClose }: DetailedResultView
       )
     : 0;
 
+  let sortedResults = [...studentResults];
+  if (sortBy === "rollNumber") {
+    sortedResults.sort((a, b) => parseInt(a.id) - parseInt(b.id));
+  } else if (sortBy === "score") {
+    sortedResults.sort((a, b) => {
+      if (a.absent && !b.absent) return 1;
+      if (!a.absent && b.absent) return -1;
+      if (a.score === null && b.score !== null) return 1;
+      if (a.score !== null && b.score === null) return -1;
+      return (b.score || 0) - (a.score || 0);
+    });
+  } else if (sortBy === "name") {
+    sortedResults.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
@@ -137,6 +163,23 @@ export function DetailedResultView({ result, open, onClose }: DetailedResultView
             </div>
           </div>
 
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold">Student Results</h3>
+            <div className="flex items-center gap-2">
+              <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+              <Select value={sortBy} onValueChange={(value: "rollNumber" | "score" | "name") => setSortBy(value)}>
+                <SelectTrigger className="w-[180px]" data-testid="select-sort-by">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="rollNumber">Sort by Roll Number</SelectItem>
+                  <SelectItem value="score">Sort by Score</SelectItem>
+                  <SelectItem value="name">Sort Alphabetically</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
           <div className="border rounded-lg overflow-hidden">
             <Table>
               <TableHeader>
@@ -150,7 +193,7 @@ export function DetailedResultView({ result, open, onClose }: DetailedResultView
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {studentResults.map((student, index) => (
+                {sortedResults.map((student, index) => (
                   <TableRow key={student.id} className={index % 2 === 1 ? "bg-muted/20" : ""}>
                     <TableCell className="font-mono font-medium" data-testid={`text-position-${student.id}`}>
                       {student.position || "-"}

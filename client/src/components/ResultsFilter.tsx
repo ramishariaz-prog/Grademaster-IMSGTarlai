@@ -40,6 +40,9 @@ export function ResultsFilter({ onFilter, onReset }: ResultsFilterProps) {
     },
   });
 
+  const examType = form.watch("examType");
+  const isSpellingBee = examType === "Spelling Bee";
+
   const handleReset = () => {
     form.reset();
     onReset();
@@ -122,10 +125,14 @@ export function ResultsFilter({ onFilter, onReset }: ResultsFilterProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Subject</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value}
+                    disabled={isSpellingBee}
+                  >
                     <FormControl>
                       <SelectTrigger data-testid="filter-subject">
-                        <SelectValue placeholder="All subjects" />
+                        <SelectValue placeholder={isSpellingBee ? "N/A for Spelling Bee" : "All subjects"} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>

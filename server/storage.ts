@@ -24,16 +24,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllExamResults(): Promise<ExamResult[]> {
-    console.log("getAllExamResults - Querying database...");
-    const results = await db
+    return await db
       .select()
       .from(examResults)
       .orderBy(desc(examResults.createdAt));
-    console.log("getAllExamResults - Found", results.length, "results");
-    if (results.length > 0) {
-      console.log("Sample result:", JSON.stringify(results[0], null, 2));
-    }
-    return results;
   }
 
   async getExamResult(id: string): Promise<ExamResult | undefined> {

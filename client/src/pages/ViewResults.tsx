@@ -3,11 +3,12 @@ import { Card } from "@/components/ui/card";
 import { ResultsFilter } from "@/components/ResultsFilter";
 import { ResultsTable, type StudentScoreData } from "@/components/ResultsTable";
 import { DetailedResultView } from "@/components/DetailedResultView";
+import { ExportDialog } from "@/components/ExportDialog";
 import { useToast } from "@/hooks/use-toast";
 import { FileText, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
-import { exportResultToCSV, exportAllResultsToCSV } from "@/lib/csvExport";
+import { exportResultToCSV, exportAllResultsToCSV, type ExportSettings } from "@/lib/csvExport";
 
 interface ExamResult {
   id: string;
@@ -29,87 +30,11 @@ interface ParsedExamResult {
   studentScores: Record<string, StudentScoreData>;
 }
 
-const mockResults: ParsedExamResult[] = [
-  {
-    id: "1",
-    date: "2025-01-15",
-    grade: "5",
-    examType: "Monthly Assessment",
-    subject: "Math",
-    totalMarks: 100,
-    studentScores: {
-      "1": { score: 85, absent: false },
-      "2": { score: 92, absent: false },
-      "3": { score: null, absent: true },
-      "4": { score: 88, absent: false },
-      "5": { score: 95, absent: false },
-      "6": { score: 82, absent: false },
-      "7": { score: 90, absent: false },
-      "8": { score: 87, absent: false },
-      "9": { score: 91, absent: false },
-      "10": { score: 84, absent: false },
-      "11": { score: 89, absent: false },
-      "12": { score: 93, absent: false },
-      "13": { score: 86, absent: false },
-      "14": { score: 94, absent: false },
-      "15": { score: 88, absent: false },
-    } as Record<string, StudentScoreData>,
-  },
-  {
-    id: "2",
-    date: "2025-01-10",
-    grade: "Nursery",
-    examType: "Spelling Bee",
-    totalMarks: 50,
-    studentScores: {
-      "1": { score: 45, absent: false },
-      "2": { score: 48, absent: false },
-      "3": { score: 42, absent: false },
-      "4": { score: 46, absent: false },
-      "5": { score: 49, absent: false },
-      "6": { score: null, absent: true },
-      "7": { score: 47, absent: false },
-      "8": { score: 43, absent: false },
-      "9": { score: 48, absent: false },
-      "10": { score: 45, absent: false },
-      "11": { score: 46, absent: false },
-      "12": { score: 50, absent: false },
-      "13": { score: 44, absent: false },
-      "14": { score: 49, absent: false },
-      "15": { score: 47, absent: false },
-    } as Record<string, StudentScoreData>,
-  },
-  {
-    id: "3",
-    date: "2024-12-20",
-    grade: "Prep",
-    examType: "Term Assessment",
-    subject: "Science",
-    totalMarks: 100,
-    studentScores: {
-      "1": { score: 75, absent: false },
-      "2": { score: 82, absent: false },
-      "3": { score: 88, absent: false },
-      "4": { score: 79, absent: false },
-      "5": { score: 85, absent: false },
-      "6": { score: 92, absent: false },
-      "7": { score: 80, absent: false },
-      "8": { score: null, absent: true },
-      "9": { score: 84, absent: false },
-      "10": { score: 90, absent: false },
-      "11": { score: 78, absent: false },
-      "12": { score: 86, absent: false },
-      "13": { score: 91, absent: false },
-      "14": { score: 83, absent: false },
-      "15": { score: 89, absent: false },
-    } as Record<string, StudentScoreData>,
-  },
-].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
 export default function ViewResults() {
   const [filteredResults, setFilteredResults] = useState<ParsedExamResult[]>([]);
   const [selectedResult, setSelectedResult] = useState<ParsedExamResult | null>(null);
   const [detailViewOpen, setDetailViewOpen] = useState(false);
+  const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const { toast } = useToast();
 
   const { data: results, isLoading } = useQuery<ExamResult[]>({
@@ -194,7 +119,11 @@ export default function ViewResults() {
       return;
     }
 
-    exportAllResultsToCSV(filteredResults);
+    setExportDialogOpen(true);
+  };
+
+  const handleExportWithSettings = (settings: ExportSettings) => {
+    exportAllResultsToCSV(filteredResults, settings);
     toast({
       title: "Export successful",
       description: `Exported ${filteredResults.length} result(s) to CSV file`,
@@ -250,6 +179,12 @@ export default function ViewResults() {
             setDetailViewOpen(false);
             setSelectedResult(null);
           }}
+        />
+
+        <ExportDialog
+          open={exportDialogOpen}
+          onOpenChange={setExportDialogOpen}
+          onExport={handleExportWithSettings}
         />
       </div>
     </div>

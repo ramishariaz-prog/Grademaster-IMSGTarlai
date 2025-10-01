@@ -131,13 +131,35 @@ export function exportResultToCSV(result: ExamResult): void {
   document.body.removeChild(link);
 }
 
-export function exportAllResultsToCSV(results: ExamResult[]): void {
+export interface ExportSettings {
+  grade?: string;
+  examType?: string;
+  subject?: string;
+  includePercentage: boolean;
+  includeGrade: boolean;
+  includePosition: boolean;
+  includeAbsentStatus: boolean;
+}
+
+export function exportAllResultsToCSV(results: ExamResult[], settings?: ExportSettings): void {
+  let filteredResults = [...results];
+
+  if (settings?.grade) {
+    filteredResults = filteredResults.filter((r) => r.grade === settings.grade);
+  }
+  if (settings?.examType) {
+    filteredResults = filteredResults.filter((r) => r.examType === settings.examType);
+  }
+  if (settings?.subject) {
+    filteredResults = filteredResults.filter((r) => r.subject === settings.subject);
+  }
+
   const rows: string[][] = [];
   
   rows.push(["Teacher Result Compilation - Complete Export"]);
   rows.push([]);
 
-  results.forEach((result, index) => {
+  filteredResults.forEach((result, index) => {
     if (index > 0) {
       rows.push([]);
       rows.push([]);
@@ -158,14 +180,13 @@ export function exportAllResultsToCSV(results: ExamResult[]): void {
 
     rows.push([]);
 
-    rows.push([
-      "Position",
-      "Student Name",
-      "Score",
-      "Percentage",
-      "Grade",
-      "Status",
-    ]);
+    const headerRow = ["Student Name", "Score"];
+    if (!settings || settings.includePercentage) headerRow.push("Percentage");
+    if (!settings || settings.includeGrade) headerRow.push("Grade");
+    if (!settings || settings.includePosition) headerRow.splice(0, 0, "Position");
+    if (!settings || settings.includeAbsentStatus) headerRow.push("Status");
+    
+    rows.push(headerRow);
 
     const studentResults = PAKISTANI_STUDENTS.map((student) => {
       const scoreData = result.studentScores[student.id];
@@ -211,18 +232,34 @@ export function exportAllResultsToCSV(results: ExamResult[]): void {
     });
 
     studentResults.forEach((student) => {
-      rows.push([
-        student.position?.toString() || "-",
-        student.name,
+      const row: string[] = [];
+      
+      if (!settings || settings.includePosition) {
+        row.push(student.position?.toString() || "-");
+      }
+      
+      row.push(student.name);
+      row.push(
         student.absent
           ? "-"
           : student.score !== null
           ? `${student.score}/${result.totalMarks}`
-          : "-",
-        student.percentage !== null ? `${student.percentage}%` : "-",
-        student.grade || "-",
-        student.absent ? "Absent" : "Present",
-      ]);
+          : "-"
+      );
+      
+      if (!settings || settings.includePercentage) {
+        row.push(student.percentage !== null ? `${student.percentage}%` : "-");
+      }
+      
+      if (!settings || settings.includeGrade) {
+        row.push(student.grade || "-");
+      }
+      
+      if (!settings || settings.includeAbsentStatus) {
+        row.push(student.absent ? "Absent" : "Present");
+      }
+      
+      rows.push(row);
     });
 
     const classAverage =
