@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -57,6 +58,15 @@ export function ExamParameterForm({ onSubmit }: ExamParameterFormProps) {
 
   const examType = form.watch("examType");
   const isSpellingBee = examType === "Spelling Bee";
+  
+  const selectedClassId = form.watch("classId");
+  const selectedClass = classes.find((c) => c.id === selectedClassId);
+
+  useEffect(() => {
+    if (selectedClass && form.getValues("grade") !== selectedClass.grade) {
+      form.setValue("grade", selectedClass.grade);
+    }
+  }, [selectedClass, form]);
 
   return (
     <Form {...form}>
@@ -130,10 +140,14 @@ export function ExamParameterForm({ onSubmit }: ExamParameterFormProps) {
                   <GraduationCap className="h-4 w-4" />
                   Grade
                 </FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
+                <Select 
+                  onValueChange={field.onChange} 
+                  value={field.value}
+                  disabled={!!selectedClass}
+                >
                   <FormControl>
                     <SelectTrigger data-testid="select-grade">
-                      <SelectValue placeholder="Select grade" />
+                      <SelectValue placeholder={selectedClass ? selectedClass.grade : "Select grade"} />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>

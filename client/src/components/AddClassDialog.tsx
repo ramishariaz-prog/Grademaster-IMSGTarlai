@@ -48,24 +48,13 @@ export function AddClassDialog({ open, onOpenChange }: AddClassDialogProps) {
       grade: string;
       students: { name: string; rollNumber: string }[];
     }) => {
-      const classResponse: any = await apiRequest("POST", "/api/classes", {
+      const response = await apiRequest("POST", "/api/classes/with-students", {
         name: data.name,
         grade: data.grade,
+        students: data.students,
       });
 
-      const classId = classResponse.id;
-
-      await Promise.all(
-        data.students.map((student) =>
-          apiRequest("POST", "/api/students", {
-            name: student.name,
-            rollNumber: student.rollNumber,
-            classId,
-          })
-        )
-      );
-
-      return classResponse;
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/classes"] });

@@ -29,13 +29,17 @@ Preferred communication style: Simple, everyday language.
 - **Local State**: React hooks for component-level state
 
 **Key Features Implementation**
-- Form-based exam parameter input (date, grade, exam type, subject, total marks)
+- **Class Management**: Create and manage student classes with roll numbers and names
+- **Class-based Result Entry**: Select class to load students for result entry
+- Form-based exam parameter input (date, class, exam type, subject, total marks)
 - Dynamic student score entry with absent/present tracking and automatic marks capping at total marks
+- **Student Sorting**: Sort students by roll number or alphabetically during result entry
 - Results filtering and search functionality
 - Detailed result views with ranking and grading
-- Student sorting options (by roll number, score, or alphabetically)
+- Delete result functionality with confirmation dialog
 - CSV export for individual results
 - Consolidated CSV export across multiple subjects with customizable parameters
+- **Master Sheet Export**: Generate simplified report showing marks, grades, performance, and rankings
 
 ### Backend Architecture
 
@@ -49,7 +53,15 @@ Preferred communication style: Simple, everyday language.
 - `GET /api/results` - Retrieve all exam results
 - `GET /api/results/:id` - Retrieve specific exam result
 - `PUT /api/results/:id` - Update exam result
-- `DELETE /api/results/:id` - Delete exam result (implemented in storage layer)
+- `DELETE /api/results/:id` - Delete exam result
+- `POST /api/classes/with-students` - Create class with students atomically (transactional)
+- `POST /api/classes` - Create new class
+- `GET /api/classes` - Retrieve all classes
+- `GET /api/classes/:id` - Retrieve specific class
+- `DELETE /api/classes/:id` - Delete class (cascades to students)
+- `POST /api/students` - Create new student
+- `GET /api/students/class/:classId` - Get students by class
+- `DELETE /api/students/:id` - Delete student
 
 **Architecture Patterns**
 - **Storage Interface Pattern**: `IStorage` interface abstracts database operations, allowing easy swapping of storage implementations
@@ -80,6 +92,19 @@ Preferred communication style: Simple, everyday language.
 - `id` (UUID): Primary key
 - `username` (text, unique): User login name
 - `password` (text): Hashed password
+
+*classes table*:
+- `id` (UUID): Primary key
+- `name` (text): Class name (e.g., "Section A")
+- `grade` (text): Grade level (e.g., "Grade 3")
+- `createdAt` (timestamp): Record creation timestamp
+
+*students table*:
+- `id` (UUID): Primary key
+- `name` (text): Student name
+- `rollNumber` (text): Student roll number
+- `classId` (UUID, foreign key): References classes.id with cascade delete
+- `createdAt` (timestamp): Record creation timestamp
 
 **Data Model Decisions**
 - **JSON Storage for Student Scores**: Chosen for flexibility in handling variable numbers of students and to avoid complex joins. The `studentScores` field stores a JSON object mapping student IDs to their score data.
