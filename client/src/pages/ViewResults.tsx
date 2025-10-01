@@ -82,7 +82,7 @@ const mockResults = [
       "15": { score: 89, absent: false },
     } as Record<string, StudentScoreData>,
   },
-];
+].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
 export default function ViewResults() {
   const [filteredResults, setFilteredResults] = useState(mockResults);
@@ -105,6 +105,8 @@ export default function ViewResults() {
     if (filters.subject) {
       results = results.filter((r) => r.subject === filters.subject);
     }
+
+    results.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
     setFilteredResults(results);
     toast({

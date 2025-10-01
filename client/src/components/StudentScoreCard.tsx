@@ -50,14 +50,14 @@ export function StudentScoreCard({
 
   return (
     <Card className="p-6 hover-elevate">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 flex-1 min-w-0">
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="flex items-center gap-3 flex-1">
           {isSubmitted ? (
             <CheckCircle2 className="h-5 w-5 text-chart-2 flex-shrink-0" data-testid={`icon-submitted-${studentId}`} />
           ) : (
             <Circle className="h-5 w-5 text-muted-foreground flex-shrink-0" data-testid={`icon-pending-${studentId}`} />
           )}
-          <span className="text-lg font-medium truncate" data-testid={`text-student-name-${studentId}`}>
+          <span className="text-lg font-medium" data-testid={`text-student-name-${studentId}`}>
             {studentName}
           </span>
           {isAbsent && (
