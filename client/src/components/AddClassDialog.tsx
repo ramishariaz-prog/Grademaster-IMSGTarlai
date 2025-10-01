@@ -33,9 +33,10 @@ interface StudentInput {
 interface AddClassDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  schoolId: string;
 }
 
-export function AddClassDialog({ open, onOpenChange }: AddClassDialogProps) {
+export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogProps) {
   const { toast } = useToast();
   const [sectionName, setSectionName] = useState("");
   const [grade, setGrade] = useState("");
@@ -47,11 +48,13 @@ export function AddClassDialog({ open, onOpenChange }: AddClassDialogProps) {
     mutationFn: async (data: {
       name: string | null;
       grade: string;
+      schoolId: string;
       students: { name: string; rollNumber: string }[];
     }) => {
       const response = await apiRequest("POST", "/api/classes/with-students", {
         name: data.name,
         grade: data.grade,
+        schoolId: data.schoolId,
         students: data.students,
       });
 
@@ -126,6 +129,7 @@ export function AddClassDialog({ open, onOpenChange }: AddClassDialogProps) {
     createClassMutation.mutate({
       name: sectionName || null,
       grade,
+      schoolId,
       students: validStudents,
     });
   };

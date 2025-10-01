@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { Class } from "@shared/schema";
 import { AddClassDialog } from "@/components/AddClassDialog";
 import { ViewEditClassDialog } from "@/components/ViewEditClassDialog";
+import { useSelectedProfile } from "@/contexts/SelectedProfileContext";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,13 +22,15 @@ import {
 
 export default function ManageClasses() {
   const { toast } = useToast();
+  const { selectedProfile } = useSelectedProfile();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isViewEditDialogOpen, setIsViewEditDialogOpen] = useState(false);
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [classToDelete, setClassToDelete] = useState<string | null>(null);
 
   const { data: classes = [], isLoading } = useQuery<Class[]>({
-    queryKey: ["/api/classes"],
+    queryKey: ["/api/classes", { schoolId: selectedProfile?.school.id }],
+    enabled: !!selectedProfile,
   });
 
   const deleteMutation = useMutation({
@@ -69,6 +72,10 @@ export default function ManageClasses() {
       deleteMutation.mutate(classToDelete);
     }
   };
+
+  if (!selectedProfile || !selectedProfile.school) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -149,10 +156,13 @@ export default function ManageClasses() {
         )}
       </div>
 
-      <AddClassDialog
-        open={isAddDialogOpen}
-        onOpenChange={setIsAddDialogOpen}
-      />
+      {selectedProfile && selectedProfile.school && (
+        <AddClassDialog
+          open={isAddDialogOpen}
+          onOpenChange={setIsAddDialogOpen}
+          schoolId={selectedProfile.school.id}
+        />
+      )}
 
       <ViewEditClassDialog
         open={isViewEditDialogOpen}

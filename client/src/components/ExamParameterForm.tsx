@@ -37,11 +37,12 @@ type FormData = z.infer<typeof formSchema>;
 
 interface ExamParameterFormProps {
   onSubmit: (data: FormData) => void;
+  schoolId: string;
 }
 
-export function ExamParameterForm({ onSubmit }: ExamParameterFormProps) {
+export function ExamParameterForm({ onSubmit, schoolId }: ExamParameterFormProps) {
   const { data: classes = [], isLoading: isLoadingClasses } = useQuery<Class[]>({
-    queryKey: ["/api/classes"],
+    queryKey: ["/api/classes", { schoolId }],
   });
 
   const form = useForm<FormData>({

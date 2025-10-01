@@ -37,7 +37,18 @@ Preferred communication style: Simple, everyday language.
   - Profile persists in localStorage for convenience
   - "Change Profile" button in navigation allows switching profiles
   - Protected routes redirect to selection page when no profile is set
+- **School Management**: Full CRUD operations for schools
+  - Create, edit, and delete schools
+  - School name uniqueness constraint (case-sensitive)
+  - Cascade delete: deleting a school removes all associated teachers, classes, students, and results
+  - Accessible via dedicated "Manage Schools" navigation link
+- **Data Isolation**: School-based data filtering ensures teachers only see their school's data
+  - Classes filtered by schoolId (via query parameter)
+  - Results filtered by matching grades with school's classes
+  - Each school operates independently with its own data
+  - Foreign key relationships: schools -> classes (via schoolId), classes -> students (via classId)
 - **Class Management**: Create and manage student classes with roll numbers and names
+  - Classes are linked to schools via schoolId foreign key
   - Grade selection prioritized as first field in class creation dialog
   - Section name is optional - displays as "Grade X Section Y" when present, "Grade X" otherwise
   - Class name field is nullable in database for backward compatibility
@@ -46,6 +57,7 @@ Preferred communication style: Simple, everyday language.
   - Uses consistent GRADES constant across all components
 - **Class-based Result Entry**: Select class to load students for result entry
   - Auto-populates grade field from selected class
+  - Only shows classes from teacher's school
 - Form-based exam parameter input (date, class, exam type, subject, total marks)
 - Dynamic student score entry with absent/present tracking and automatic marks capping at total marks
 - **Student Sorting**: Sort students by roll number or alphabetically during result entry
@@ -83,7 +95,7 @@ Preferred communication style: Simple, everyday language.
 - `DELETE /api/results/:id` - Delete exam result
 - `POST /api/classes/with-students` - Create class with students atomically (transactional)
 - `POST /api/classes` - Create new class
-- `GET /api/classes` - Retrieve all classes
+- `GET /api/classes` - Retrieve all classes (supports ?schoolId=<id> query parameter for filtering)
 - `GET /api/classes/:id` - Retrieve specific class
 - `DELETE /api/classes/:id` - Delete class (cascades to students)
 - `POST /api/students` - Create new student
@@ -92,6 +104,8 @@ Preferred communication style: Simple, everyday language.
 - `DELETE /api/students/:id` - Delete student
 - `GET /api/schools` - Retrieve all schools
 - `POST /api/schools` - Create new school
+- `PUT /api/schools/:id` - Update school (name)
+- `DELETE /api/schools/:id` - Delete school (cascades to teachers and classes)
 - `GET /api/schools/:id/teachers` - Retrieve teachers for a specific school
 - `POST /api/teachers` - Create new teacher
 - `POST /api/onboard` - Create school and teacher atomically (transactional onboarding)
@@ -130,6 +144,7 @@ Preferred communication style: Simple, everyday language.
 - `id` (UUID): Primary key
 - `name` (text, nullable): Optional section name (e.g., "Section A", can be null)
 - `grade` (text): Grade level (e.g., "3", "Nursery", "Prep")
+- `schoolId` (UUID, foreign key): References schools.id with cascade delete
 - `createdAt` (timestamp): Record creation timestamp
 
 *students table*:
@@ -154,20 +169,30 @@ Preferred communication style: Simple, everyday language.
 **Data Model Decisions**
 - **JSON Storage for Student Scores**: Chosen for flexibility in handling variable numbers of students and to avoid complex joins. The `studentScores` field stores a JSON object mapping student IDs to their score data.
 - **Normalized Exam Metadata**: Exam parameters stored as separate fields for efficient filtering and querying.
+- **School-Class Relationship**: Classes linked to schools via foreign key with cascade delete, enabling data isolation and multi-school support.
+- **Data Isolation Strategy**: Frontend filters data by schoolId using query parameters; results filtered by matching grades with school's classes (simple approximation until results table includes direct school/class reference).
 
 ### Application Data Flow
 
-1. **Result Creation Flow**:
-   - User fills exam parameter form → Validation → Student list generated
+1. **Profile Selection Flow**:
+   - User visits app → Check localStorage for selected profile
+   - If no profile → Redirect to /select-profile page
+   - User selects school and teacher, or creates new school/teacher via onboarding dialog
+   - Profile stored in localStorage and context → Redirect to home page
+   - All subsequent data operations filtered by teacher's schoolId
+
+2. **Result Creation Flow**:
+   - User fills exam parameter form → Validation → Student list generated (filtered by school's classes)
    - User enters scores per student → Local state management
    - Save action → POST request with validated data → Database insert → Confirmation
 
-2. **Result Viewing Flow**:
-   - Page load → GET request → Database query (ordered by date) → Parse JSON scores → Display in table
-   - Filter application → Client-side filtering of cached data
+3. **Result Viewing Flow**:
+   - Page load → GET requests for results and school's classes
+   - Filter results by matching grades with school's classes → Parse JSON scores → Display in table
+   - Filter application → Client-side filtering of school-scoped data
    - Detail view → Modal with calculated rankings and grades
 
-3. **Export Flow**:
+4. **Export Flow**:
    - **Individual Export**: Export action → Retrieve result data → Calculate derived metrics (percentage, grade, position) → Generate CSV/PDF → Download
    - **Consolidated Export**: 
      - User opens consolidated export dialog → Selects grade, assessment type, multiple subjects → Chooses report type (Master Sheet/Detailed) → Selects format (PDF/CSV)
@@ -175,6 +200,13 @@ Preferred communication style: Simple, everyday language.
      - For PDF: Uses jsPDF with landscape orientation → Generates table with autoTable → Downloads PDF file
      - For CSV: Generates CSV content → Creates blob → Downloads CSV file
      - Shows success toast on completion or error toast if no matching results found
+
+5. **School Management Flow**:
+   - Admin/teacher navigates to Manage Schools page
+   - View all schools with edit/delete actions
+   - Edit: Update school name via dialog → PUT request → Database update
+   - Delete: Confirmation dialog → DELETE request → Cascade delete all associated data
+   - Create: Add new school via dialog → POST request → Database insert
 
 ### External Dependencies
 

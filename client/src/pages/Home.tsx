@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ExamParameterForm } from "@/components/ExamParameterForm";
 import { StudentScoresList, type StudentScoreData } from "@/components/StudentScoresList";
 import { useToast } from "@/hooks/use-toast";
+import { useSelectedProfile } from "@/contexts/SelectedProfileContext";
 import { BookOpen, ArrowUpDown, SortAsc } from "lucide-react";
 import type { Student } from "@shared/schema";
 
@@ -22,6 +23,7 @@ export default function Home() {
   const [scores, setScores] = useState<Record<string, StudentScoreData>>({});
   const [sortBy, setSortBy] = useState<"roll" | "name">("roll");
   const { toast } = useToast();
+  const { selectedProfile } = useSelectedProfile();
 
   const { data: students = [], isLoading: isLoadingStudents } = useQuery<Student[]>({
     queryKey: ["/api/students/class", examParams?.classId],
@@ -87,6 +89,10 @@ export default function Home() {
     }
   };
 
+  if (!selectedProfile) {
+    return null;
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <div className="border-b">
@@ -108,7 +114,7 @@ export default function Home() {
       <div className="max-w-7xl mx-auto px-6 py-8">
         <Card className="p-8 mb-8">
           <h2 className="text-xl font-semibold mb-6">Enter Exam Details</h2>
-          <ExamParameterForm onSubmit={handleParameterSubmit} />
+          <ExamParameterForm onSubmit={handleParameterSubmit} schoolId={selectedProfile.school.id} />
         </Card>
 
         {examParams && (
