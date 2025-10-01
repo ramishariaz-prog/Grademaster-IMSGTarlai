@@ -30,10 +30,12 @@ Preferred communication style: Simple, everyday language.
 
 **Key Features Implementation**
 - Form-based exam parameter input (date, grade, exam type, subject, total marks)
-- Dynamic student score entry with absent/present tracking
+- Dynamic student score entry with absent/present tracking and automatic marks capping at total marks
 - Results filtering and search functionality
 - Detailed result views with ranking and grading
-- CSV export functionality for individual and bulk results
+- Student sorting options (by roll number, score, or alphabetically)
+- CSV export for individual results
+- Consolidated CSV export across multiple subjects with customizable parameters
 
 ### Backend Architecture
 
@@ -96,7 +98,8 @@ Preferred communication style: Simple, everyday language.
    - Detail view → Modal with calculated rankings and grades
 
 3. **Export Flow**:
-   - Export action → Retrieve result data → Calculate derived metrics (percentage, grade, position) → Generate CSV → Download
+   - **Individual Export**: Export action → Retrieve result data → Calculate derived metrics (percentage, grade, position) → Generate CSV → Download
+   - **Consolidated Export**: User selects grade, assessment type, and multiple subjects → System filters results by criteria → Generates consolidated report with student names and subject-wise data (marks, percentage, grade, pass/fail) → Returns success/failure status → Generate CSV if data found → Download
 
 ### External Dependencies
 
