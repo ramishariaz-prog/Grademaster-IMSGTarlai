@@ -29,31 +29,29 @@ function Navigation() {
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-8">
-            <Link href="/">
-              <a
-                className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
-                  isActive("/")
-                    ? "bg-primary text-primary-foreground"
-                    : "hover-elevate"
-                }`}
-                data-testid="link-new-result"
-              >
-                <Plus className="h-4 w-4" />
-                <span className="font-medium">New Result</span>
-              </a>
+            <Link
+              href="/"
+              className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
+                isActive("/")
+                  ? "bg-primary text-primary-foreground"
+                  : "hover-elevate"
+              }`}
+              data-testid="link-new-result"
+            >
+              <Plus className="h-4 w-4" />
+              <span className="font-medium">New Result</span>
             </Link>
-            <Link href="/results">
-              <a
-                className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
-                  isActive("/results")
-                    ? "bg-primary text-primary-foreground"
-                    : "hover-elevate"
-                }`}
-                data-testid="link-view-results"
-              >
-                <FileText className="h-4 w-4" />
-                <span className="font-medium">View Results</span>
-              </a>
+            <Link
+              href="/results"
+              className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
+                isActive("/results")
+                  ? "bg-primary text-primary-foreground"
+                  : "hover-elevate"
+              }`}
+              data-testid="link-view-results"
+            >
+              <FileText className="h-4 w-4" />
+              <span className="font-medium">View Results</span>
             </Link>
           </div>
           <ThemeToggle />

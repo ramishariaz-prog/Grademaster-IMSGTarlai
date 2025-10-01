@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { ResultsFilter } from "@/components/ResultsFilter";
 import { ResultsTable, type StudentScoreData } from "@/components/ResultsTable";
@@ -6,8 +6,30 @@ import { DetailedResultView } from "@/components/DetailedResultView";
 import { useToast } from "@/hooks/use-toast";
 import { FileText, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
+import { exportResultToCSV, exportAllResultsToCSV } from "@/lib/csvExport";
 
-const mockResults = [
+interface ExamResult {
+  id: string;
+  date: string;
+  grade: string;
+  examType: string;
+  subject?: string | null;
+  totalMarks: number;
+  studentScores: string;
+}
+
+interface ParsedExamResult {
+  id: string;
+  date: string;
+  grade: string;
+  examType: string;
+  subject?: string;
+  totalMarks: number;
+  studentScores: Record<string, StudentScoreData>;
+}
+
+const mockResults: ParsedExamResult[] = [
   {
     id: "1",
     date: "2025-01-15",
@@ -85,13 +107,27 @@ const mockResults = [
 ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
 export default function ViewResults() {
-  const [filteredResults, setFilteredResults] = useState(mockResults);
-  const [selectedResult, setSelectedResult] = useState<typeof mockResults[0] | null>(null);
+  const [filteredResults, setFilteredResults] = useState<ParsedExamResult[]>([]);
+  const [selectedResult, setSelectedResult] = useState<ParsedExamResult | null>(null);
   const [detailViewOpen, setDetailViewOpen] = useState(false);
   const { toast } = useToast();
 
+  const { data: results, isLoading } = useQuery<ExamResult[]>({
+    queryKey: ["/api/results"],
+  });
+
+  const parsedResults: ParsedExamResult[] = results?.map((r) => ({
+    ...r,
+    subject: r.subject || undefined,
+    studentScores: JSON.parse(r.studentScores) as Record<string, StudentScoreData>,
+  })) || [];
+
+  useEffect(() => {
+    setFilteredResults(parsedResults);
+  }, [results]);
+
   const handleFilter = (filters: any) => {
-    let results = [...mockResults];
+    let results = [...parsedResults];
 
     if (filters.date) {
       results = results.filter((r) => r.date === filters.date);
@@ -116,7 +152,7 @@ export default function ViewResults() {
   };
 
   const handleReset = () => {
-    setFilteredResults(mockResults);
+    setFilteredResults(parsedResults);
   };
 
   const handleView = (resultId: string) => {
@@ -136,18 +172,32 @@ export default function ViewResults() {
   };
 
   const handleExport = (resultId: string, format: "csv" | "pdf") => {
-    console.log("Export result:", resultId, format);
-    toast({
-      title: `Export as ${format.toUpperCase()}`,
-      description: "Download will start shortly...",
-    });
+    const result = filteredResults.find((r) => r.id === resultId);
+    if (!result) return;
+
+    if (format === "csv") {
+      exportResultToCSV(result);
+      toast({
+        title: "Export successful",
+        description: "Result exported to CSV file",
+      });
+    }
   };
 
   const handleExportAll = () => {
-    console.log("Export all results");
+    if (filteredResults.length === 0) {
+      toast({
+        title: "No results to export",
+        description: "Please add some results first",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    exportAllResultsToCSV(filteredResults);
     toast({
-      title: "Export all results",
-      description: "Preparing comprehensive report...",
+      title: "Export successful",
+      description: `Exported ${filteredResults.length} result(s) to CSV file`,
     });
   };
 
@@ -180,15 +230,17 @@ export default function ViewResults() {
           <div className="mb-6">
             <h2 className="text-xl font-semibold">Results</h2>
             <p className="text-sm text-muted-foreground">
-              Showing {filteredResults.length} result(s)
+              {isLoading ? "Loading..." : `Showing ${filteredResults.length} result(s)`}
             </p>
           </div>
-          <ResultsTable
-            results={filteredResults}
-            onEdit={handleEdit}
-            onView={handleView}
-            onExport={handleExport}
-          />
+          {!isLoading && (
+            <ResultsTable
+              results={filteredResults}
+              onEdit={handleEdit}
+              onView={handleView}
+              onExport={handleExport}
+            />
+          )}
         </Card>
 
         <DetailedResultView

@@ -81,10 +81,9 @@ export function ResultsFilter({ onFilter, onReset }: ResultsFilterProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="">All grades</SelectItem>
                       {GRADES.map((grade) => (
                         <SelectItem key={grade} value={grade}>
-                          Grade {grade}
+                          {grade === "Nursery" || grade === "Prep" ? grade : `Grade ${grade}`}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -106,7 +105,6 @@ export function ResultsFilter({ onFilter, onReset }: ResultsFilterProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="">All types</SelectItem>
                       {EXAM_TYPES.map((type) => (
                         <SelectItem key={type} value={type}>
                           {type}
@@ -131,7 +129,6 @@ export function ResultsFilter({ onFilter, onReset }: ResultsFilterProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="">All subjects</SelectItem>
                       {SUBJECTS.map((subject) => (
                         <SelectItem key={subject} value={subject}>
                           {subject}

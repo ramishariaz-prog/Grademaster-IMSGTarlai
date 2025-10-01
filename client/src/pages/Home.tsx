@@ -32,17 +32,42 @@ export default function Home() {
     setScores((prev) => ({ ...prev, [studentId]: { score, absent } }));
   };
 
-  const handleSaveResults = () => {
-    console.log("Saving results:", {
-      ...examParams,
-      scores,
-    });
-    toast({
-      title: "Results saved successfully",
-      description: "All student scores have been recorded.",
-    });
-    setExamParams(null);
-    setScores({});
+  const handleSaveResults = async () => {
+    if (!examParams) return;
+
+    try {
+      const response = await fetch("/api/results", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          date: examParams.date,
+          grade: examParams.grade,
+          examType: examParams.examType,
+          subject: examParams.subject || null,
+          totalMarks: parseInt(examParams.totalMarks),
+          studentScores: JSON.stringify(scores),
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to save results");
+      }
+
+      toast({
+        title: "Results saved successfully",
+        description: "All student scores have been recorded.",
+      });
+      setExamParams(null);
+      setScores({});
+    } catch (error: any) {
+      toast({
+        title: "Error saving results",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   };
 
   return (
