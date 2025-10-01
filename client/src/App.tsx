@@ -71,7 +71,7 @@ function Navigation() {
           <div className="flex items-center gap-8">
             <Link
               href="/"
-              className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md transition-colors ${
                 isActive("/")
                   ? "bg-primary text-primary-foreground"
                   : "hover-elevate"
@@ -83,7 +83,7 @@ function Navigation() {
             </Link>
             <Link
               href="/results"
-              className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md transition-colors ${
                 isActive("/results")
                   ? "bg-primary text-primary-foreground"
                   : "hover-elevate"
@@ -95,7 +95,7 @@ function Navigation() {
             </Link>
             <Link
               href="/classes"
-              className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md transition-colors ${
                 isActive("/classes")
                   ? "bg-primary text-primary-foreground"
                   : "hover-elevate"
@@ -107,7 +107,7 @@ function Navigation() {
             </Link>
             <Link
               href="/schools"
-              className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md transition-colors ${
                 isActive("/schools")
                   ? "bg-primary text-primary-foreground"
                   : "hover-elevate"

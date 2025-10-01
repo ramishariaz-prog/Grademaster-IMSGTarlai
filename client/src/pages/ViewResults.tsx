@@ -263,7 +263,7 @@ export default function ViewResults() {
             </div>
             <Button onClick={handleExportAll} data-testid="button-export-consolidated">
               <Download className="h-4 w-4 mr-2" />
-              Export Consolidated
+              Download
             </Button>
           </div>
         </div>
