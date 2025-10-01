@@ -8,7 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Pencil, Download, FileText, Eye } from "lucide-react";
+import { Pencil, Download, FileText, Eye, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 export interface StudentScoreData {
@@ -31,9 +31,10 @@ interface ResultsTableProps {
   onEdit: (resultId: string) => void;
   onView: (resultId: string) => void;
   onExport: (resultId: string, format: "csv" | "pdf") => void;
+  onDelete: (resultId: string) => void;
 }
 
-export function ResultsTable({ results, onEdit, onView, onExport }: ResultsTableProps) {
+export function ResultsTable({ results, onEdit, onView, onExport, onDelete }: ResultsTableProps) {
   const [exportingId, setExportingId] = useState<string | null>(null);
 
   const handleExport = (resultId: string, format: "csv" | "pdf") => {
@@ -123,6 +124,14 @@ export function ResultsTable({ results, onEdit, onView, onExport }: ResultsTable
                     data-testid={`button-export-csv-${result.id}`}
                   >
                     <Download className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => onDelete(result.id)}
+                    data-testid={`button-delete-${result.id}`}
+                  >
+                    <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               </TableCell>

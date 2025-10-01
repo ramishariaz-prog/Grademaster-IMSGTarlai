@@ -53,7 +53,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/results/:id", async (req, res) => {
     try {
       await storage.deleteExamResult(req.params.id);
-      res.status(204).send();
+      res.json({ success: true });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }

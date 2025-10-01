@@ -7,8 +7,19 @@ import { ConsolidatedExportDialog, type ConsolidatedExportSettings } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { FileText, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { exportResultToCSV, exportConsolidatedReportCard } from "@/lib/csvExport";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 
 interface ExamResult {
   id: string;
@@ -35,10 +46,32 @@ export default function ViewResults() {
   const [selectedResult, setSelectedResult] = useState<ParsedExamResult | null>(null);
   const [detailViewOpen, setDetailViewOpen] = useState(false);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [resultToDelete, setResultToDelete] = useState<string | null>(null);
   const { toast } = useToast();
 
   const { data: results, isLoading } = useQuery<ExamResult[]>({
     queryKey: ["/api/results"],
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest("DELETE", `/api/results/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/results"] });
+      toast({
+        title: "Result deleted",
+        description: "The exam result has been deleted successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Delete failed",
+        description: "Failed to delete the result. Please try again.",
+        variant: "destructive",
+      });
+    },
   });
 
   const parsedResults: ParsedExamResult[] = results?.map((r) => ({
@@ -138,6 +171,19 @@ export default function ViewResults() {
     }
   };
 
+  const handleDelete = (resultId: string) => {
+    setResultToDelete(resultId);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (resultToDelete) {
+      deleteMutation.mutate(resultToDelete);
+      setDeleteDialogOpen(false);
+      setResultToDelete(null);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <div className="border-b">
@@ -176,6 +222,7 @@ export default function ViewResults() {
               onEdit={handleEdit}
               onView={handleView}
               onExport={handleExport}
+              onDelete={handleDelete}
             />
           )}
         </Card>
@@ -194,6 +241,33 @@ export default function ViewResults() {
           onOpenChange={setExportDialogOpen}
           onExport={handleExportWithSettings}
         />
+
+        <AlertDialog
+          open={deleteDialogOpen}
+          onOpenChange={(open) => {
+            setDeleteDialogOpen(open);
+            if (!open) setResultToDelete(null);
+          }}
+        >
+          <AlertDialogContent data-testid="dialog-delete-confirmation">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete Result</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to delete this exam result? This action cannot be undone and will permanently remove all student scores for this exam.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel data-testid="button-cancel-delete">Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={handleConfirmDelete}
+                data-testid="button-confirm-delete"
+                className="bg-destructive text-destructive-foreground"
+              >
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </div>
   );

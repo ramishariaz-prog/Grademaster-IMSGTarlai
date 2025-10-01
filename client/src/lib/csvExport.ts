@@ -291,6 +291,7 @@ export function exportAllResultsToCSV(results: ExamResult[], settings?: ExportSe
 }
 
 export interface ConsolidatedExportSettings {
+  reportType: "detailed" | "master";
   grade: string;
   examType: string;
   subjects: string[];
@@ -304,6 +305,10 @@ export function exportConsolidatedReportCard(
   results: ExamResult[],
   settings: ConsolidatedExportSettings
 ): boolean {
+  if (settings.reportType === "master") {
+    return exportMasterSheet(results, settings);
+  }
+  
   const filteredResults = results.filter(
     (r) => r.grade === settings.grade && r.examType === settings.examType
   );
@@ -415,5 +420,200 @@ export function exportConsolidatedReportCard(
   link.click();
   document.body.removeChild(link);
   
+  return true;
+}
+
+export function exportMasterSheet(
+  results: ExamResult[],
+  settings: ConsolidatedExportSettings
+): boolean {
+  const filteredResults = results.filter(
+    (r) => r.grade === settings.grade && r.examType === settings.examType
+  );
+
+  const subjectResultsMap = new Map<string, ExamResult>();
+  filteredResults.forEach((result) => {
+    if (result.subject && settings.subjects.includes(result.subject)) {
+      subjectResultsMap.set(result.subject, result);
+    }
+  });
+
+  const availableSubjects = settings.subjects.filter((subject) =>
+    subjectResultsMap.has(subject)
+  );
+
+  if (availableSubjects.length === 0) {
+    return false;
+  }
+
+  const combinedTotalMarks = availableSubjects.reduce((sum, subject) => {
+    const result = subjectResultsMap.get(subject);
+    return sum + (result?.totalMarks || 0);
+  }, 0);
+
+  interface StudentMasterData {
+    id: string;
+    name: string;
+    subjectMarks: Record<string, number | "Absent" | null>;
+    totalObtained: number | null;
+    percentage: number | null;
+    grade: string | null;
+    performance: string;
+    position: number | null;
+    hasAnyAbsent: boolean;
+  }
+
+  const studentMasterData: StudentMasterData[] = PAKISTANI_STUDENTS.map((student) => {
+    const subjectMarks: Record<string, number | "Absent" | null> = {};
+    let totalObtained = 0;
+    let hasAnyAbsent = false;
+    let hasAnyNull = false;
+
+    availableSubjects.forEach((subject) => {
+      const result = subjectResultsMap.get(subject);
+      if (!result) {
+        subjectMarks[subject] = null;
+        hasAnyNull = true;
+        return;
+      }
+
+      const scoreData = result.studentScores[student.id];
+      if (!scoreData) {
+        subjectMarks[subject] = null;
+        hasAnyNull = true;
+        return;
+      }
+
+      if (scoreData.absent) {
+        subjectMarks[subject] = "Absent";
+        hasAnyAbsent = true;
+        return;
+      }
+
+      if (scoreData.score === null) {
+        subjectMarks[subject] = null;
+        hasAnyNull = true;
+        return;
+      }
+
+      subjectMarks[subject] = scoreData.score;
+      totalObtained += scoreData.score;
+    });
+
+    const finalTotalObtained = hasAnyAbsent || hasAnyNull ? null : totalObtained;
+    const percentage = finalTotalObtained !== null
+      ? calculatePercentage(finalTotalObtained, combinedTotalMarks)
+      : null;
+    const grade = percentage !== null ? calculateGrade(percentage) : null;
+
+    return {
+      id: student.id,
+      name: student.name,
+      subjectMarks,
+      totalObtained: finalTotalObtained,
+      percentage,
+      grade,
+      performance: "",
+      position: null,
+      hasAnyAbsent,
+    };
+  });
+
+  const presentStudents = studentMasterData.filter(
+    (s) => s.totalObtained !== null
+  );
+
+  const sortedStudents = [...presentStudents].sort(
+    (a, b) => (b.totalObtained || 0) - (a.totalObtained || 0)
+  );
+
+  sortedStudents.forEach((student, index) => {
+    const matchingStudent = studentMasterData.find((s) => s.id === student.id);
+    if (matchingStudent) {
+      matchingStudent.position = index + 1;
+    }
+  });
+
+  if (presentStudents.length > 0) {
+    const averagePercentage =
+      presentStudents.reduce((sum, s) => sum + (s.percentage || 0), 0) /
+      presentStudents.length;
+
+    studentMasterData.forEach((student) => {
+      if (student.percentage !== null) {
+        if (student.percentage > averagePercentage) {
+          student.performance = "Above Average";
+        } else if (student.percentage < averagePercentage) {
+          student.performance = "Below Average";
+        } else {
+          student.performance = "Average";
+        }
+      } else {
+        student.performance = "-";
+      }
+    });
+  }
+
+  const rows: string[][] = [];
+  rows.push([`Master Sheet - Grade ${settings.grade} - ${settings.examType}`]);
+  rows.push([]);
+
+  const headerRow: string[] = ["Student Name"];
+  availableSubjects.forEach((subject) => {
+    const result = subjectResultsMap.get(subject);
+    headerRow.push(`${subject} (/${result?.totalMarks || 0})`);
+  });
+  headerRow.push(`Total Obtained (/${combinedTotalMarks})`);
+  headerRow.push("Grade");
+  headerRow.push("Performance");
+  headerRow.push("Position");
+  rows.push(headerRow);
+
+  studentMasterData.forEach((student) => {
+    const row: string[] = [student.name];
+
+    availableSubjects.forEach((subject) => {
+      const mark = student.subjectMarks[subject];
+      if (mark === "Absent") {
+        row.push("Absent");
+      } else if (mark === null) {
+        row.push("-");
+      } else {
+        row.push(mark.toString());
+      }
+    });
+
+    row.push(student.totalObtained !== null ? student.totalObtained.toString() : "-");
+    row.push(student.grade || "-");
+    row.push(student.performance);
+    row.push(student.position?.toString() || "-");
+
+    rows.push(row);
+  });
+
+  rows.push([]);
+  rows.push(["Report generated on:", new Date().toLocaleDateString()]);
+  rows.push(["Subjects included:", availableSubjects.join(", ")]);
+  rows.push(["Combined Total Marks:", combinedTotalMarks.toString()]);
+
+  const csvContent = rows
+    .map((row) => row.map((cell) => `"${cell}"`).join(","))
+    .join("\n");
+
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+
+  const today = new Date().toISOString().split("T")[0];
+  link.setAttribute("href", url);
+  link.setAttribute(
+    "download",
+    `master_sheet_${settings.grade}_${settings.examType}_${today}.csv`
+  );
+  link.style.visibility = "hidden";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
   return true;
 }
