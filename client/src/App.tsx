@@ -9,6 +9,8 @@ import ViewResults from "@/pages/ViewResults";
 import ManageClasses from "@/pages/ManageClasses";
 import NotFound from "@/pages/not-found";
 import { Plus, FileText, Users } from "lucide-react";
+import { useEffect } from "react";
+import { initPostHog } from "@/lib/posthog";
 
 function Router() {
   return (
@@ -76,6 +78,10 @@ function Navigation() {
 }
 
 function App() {
+  useEffect(() => {
+    initPostHog();
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
