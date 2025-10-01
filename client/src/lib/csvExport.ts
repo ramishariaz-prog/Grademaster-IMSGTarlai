@@ -289,3 +289,129 @@ export function exportAllResultsToCSV(results: ExamResult[], settings?: ExportSe
   link.click();
   document.body.removeChild(link);
 }
+
+export interface ConsolidatedExportSettings {
+  grade: string;
+  examType: string;
+  subjects: string[];
+  includeMarks: boolean;
+  includePercentage: boolean;
+  includeGrade: boolean;
+  includePassFail: boolean;
+}
+
+export function exportConsolidatedReportCard(
+  results: ExamResult[],
+  settings: ConsolidatedExportSettings
+): void {
+  const filteredResults = results.filter(
+    (r) => r.grade === settings.grade && r.examType === settings.examType
+  );
+
+  const subjectResultsMap = new Map<string, ExamResult>();
+  filteredResults.forEach((result) => {
+    if (result.subject && settings.subjects.includes(result.subject)) {
+      subjectResultsMap.set(result.subject, result);
+    }
+  });
+
+  const availableSubjects = settings.subjects.filter((subject) =>
+    subjectResultsMap.has(subject)
+  );
+
+  if (availableSubjects.length === 0) {
+    return;
+  }
+
+  const rows: string[][] = [];
+
+  rows.push([
+    `Consolidated Result Sheet - Grade ${settings.grade} - ${settings.examType}`,
+  ]);
+  rows.push([]);
+
+  const headerRow: string[] = ["Student Name"];
+  availableSubjects.forEach((subject) => {
+    if (settings.includeMarks) headerRow.push(`${subject} - Marks`);
+    if (settings.includePercentage) headerRow.push(`${subject} - %`);
+    if (settings.includeGrade) headerRow.push(`${subject} - Grade`);
+    if (settings.includePassFail) headerRow.push(`${subject} - Pass/Fail`);
+  });
+  rows.push(headerRow);
+
+  PAKISTANI_STUDENTS.forEach((student) => {
+    const row: string[] = [student.name];
+
+    availableSubjects.forEach((subject) => {
+      const result = subjectResultsMap.get(subject);
+      if (!result) {
+        if (settings.includeMarks) row.push("-");
+        if (settings.includePercentage) row.push("-");
+        if (settings.includeGrade) row.push("-");
+        if (settings.includePassFail) row.push("-");
+        return;
+      }
+
+      const scoreData = result.studentScores[student.id];
+      
+      if (!scoreData) {
+        if (settings.includeMarks) row.push("-");
+        if (settings.includePercentage) row.push("-");
+        if (settings.includeGrade) row.push("-");
+        if (settings.includePassFail) row.push("-");
+        return;
+      }
+
+      if (scoreData.absent) {
+        if (settings.includeMarks) row.push("Absent");
+        if (settings.includePercentage) row.push("-");
+        if (settings.includeGrade) row.push("-");
+        if (settings.includePassFail) row.push("Absent");
+        return;
+      }
+
+      const score = scoreData.score;
+      if (score === null) {
+        if (settings.includeMarks) row.push("-");
+        if (settings.includePercentage) row.push("-");
+        if (settings.includeGrade) row.push("-");
+        if (settings.includePassFail) row.push("-");
+        return;
+      }
+
+      const percentage = calculatePercentage(score, result.totalMarks);
+      const grade = calculateGrade(percentage);
+      const passFail = percentage >= 50 ? "Pass" : "Fail";
+
+      if (settings.includeMarks) row.push(`${score}/${result.totalMarks}`);
+      if (settings.includePercentage) row.push(`${percentage}%`);
+      if (settings.includeGrade) row.push(grade);
+      if (settings.includePassFail) row.push(passFail);
+    });
+
+    rows.push(row);
+  });
+
+  rows.push([]);
+  rows.push(["Report generated on:", new Date().toLocaleDateString()]);
+  rows.push(["Subjects included:", availableSubjects.join(", ")]);
+
+  const csvContent = rows
+    .map((row) => row.map((cell) => `"${cell}"`).join(","))
+    .join("\n");
+
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+
+  const today = new Date().toISOString().split("T")[0];
+  link.setAttribute("href", url);
+  link.setAttribute(
+    "download",
+    `consolidated_report_${settings.grade}_${settings.examType}_${today}.csv`
+  );
+  link.style.visibility = "hidden";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
