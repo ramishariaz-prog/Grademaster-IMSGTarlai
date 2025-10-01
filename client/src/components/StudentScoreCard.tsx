@@ -27,11 +27,19 @@ export function StudentScoreCard({
   const [isFocused, setIsFocused] = useState(false);
 
   const handleScoreChange = (value: string) => {
-    setScore(value);
-    const numValue = parseInt(value);
-    if (!isNaN(numValue) && numValue >= 0 && numValue <= totalMarks) {
-      onScoreChange(studentId, numValue, false);
+    if (value === "") {
+      setScore("");
+      return;
     }
+    
+    const numValue = parseInt(value);
+    if (isNaN(numValue) || numValue < 0) {
+      return;
+    }
+    
+    const clampedValue = Math.min(numValue, totalMarks);
+    setScore(clampedValue.toString());
+    onScoreChange(studentId, clampedValue, false);
   };
 
   const handleAbsentToggle = () => {
