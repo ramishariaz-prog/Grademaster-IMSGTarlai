@@ -93,7 +93,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/classes", async (req, res) => {
     try {
-      const classes = await storage.getAllClasses();
+      const { schoolId } = req.query;
+      const classes = schoolId 
+        ? await storage.getClassesBySchool(schoolId as string)
+        : await storage.getAllClasses();
       res.json(classes);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -207,6 +210,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(school);
     } catch (error: any) {
       res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.put("/api/schools/:id", async (req, res) => {
+    try {
+      const validatedData = insertSchoolSchema.partial().parse(req.body);
+      const school = await storage.updateSchool(req.params.id, validatedData);
+      if (!school) {
+        res.status(404).json({ error: "School not found" });
+        return;
+      }
+      res.json(school);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  app.delete("/api/schools/:id", async (req, res) => {
+    try {
+      await storage.deleteSchool(req.params.id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
     }
   });
 

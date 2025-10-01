@@ -28,6 +28,7 @@ export interface IStorage {
   createClass(classData: InsertClass): Promise<Class>;
   createClassWithStudents(classData: InsertClass, studentData: Omit<InsertStudent, "classId">[]): Promise<{ class: Class; students: Student[] }>;
   getAllClasses(): Promise<Class[]>;
+  getClassesBySchool(schoolId: string): Promise<Class[]>;
   getClass(id: string): Promise<Class | undefined>;
   updateClass(id: string, classData: Partial<InsertClass>): Promise<Class | undefined>;
   deleteClass(id: string): Promise<void>;
@@ -41,6 +42,8 @@ export interface IStorage {
   getAllSchools(): Promise<School[]>;
   createSchool(school: InsertSchool): Promise<School>;
   getSchool(id: string): Promise<School | undefined>;
+  updateSchool(id: string, school: Partial<InsertSchool>): Promise<School | undefined>;
+  deleteSchool(id: string): Promise<void>;
   
   getTeachersBySchool(schoolId: string): Promise<Teacher[]>;
   createTeacher(teacher: InsertTeacher): Promise<Teacher>;
@@ -127,6 +130,14 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(classes.createdAt));
   }
 
+  async getClassesBySchool(schoolId: string): Promise<Class[]> {
+    return await db
+      .select()
+      .from(classes)
+      .where(eq(classes.schoolId, schoolId))
+      .orderBy(desc(classes.createdAt));
+  }
+
   async getClass(id: string): Promise<Class | undefined> {
     const [classData] = await db
       .select()
@@ -210,6 +221,21 @@ export class DatabaseStorage implements IStorage {
       .from(schools)
       .where(eq(schools.id, id));
     return school;
+  }
+
+  async updateSchool(id: string, school: Partial<InsertSchool>): Promise<School | undefined> {
+    const [updated] = await db
+      .update(schools)
+      .set(school)
+      .where(eq(schools.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteSchool(id: string): Promise<void> {
+    await db
+      .delete(schools)
+      .where(eq(schools.id, id));
   }
 
   async getTeachersBySchool(schoolId: string): Promise<Teacher[]> {
