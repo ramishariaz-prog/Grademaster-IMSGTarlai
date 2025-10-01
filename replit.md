@@ -2,7 +2,9 @@
 
 ## Overview
 
-The Teacher Result Compilation Tool is a web-based application designed to help teachers efficiently manage and compile student exam results. The application enables teachers to input exam parameters, record student scores, view historical results, and export data in various formats. Built with a focus on simplicity and clarity, the tool streamlines the workflow of result management for educational institutions.
+The Teacher Result Compilation Tool is a web-based application designed to help teachers efficiently manage and compile student exam results. The application enables teachers to select their school and profile, input exam parameters, record student scores, view historical results, and export data in various formats. Built with a focus on simplicity and clarity, the tool streamlines the workflow of result management for educational institutions.
+
+**Teacher Profile Selection**: Before accessing the main application, teachers must select their school and create/select their profile. This provides context for result management and enables multi-school support.
 
 ## User Preferences
 
@@ -29,6 +31,12 @@ Preferred communication style: Simple, everyday language.
 - **Local State**: React hooks for component-level state
 
 **Key Features Implementation**
+- **Teacher Profile Selection**: School and teacher profile selection system with onboarding
+  - Profile selection page shown on first visit or when no profile is selected
+  - Onboarding dialog creates school and teacher in a single transaction
+  - Profile persists in localStorage for convenience
+  - "Change Profile" button in navigation allows switching profiles
+  - Protected routes redirect to selection page when no profile is set
 - **Class Management**: Create and manage student classes with roll numbers and names
   - Grade selection prioritized as first field in class creation dialog
   - Section name is optional - displays as "Grade X Section Y" when present, "Grade X" otherwise
@@ -82,6 +90,11 @@ Preferred communication style: Simple, everyday language.
 - `GET /api/students/:id` - Retrieve specific student by ID (for PDF export)
 - `GET /api/students/class/:classId` - Get students by class
 - `DELETE /api/students/:id` - Delete student
+- `GET /api/schools` - Retrieve all schools
+- `POST /api/schools` - Create new school
+- `GET /api/schools/:id/teachers` - Retrieve teachers for a specific school
+- `POST /api/teachers` - Create new teacher
+- `POST /api/onboard` - Create school and teacher atomically (transactional onboarding)
 
 **Architecture Patterns**
 - **Storage Interface Pattern**: `IStorage` interface abstracts database operations, allowing easy swapping of storage implementations
@@ -125,6 +138,18 @@ Preferred communication style: Simple, everyday language.
 - `rollNumber` (text): Student roll number (auto-incrementing from 1 per class, manually editable)
 - `classId` (UUID, foreign key): References classes.id with cascade delete
 - `createdAt` (timestamp): Record creation timestamp
+
+*schools table*:
+- `id` (UUID): Primary key
+- `name` (text, unique): School name (case-sensitive unique constraint)
+- `createdAt` (timestamp): Record creation timestamp
+
+*teachers table*:
+- `id` (UUID): Primary key
+- `name` (text): Teacher name
+- `schoolId` (UUID, foreign key): References schools.id with cascade delete
+- `createdAt` (timestamp): Record creation timestamp
+- Unique constraint on (name, schoolId) ensuring unique teacher names per school
 
 **Data Model Decisions**
 - **JSON Storage for Student Scores**: Chosen for flexibility in handling variable numbers of students and to avoid complex joins. The `studentScores` field stores a JSON object mapping student IDs to their score data.

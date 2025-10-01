@@ -17,22 +17,19 @@ const SelectedProfileContext = createContext<SelectedProfileContextType | undefi
 const STORAGE_KEY = "selectedTeacherProfile";
 
 export function SelectedProfileProvider({ children }: { children: ReactNode }) {
-  const [selectedProfile, setSelectedProfileState] = useState<SelectedProfile | null>(null);
-  const [isLoaded, setIsLoaded] = useState(false);
-
-  useEffect(() => {
+  const [selectedProfile, setSelectedProfileState] = useState<SelectedProfile | null>(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
       try {
-        const parsed = JSON.parse(stored);
-        setSelectedProfileState(parsed);
+        return JSON.parse(stored);
       } catch (error) {
         console.error("Failed to parse stored profile:", error);
         localStorage.removeItem(STORAGE_KEY);
+        return null;
       }
     }
-    setIsLoaded(true);
-  }, []);
+    return null;
+  });
 
   const setSelectedProfile = (profile: SelectedProfile | null) => {
     setSelectedProfileState(profile);
@@ -47,10 +44,6 @@ export function SelectedProfileProvider({ children }: { children: ReactNode }) {
     setSelectedProfileState(null);
     localStorage.removeItem(STORAGE_KEY);
   };
-
-  if (!isLoaded) {
-    return null;
-  }
 
   return (
     <SelectedProfileContext.Provider value={{ selectedProfile, setSelectedProfile, clearSelectedProfile }}>

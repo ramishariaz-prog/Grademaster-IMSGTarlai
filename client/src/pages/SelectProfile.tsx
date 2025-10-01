@@ -40,6 +40,9 @@ export default function SelectProfile() {
     },
     onSuccess: async (result: { school: School; teacher: Teacher }) => {
       await queryClient.invalidateQueries({ queryKey: ["/api/schools"] });
+      await queryClient.invalidateQueries({ 
+        queryKey: ["/api/schools", result.school.id, "teachers"] 
+      });
       
       setSelectedProfile({
         school: result.school,
@@ -57,9 +60,13 @@ export default function SelectProfile() {
       setLocation("/");
     },
     onError: (error: Error) => {
+      const errorMessage = error.message.includes("unique")
+        ? "This school or teacher name already exists. Please use a different name."
+        : error.message;
+      
       toast({
         title: "Error",
-        description: error.message,
+        description: errorMessage,
         variant: "destructive",
       });
     },
