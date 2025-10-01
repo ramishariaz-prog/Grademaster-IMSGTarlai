@@ -111,6 +111,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/classes/:id", async (req, res) => {
+    try {
+      const validatedData = insertClassSchema.partial().parse(req.body);
+      const classData = await storage.updateClass(req.params.id, validatedData);
+      if (!classData) {
+        res.status(404).json({ error: "Class not found" });
+        return;
+      }
+      res.json(classData);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
   app.delete("/api/classes/:id", async (req, res) => {
     try {
       await storage.deleteClass(req.params.id);
@@ -149,6 +163,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(student);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.put("/api/students/:id", async (req, res) => {
+    try {
+      const validatedData = insertStudentSchema.partial().parse(req.body);
+      const student = await storage.updateStudent(req.params.id, validatedData);
+      if (!student) {
+        res.status(404).json({ error: "Student not found" });
+        return;
+      }
+      res.json(student);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
     }
   });
 

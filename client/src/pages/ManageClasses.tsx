@@ -3,10 +3,11 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Users, Trash2 } from "lucide-react";
+import { Plus, Users, Trash2, Eye, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { Class } from "@shared/schema";
 import { AddClassDialog } from "@/components/AddClassDialog";
+import { ViewEditClassDialog } from "@/components/ViewEditClassDialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,6 +22,8 @@ import {
 export default function ManageClasses() {
   const { toast } = useToast();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [isViewEditDialogOpen, setIsViewEditDialogOpen] = useState(false);
+  const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [classToDelete, setClassToDelete] = useState<string | null>(null);
 
   const { data: classes = [], isLoading } = useQuery<Class[]>({
@@ -51,6 +54,11 @@ export default function ManageClasses() {
       });
     },
   });
+
+  const handleViewEdit = (classId: string) => {
+    setSelectedClassId(classId);
+    setIsViewEditDialogOpen(true);
+  };
 
   const handleDelete = (classId: string) => {
     setClassToDelete(classId);
@@ -110,19 +118,33 @@ export default function ManageClasses() {
               >
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <h3 className="text-lg font-semibold">{classItem.name}</h3>
+                    <h3 className="text-lg font-semibold">
+                      {classItem.name || `Grade ${classItem.grade}`}
+                    </h3>
                     <p className="text-sm text-muted-foreground">
                       Grade {classItem.grade}
                     </p>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleDelete(classItem.id)}
-                    data-testid={`button-delete-class-${classItem.id}`}
-                  >
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </Button>
+                  <div className="flex gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleViewEdit(classItem.id)}
+                      data-testid={`button-view-edit-class-${classItem.id}`}
+                      title="View & Edit"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleDelete(classItem.id)}
+                      data-testid={`button-delete-class-${classItem.id}`}
+                      title="Delete"
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
                 </div>
               </Card>
             ))}
@@ -133,6 +155,12 @@ export default function ManageClasses() {
       <AddClassDialog
         open={isAddDialogOpen}
         onOpenChange={setIsAddDialogOpen}
+      />
+
+      <ViewEditClassDialog
+        open={isViewEditDialogOpen}
+        onOpenChange={setIsViewEditDialogOpen}
+        classId={selectedClassId}
       />
 
       <AlertDialog

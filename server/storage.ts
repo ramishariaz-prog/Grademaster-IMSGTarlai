@@ -23,11 +23,13 @@ export interface IStorage {
   createClassWithStudents(classData: InsertClass, studentData: Omit<InsertStudent, "classId">[]): Promise<{ class: Class; students: Student[] }>;
   getAllClasses(): Promise<Class[]>;
   getClass(id: string): Promise<Class | undefined>;
+  updateClass(id: string, classData: Partial<InsertClass>): Promise<Class | undefined>;
   deleteClass(id: string): Promise<void>;
   
   createStudent(student: InsertStudent): Promise<Student>;
   getStudent(id: string): Promise<Student | undefined>;
   getStudentsByClass(classId: string): Promise<Student[]>;
+  updateStudent(id: string, student: Partial<InsertStudent>): Promise<Student | undefined>;
   deleteStudent(id: string): Promise<void>;
 }
 
@@ -117,6 +119,15 @@ export class DatabaseStorage implements IStorage {
     return classData;
   }
 
+  async updateClass(id: string, classData: Partial<InsertClass>): Promise<Class | undefined> {
+    const [updated] = await db
+      .update(classes)
+      .set(classData)
+      .where(eq(classes.id, id))
+      .returning();
+    return updated;
+  }
+
   async deleteClass(id: string): Promise<void> {
     await db
       .delete(classes)
@@ -145,6 +156,15 @@ export class DatabaseStorage implements IStorage {
       .from(students)
       .where(eq(students.classId, classId))
       .orderBy(students.rollNumber);
+  }
+
+  async updateStudent(id: string, student: Partial<InsertStudent>): Promise<Student | undefined> {
+    const [updated] = await db
+      .update(students)
+      .set(student)
+      .where(eq(students.id, id))
+      .returning();
+    return updated;
   }
 
   async deleteStudent(id: string): Promise<void> {

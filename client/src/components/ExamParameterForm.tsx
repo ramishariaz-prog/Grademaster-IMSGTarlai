@@ -59,14 +59,30 @@ export function ExamParameterForm({ onSubmit }: ExamParameterFormProps) {
   const examType = form.watch("examType");
   const isSpellingBee = examType === "Spelling Bee";
   
+  const selectedGrade = form.watch("grade");
   const selectedClassId = form.watch("classId");
-  const selectedClass = classes.find((c) => c.id === selectedClassId);
 
+  // Filter classes by selected grade
+  const filteredClasses = selectedGrade
+    ? classes.filter((c) => c.grade === selectedGrade)
+    : [];
+
+  // Auto-select class if there's only one for the selected grade
   useEffect(() => {
-    if (selectedClass && form.getValues("grade") !== selectedClass.grade) {
-      form.setValue("grade", selectedClass.grade);
+    if (selectedGrade && filteredClasses.length === 1) {
+      const singleClass = filteredClasses[0];
+      if (form.getValues("classId") !== singleClass.id) {
+        form.setValue("classId", singleClass.id);
+      }
+    } else if (selectedGrade && filteredClasses.length > 1) {
+      // Reset classId if grade changes and there are multiple options
+      if (form.getValues("classId") && !filteredClasses.find(c => c.id === form.getValues("classId"))) {
+        form.setValue("classId", "");
+      }
+    } else if (!selectedGrade) {
+      form.setValue("classId", "");
     }
-  }, [selectedClass, form]);
+  }, [selectedGrade, filteredClasses, form]);
 
   return (
     <Form {...form}>
@@ -74,41 +90,64 @@ export function ExamParameterForm({ onSubmit }: ExamParameterFormProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <FormField
             control={form.control}
-            name="classId"
+            name="grade"
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="flex items-center gap-2">
-                  <Users className="h-4 w-4" />
-                  Class
+                  <GraduationCap className="h-4 w-4" />
+                  Grade
                 </FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
+                <Select 
+                  onValueChange={field.onChange} 
+                  value={field.value}
+                >
                   <FormControl>
-                    <SelectTrigger data-testid="select-class">
-                      <SelectValue placeholder="Select class" />
+                    <SelectTrigger data-testid="select-grade">
+                      <SelectValue placeholder="Select grade" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {isLoadingClasses ? (
-                      <SelectItem value="loading" disabled>
-                        Loading classes...
+                    {GRADES.map((grade) => (
+                      <SelectItem key={grade} value={grade}>
+                        {grade}
                       </SelectItem>
-                    ) : classes.length === 0 ? (
-                      <SelectItem value="empty" disabled>
-                        No classes available
-                      </SelectItem>
-                    ) : (
-                      classes.map((classItem) => (
-                        <SelectItem key={classItem.id} value={classItem.id}>
-                          {classItem.name ? `${classItem.name} (Grade ${classItem.grade})` : `Grade ${classItem.grade}`}
-                        </SelectItem>
-                      ))
-                    )}
+                    ))}
                   </SelectContent>
                 </Select>
                 <FormMessage />
               </FormItem>
             )}
           />
+
+          {selectedGrade && filteredClasses.length > 1 && (
+            <FormField
+              control={form.control}
+              name="classId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="flex items-center gap-2">
+                    <Users className="h-4 w-4" />
+                    Section
+                  </FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger data-testid="select-section">
+                        <SelectValue placeholder="Select section" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {filteredClasses.map((classItem) => (
+                        <SelectItem key={classItem.id} value={classItem.id}>
+                          {classItem.name || `Grade ${classItem.grade}`}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
 
           <FormField
             control={form.control}
@@ -126,38 +165,6 @@ export function ExamParameterForm({ onSubmit }: ExamParameterFormProps) {
                     data-testid="input-date"
                   />
                 </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="grade"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="flex items-center gap-2">
-                  <GraduationCap className="h-4 w-4" />
-                  Grade
-                </FormLabel>
-                <Select 
-                  onValueChange={field.onChange} 
-                  value={field.value}
-                  disabled={!!selectedClass}
-                >
-                  <FormControl>
-                    <SelectTrigger data-testid="select-grade">
-                      <SelectValue placeholder="Select grade" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {GRADES.map((grade) => (
-                      <SelectItem key={grade} value={grade}>
-                        {grade}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
                 <FormMessage />
               </FormItem>
             )}
