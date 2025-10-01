@@ -122,8 +122,19 @@ export function ResultsTable({ results, onEdit, onView, onExport, onDelete }: Re
                     onClick={() => handleExport(result.id, "csv")}
                     disabled={exportingId === result.id}
                     data-testid={`button-export-csv-${result.id}`}
+                    title="Download CSV"
                   >
                     <Download className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleExport(result.id, "pdf")}
+                    disabled={exportingId === result.id}
+                    data-testid={`button-export-pdf-${result.id}`}
+                    title="Download PDF"
+                  >
+                    <FileText className="h-4 w-4" />
                   </Button>
                   <Button
                     variant="ghost"

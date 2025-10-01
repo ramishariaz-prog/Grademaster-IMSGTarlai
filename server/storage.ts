@@ -26,6 +26,7 @@ export interface IStorage {
   deleteClass(id: string): Promise<void>;
   
   createStudent(student: InsertStudent): Promise<Student>;
+  getStudent(id: string): Promise<Student | undefined>;
   getStudentsByClass(classId: string): Promise<Student[]>;
   deleteStudent(id: string): Promise<void>;
 }
@@ -128,6 +129,14 @@ export class DatabaseStorage implements IStorage {
       .values(student)
       .returning();
     return created;
+  }
+
+  async getStudent(id: string): Promise<Student | undefined> {
+    const [student] = await db
+      .select()
+      .from(students)
+      .where(eq(students.id, id));
+    return student;
   }
 
   async getStudentsByClass(classId: string): Promise<Student[]> {

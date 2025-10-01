@@ -9,6 +9,7 @@ import { FileText, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { exportResultToCSV, exportConsolidatedReportCard } from "@/lib/csvExport";
+import { exportResultToPDF } from "@/lib/pdfExport";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -129,7 +130,7 @@ export default function ViewResults() {
     });
   };
 
-  const handleExport = (resultId: string, format: "csv" | "pdf") => {
+  const handleExport = async (resultId: string, format: "csv" | "pdf") => {
     const result = filteredResults.find((r) => r.id === resultId);
     if (!result) return;
 
@@ -139,6 +140,20 @@ export default function ViewResults() {
         title: "Export successful",
         description: "Result exported to CSV file",
       });
+    } else if (format === "pdf") {
+      try {
+        await exportResultToPDF(result);
+        toast({
+          title: "Export successful",
+          description: "Result exported to PDF file",
+        });
+      } catch (error) {
+        toast({
+          title: "Export failed",
+          description: "Failed to export PDF. Please try again.",
+          variant: "destructive",
+        });
+      }
     }
   };
 

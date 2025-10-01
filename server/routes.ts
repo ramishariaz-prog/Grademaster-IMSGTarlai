@@ -139,6 +139,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/students/:id", async (req, res) => {
+    try {
+      const student = await storage.getStudent(req.params.id);
+      if (!student) {
+        res.status(404).json({ error: "Student not found" });
+        return;
+      }
+      res.json(student);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   app.delete("/api/students/:id", async (req, res) => {
     try {
       await storage.deleteStudent(req.params.id);

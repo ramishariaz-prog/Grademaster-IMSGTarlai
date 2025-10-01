@@ -102,10 +102,10 @@ export function AddClassDialog({ open, onOpenChange }: AddClassDialogProps) {
   };
 
   const handleSubmit = () => {
-    if (!className || !grade) {
+    if (!grade) {
       toast({
         title: "Missing information",
-        description: "Please enter class name and grade.",
+        description: "Please select a grade.",
         variant: "destructive",
       });
       return;
@@ -122,7 +122,7 @@ export function AddClassDialog({ open, onOpenChange }: AddClassDialogProps) {
     }
 
     createClassMutation.mutate({
-      name: className,
+      name: className || "",
       grade,
       students: validStudents,
     });
@@ -144,22 +144,12 @@ export function AddClassDialog({ open, onOpenChange }: AddClassDialogProps) {
         <DialogHeader>
           <DialogTitle>Add New Class</DialogTitle>
           <DialogDescription>
-            Create a new class and add students with their roll numbers
+            Select a grade and optionally add a section name, then add students with their roll numbers
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="class-name">Class Name</Label>
-              <Input
-                id="class-name"
-                placeholder="e.g., Section A"
-                value={className}
-                onChange={(e) => setClassName(e.target.value)}
-                data-testid="input-class-name"
-              />
-            </div>
             <div className="space-y-2">
               <Label htmlFor="grade">Grade</Label>
               <Select value={grade} onValueChange={setGrade}>
@@ -174,6 +164,16 @@ export function AddClassDialog({ open, onOpenChange }: AddClassDialogProps) {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="class-name">Section/Class Name (Optional)</Label>
+              <Input
+                id="class-name"
+                placeholder="e.g., Section A"
+                value={className}
+                onChange={(e) => setClassName(e.target.value)}
+                data-testid="input-class-name"
+              />
             </div>
           </div>
 
