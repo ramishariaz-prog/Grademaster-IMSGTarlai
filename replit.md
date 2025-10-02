@@ -18,8 +18,9 @@ The frontend is built with **React + TypeScript** for a component-based UI with 
 
 **Key Features:**
 
--   **Teacher Profile Selection**: Onboarding process for school and teacher profile creation/selection, persisted locally, and enabling multi-school data context. Protected routes redirect to selection if no profile is set.
--   **School Management**: Full CRUD operations for schools, with unique naming, and cascade deletion to associated teachers, classes, students, and results.
+-   **Teacher Profile Selection**: Onboarding process for school and teacher profile creation/selection, persisted locally, and enabling multi-school data context. Protected routes redirect to selection if no profile is set. Supports teachers working at multiple schools with a unified profile selection dropdown showing all teacher-school combinations.
+-   **School Management**: Full CRUD operations for schools, with unique naming, and cascade deletion to associated teachers, classes, students, and results. Includes teacher management UI with collapsible sections to view and add teachers per school.
+-   **Multi-Teacher Support**: Multiple teachers can be added to each school. Teachers with the same name can work at different schools, creating separate profiles for each school-teacher combination. Profile selection displays all available combinations as "Teacher Name - School Name".
 -   **Data Isolation**: Ensures teachers only access data related to their selected school through filtering based on `schoolId` at both frontend and backend levels.
 -   **Class Management**: Creation and management of student classes linked to schools, including grade, optional section name, auto-incrementing and manually editable roll numbers.
 -   **Result Entry**: Form-based input for exam parameters, dynamic student score entry with absent/present tracking, and automatic marks capping. Students can be sorted by roll number or alphabetically.
@@ -37,7 +38,8 @@ The backend uses **Express.js** with **TypeScript** to provide a **RESTful API**
 -   `/api/classes`: CRUD for classes, with `schoolId` filtering support.
 -   `/api/students`: CRUD for students, including fetching by class.
 -   `/api/schools`: CRUD for schools, with cascade delete.
--   `/api/teachers`: Create teachers.
+-   `/api/schools/:id/teachers`: GET teachers by school ID.
+-   `/api/teachers`: POST to create new teacher for a school.
 -   `/api/onboard`: Atomic creation of school and teacher for onboarding.
 
 ### Data Storage
@@ -56,11 +58,12 @@ The backend uses **Express.js** with **TypeScript** to provide a **RESTful API**
 
 ### Application Data Flow
 
-1.  **Profile Selection**: Users select/create school and teacher profiles, which dictate data visibility.
-2.  **Result Creation**: Users input exam parameters and student scores, validated and stored in the database.
-3.  **Result Viewing**: Results are fetched, filtered by the teacher's school context, and displayed.
-4.  **Export Flow**: Individual or consolidated results are generated as CSV/PDF based on user selections and downloaded.
-5.  **School Management**: CRUD operations on schools are performed via dedicated UI, with cascade effects on related data.
+1.  **Profile Selection**: Users select from all available teacher-school profile combinations or create new school+teacher via onboarding. Selected profile dictates data visibility throughout the application.
+2.  **Teacher Management**: Schools can have multiple teachers added through the Manage Schools interface. Teachers can work at multiple schools, creating separate profiles for each combination.
+3.  **Result Creation**: Users input exam parameters and student scores, validated and stored in the database.
+4.  **Result Viewing**: Results are fetched, filtered by the teacher's school context, and displayed.
+5.  **Export Flow**: Individual or consolidated results are generated as CSV/PDF based on user selections and downloaded.
+6.  **School Management**: CRUD operations on schools are performed via dedicated UI, with cascade effects on related data (teachers, classes, students, results).
 
 ## External Dependencies
 
