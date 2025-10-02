@@ -233,6 +233,18 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
                 </Card>
               ))}
             </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleAddStudent}
+              className="w-full"
+              data-testid="button-add-student-bottom"
+            >
+              <Plus className="h-4 w-4 mr-1" />
+              Add Student
+            </Button>
           </div>
         </div>
 
