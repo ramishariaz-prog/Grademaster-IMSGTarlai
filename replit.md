@@ -1,5 +1,13 @@
 # Teacher Result Compilation Tool
 
+## Recent Changes (October 2, 2025)
+
+-   **Social Studies Subject Added**: "Social Studies" is now available in all subject dropdowns alongside existing subjects (English, Mathematics, Science, Urdu, Islamiat, Computer Science).
+-   **Decimal Marks Support**: Score input now accepts decimal values (e.g., 2.5 marks) instead of integers only. Input fields use `step="0.5"` for better UX with half-mark increments. Validation uses `parseFloat` to properly handle decimal scoring.
+-   **Pass/Fail Summary in Exports**: Individual result exports (both CSV and PDF) now include pass/fail statistics at the bottom. The system counts students with percentage ≥50% as "Passed" and <50% as "Failed", displaying:
+    -   Students Passed: [count]
+    -   Students Failed: [count]
+
 ## Overview
 
 The Teacher Result Compilation Tool is a web-based application designed to help teachers efficiently manage and compile student exam results. It allows teachers to select their school and profile, input exam parameters, record student scores, view historical results, and export data in various formats (CSV, PDF). The tool aims to streamline result management workflows for educational institutions with a focus on simplicity and clarity. Key capabilities include multi-school support, teacher profile selection, and comprehensive result compilation and export features.
