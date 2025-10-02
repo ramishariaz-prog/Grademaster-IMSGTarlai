@@ -250,6 +250,7 @@ export async function exportConsolidatedReportCardToPDF(
       grade: string | null;
       performance: string;
       position: number | null;
+      passFail: string;
     }
 
     const studentMasterData: StudentMasterData[] = students.map((student) => {
@@ -294,6 +295,9 @@ export async function exportConsolidatedReportCardToPDF(
         ? calculatePercentage(finalTotalObtained, combinedTotalMarks)
         : null;
       const grade = percentage !== null ? calculateGrade(percentage) : null;
+      const passFail = percentage !== null 
+        ? (percentage >= 50 ? "Pass" : "Fail")
+        : (hasAnyAbsent ? "Absent" : "-");
 
       return {
         id: student.id,
@@ -304,6 +308,7 @@ export async function exportConsolidatedReportCardToPDF(
         grade,
         performance: "",
         position: null,
+        passFail,
       };
     });
 
@@ -342,6 +347,14 @@ export async function exportConsolidatedReportCardToPDF(
       });
     }
 
+    // Calculate pass/fail summary
+    const passedCount = studentMasterData.filter(s => s.passFail === "Pass").length;
+    const failedCount = studentMasterData.filter(s => s.passFail === "Fail").length;
+    
+    // Add summary to PDF
+    doc.text(`Students Passed: ${passedCount}`, 14, 46);
+    doc.text(`Students Failed: ${failedCount}`, 100, 46);
+
     const headers = ["Student Name"];
     availableSubjects.forEach((subject) => {
       const result = subjectResultsMap.get(subject);
@@ -351,6 +364,7 @@ export async function exportConsolidatedReportCardToPDF(
     headers.push(`Total\n(/${combinedTotalMarks})`);
     headers.push("Grade");
     headers.push("Performance");
+    headers.push("Pass/Fail");
     headers.push("Position");
 
     const tableData = studentMasterData.map((student) => {
@@ -364,13 +378,14 @@ export async function exportConsolidatedReportCardToPDF(
       row.push(student.totalObtained !== null ? student.totalObtained.toString() : "-");
       row.push(student.grade || "-");
       row.push(student.performance || "-");
+      row.push(student.passFail || "-");
       row.push(student.position !== null ? student.position.toString() : "-");
 
       return row;
     });
 
     autoTable(doc, {
-      startY: 50,
+      startY: 55,
       head: [headers],
       body: tableData,
       theme: "striped",
