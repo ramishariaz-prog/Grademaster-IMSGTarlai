@@ -149,6 +149,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/students", async (req, res) => {
+    try {
+      const classId = req.query.classId as string;
+      if (!classId) {
+        res.status(400).json({ error: "classId query parameter is required" });
+        return;
+      }
+      const students = await storage.getStudentsByClass(classId);
+      res.json(students);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   app.get("/api/students/class/:classId", async (req, res) => {
     try {
       const students = await storage.getStudentsByClass(req.params.classId);

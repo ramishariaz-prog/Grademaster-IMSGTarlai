@@ -20,6 +20,7 @@ export const GRADES = ["Nursery", "Prep", "1", "2", "3", "4", "5"];
 
 export const EXAM_TYPES = [
   "Term Assessment",
+  "Mid-Term",
   "Spelling Bee",
   "Monthly Assessment",
   "Class Practice Test",

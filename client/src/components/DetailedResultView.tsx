@@ -61,19 +61,9 @@ export function DetailedResultView({ result, open, onClose }: DetailedResultView
 
   if (!result) return null;
 
-  const studentResults: StudentResult[] = PAKISTANI_STUDENTS.map((student) => {
-    const scoreData = result.studentScores[student.id];
-    if (!scoreData) {
-      return {
-        id: student.id,
-        name: student.name,
-        score: null,
-        absent: false,
-        percentage: null,
-        grade: null,
-        position: null,
-      };
-    }
+  const studentResults: StudentResult[] = Object.entries(result.studentScores).map(([studentId, scoreData]) => {
+    const pakistaniStudent = PAKISTANI_STUDENTS.find(s => s.id === studentId);
+    const studentName = pakistaniStudent?.name || `Student ${studentId.slice(0, 8)}`;
 
     const percentage = scoreData.absent || scoreData.score === null
       ? null
@@ -82,8 +72,8 @@ export function DetailedResultView({ result, open, onClose }: DetailedResultView
     const grade = percentage !== null ? calculateGrade(percentage) : null;
 
     return {
-      id: student.id,
-      name: student.name,
+      id: studentId,
+      name: studentName,
       score: scoreData.score,
       absent: scoreData.absent,
       percentage,

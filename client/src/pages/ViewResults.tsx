@@ -238,10 +238,10 @@ export default function ViewResults() {
           });
         }
       }
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: "Export failed",
-        description: "Failed to export consolidated report. Please try again.",
+        description: error?.message || "Failed to export consolidated report. Please try again.",
         variant: "destructive",
       });
     }
