@@ -18,8 +18,7 @@ export default function SelectProfile() {
   const { setSelectedProfile } = useSelectedProfile();
   const { toast } = useToast();
 
-  const [selectedSchoolId, setSelectedSchoolId] = useState<string>("");
-  const [selectedTeacherId, setSelectedTeacherId] = useState<string>("");
+  const [selectedProfileCombo, setSelectedProfileCombo] = useState<string>("");
   const [onboardDialogOpen, setOnboardDialogOpen] = useState(false);
   const [newSchoolName, setNewSchoolName] = useState("");
   const [newTeacherName, setNewTeacherName] = useState("");
@@ -28,9 +27,21 @@ export default function SelectProfile() {
     queryKey: ["/api/schools"],
   });
 
-  const { data: teachers = [], isLoading: loadingTeachers } = useQuery<Teacher[]>({
-    queryKey: ["/api/schools", selectedSchoolId, "teachers"],
-    enabled: !!selectedSchoolId,
+  const { data: allTeachers = [], isLoading: loadingAllTeachers } = useQuery<(Teacher & { schoolName: string })[]>({
+    queryKey: ["/api/all-teachers-with-schools"],
+    queryFn: async () => {
+      const schoolsData = await fetch("/api/schools").then(res => res.json());
+      const teachersPromises = schoolsData.map((school: School) =>
+        fetch(`/api/schools/${school.id}/teachers`)
+          .then(res => res.json())
+          .then((teachers: Teacher[]) =>
+            teachers.map(teacher => ({ ...teacher, schoolName: school.name }))
+          )
+      );
+      const teachersArrays = await Promise.all(teachersPromises);
+      return teachersArrays.flat();
+    },
+    enabled: schools.length > 0,
   });
 
   const onboardMutation = useMutation({
@@ -73,17 +84,18 @@ export default function SelectProfile() {
   });
 
   const handleContinue = () => {
-    if (!selectedSchoolId || !selectedTeacherId) {
+    if (!selectedProfileCombo) {
       toast({
         title: "Selection Required",
-        description: "Please select both a school and a teacher profile.",
+        description: "Please select your teacher profile.",
         variant: "destructive",
       });
       return;
     }
 
-    const school = schools.find((s) => s.id === selectedSchoolId);
-    const teacher = teachers.find((t) => t.id === selectedTeacherId);
+    const [teacherId, schoolId] = selectedProfileCombo.split("|");
+    const teacher = allTeachers.find((t) => t.id === teacherId);
+    const school = schools.find((s) => s.id === schoolId);
 
     if (school && teacher) {
       setSelectedProfile({ school, teacher });
@@ -119,54 +131,46 @@ export default function SelectProfile() {
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="school-select">School</Label>
+            <Label htmlFor="profile-select">Select Your Profile</Label>
             <Select
-              value={selectedSchoolId}
-              onValueChange={(value) => {
-                setSelectedSchoolId(value);
-                setSelectedTeacherId("");
-              }}
-              disabled={loadingSchools}
+              value={selectedProfileCombo}
+              onValueChange={setSelectedProfileCombo}
+              disabled={loadingSchools || loadingAllTeachers}
             >
-              <SelectTrigger id="school-select" data-testid="select-school">
-                <SelectValue placeholder={loadingSchools ? "Loading schools..." : "Select your school"} />
+              <SelectTrigger id="profile-select" data-testid="select-profile">
+                <SelectValue placeholder={loadingSchools || loadingAllTeachers ? "Loading..." : "Select your teacher profile"} />
               </SelectTrigger>
               <SelectContent>
-                {schools.map((school) => (
-                  <SelectItem key={school.id} value={school.id} data-testid={`school-option-${school.id}`}>
-                    {school.name}
-                  </SelectItem>
-                ))}
+                {allTeachers.length === 0 ? (
+                  <div className="px-2 py-6 text-center text-sm text-muted-foreground">
+                    No teachers found. Add a new school and teacher to get started.
+                  </div>
+                ) : (
+                  allTeachers.map((teacher) => (
+                    <SelectItem 
+                      key={`${teacher.id}|${teacher.schoolId}`} 
+                      value={`${teacher.id}|${teacher.schoolId}`}
+                      data-testid={`profile-option-${teacher.id}`}
+                    >
+                      {teacher.name} - {teacher.schoolName}
+                    </SelectItem>
+                  ))
+                )}
               </SelectContent>
             </Select>
+            {allTeachers.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {allTeachers.length === 1 
+                  ? "1 profile available" 
+                  : `${allTeachers.length} profiles available`}
+              </p>
+            )}
           </div>
-
-          {selectedSchoolId && (
-            <div className="space-y-2">
-              <Label htmlFor="teacher-select">Teacher Profile</Label>
-              <Select
-                value={selectedTeacherId}
-                onValueChange={setSelectedTeacherId}
-                disabled={loadingTeachers}
-              >
-                <SelectTrigger id="teacher-select" data-testid="select-teacher">
-                  <SelectValue placeholder={loadingTeachers ? "Loading teachers..." : "Select your profile"} />
-                </SelectTrigger>
-                <SelectContent>
-                  {teachers.map((teacher) => (
-                    <SelectItem key={teacher.id} value={teacher.id} data-testid={`teacher-option-${teacher.id}`}>
-                      {teacher.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
 
           <Button
             className="w-full"
             onClick={handleContinue}
-            disabled={!selectedSchoolId || !selectedTeacherId}
+            disabled={!selectedProfileCombo}
             data-testid="button-continue"
           >
             Continue
