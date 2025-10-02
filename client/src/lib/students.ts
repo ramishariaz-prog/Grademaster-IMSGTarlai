@@ -33,6 +33,7 @@ export const SUBJECTS = [
   "General Knowledge",
   "Islamiat",
   "Nazra",
+  "Social Studies",
 ];
 
 export function calculateGrade(percentage: number): string {

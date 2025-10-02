@@ -32,7 +32,7 @@ export function StudentScoreCard({
       return;
     }
     
-    const numValue = parseInt(value);
+    const numValue = parseFloat(value);
     if (isNaN(numValue) || numValue < 0) {
       return;
     }
@@ -53,7 +53,7 @@ export function StudentScoreCard({
     }
   };
 
-  const isValid = (score !== "" && parseInt(score) >= 0 && parseInt(score) <= totalMarks) || isAbsent;
+  const isValid = (score !== "" && parseFloat(score) >= 0 && parseFloat(score) <= totalMarks) || isAbsent;
   const isSubmitted = isValid && !isFocused;
 
   return (
@@ -81,6 +81,7 @@ export function StudentScoreCard({
                 type="number"
                 min="0"
                 max={totalMarks}
+                step="0.5"
                 value={score}
                 onChange={(e) => handleScoreChange(e.target.value)}
                 onFocus={() => setIsFocused(true)}

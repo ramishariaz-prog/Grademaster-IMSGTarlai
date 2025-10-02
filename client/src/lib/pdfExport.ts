@@ -120,10 +120,15 @@ export async function exportResultToPDF(result: ExamResult) {
         )
       : 0;
 
+  const totalPassed = presentStudents.filter(s => (s.percentage || 0) >= 50).length;
+  const totalFailed = presentStudents.filter(s => (s.percentage || 0) < 50).length;
+
   doc.setFontSize(11);
   doc.text(`Class Average: ${classAverage}%`, 14, finalY + 15);
   doc.text(`Present Students: ${presentStudents.length}`, 14, finalY + 22);
   doc.text(`Total Students: ${studentResults.length}`, 14, finalY + 29);
+  doc.text(`Students Passed: ${totalPassed}`, 14, finalY + 36);
+  doc.text(`Students Failed: ${totalFailed}`, 14, finalY + 43);
 
   const filename = `Result_${result.grade}_${result.examType}_${
     result.subject || "General"

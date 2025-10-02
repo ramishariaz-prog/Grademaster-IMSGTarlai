@@ -110,9 +110,14 @@ export function exportResultToCSV(result: ExamResult): void {
         )
       : 0;
 
+  const totalPassed = presentStudents.filter(s => (s.percentage || 0) >= 50).length;
+  const totalFailed = presentStudents.filter(s => (s.percentage || 0) < 50).length;
+
   rows.push(["Class Average:", `${classAverage}%`]);
   rows.push(["Present Students:", presentStudents.length.toString()]);
   rows.push(["Total Students:", studentResults.length.toString()]);
+  rows.push(["Students Passed:", totalPassed.toString()]);
+  rows.push(["Students Failed:", totalFailed.toString()]);
 
   const csvContent = rows.map((row) => row.map((cell) => `"${cell}"`).join(",")).join("\n");
 
