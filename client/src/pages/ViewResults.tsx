@@ -218,13 +218,13 @@ export default function ViewResults() {
   const handleExportWithSettings = async (settings: ConsolidatedExportSettings) => {
     try {
       if (settings.format === "pdf") {
-        await exportConsolidatedReportCardToPDF(parsedResults, settings);
+        await exportConsolidatedReportCardToPDF(schoolFilteredResults, settings);
         toast({
           title: "Export successful",
           description: "Consolidated report exported to PDF file",
         });
       } else {
-        const success = exportConsolidatedReportCard(parsedResults, settings);
+        const success = exportConsolidatedReportCard(schoolFilteredResults, settings);
         if (success) {
           toast({
             title: "Export successful",
@@ -260,6 +260,27 @@ export default function ViewResults() {
     }
   };
 
+  // Calculate pass statistics
+  const passStatistics = useMemo(() => {
+    let totalPassed = 0;
+    let totalStudents = 0;
+
+    filteredResults.forEach(result => {
+      const studentScores = Object.values(result.studentScores);
+      studentScores.forEach((scoreData: any) => {
+        if (!scoreData.absent && scoreData.score !== null) {
+          totalStudents++;
+          const percentage = Math.round((scoreData.score / result.totalMarks) * 100);
+          if (percentage >= 50) {
+            totalPassed++;
+          }
+        }
+      });
+    });
+
+    return { totalPassed, totalStudents };
+  }, [filteredResults]);
+
   if (!selectedProfile) {
     return null;
   }
@@ -276,6 +297,11 @@ export default function ViewResults() {
                 <p className="text-sm text-muted-foreground">
                   View and export past exam results
                 </p>
+                {filteredResults.length > 0 && (
+                  <p className="text-sm font-medium text-primary mt-1">
+                    Total students passed: {passStatistics.totalPassed}
+                  </p>
+                )}
               </div>
             </div>
             <Button
@@ -337,7 +363,7 @@ export default function ViewResults() {
       <ConsolidatedExportDialog
         open={exportDialogOpen}
         onOpenChange={setExportDialogOpen}
-        results={parsedResults}
+        results={schoolFilteredResults}
         onExport={handleExportWithSettings}
       />
 

@@ -349,11 +349,6 @@ export async function exportConsolidatedReportCardToPDF(
 
     // Calculate pass/fail summary
     const passedCount = studentMasterData.filter(s => s.passFail === "Pass").length;
-    const failedCount = studentMasterData.filter(s => s.passFail === "Fail").length;
-    
-    // Add summary to PDF
-    doc.text(`Students Passed: ${passedCount}`, 14, 46);
-    doc.text(`Students Failed: ${failedCount}`, 100, 46);
 
     const headers = ["Student Name"];
     availableSubjects.forEach((subject) => {
@@ -361,7 +356,7 @@ export async function exportConsolidatedReportCardToPDF(
       const label = subjectLabelsMap.get(subject) || subject;
       headers.push(`${label}\n(/${result?.totalMarks || 0})`);
     });
-    headers.push(`Total\n(/${combinedTotalMarks})`);
+    headers.push(`Total\n(/${combinedTotalMarks})\nPassed: ${passedCount}`);
     headers.push("Grade");
     headers.push("Performance");
     headers.push("Pass/Fail");
@@ -385,7 +380,7 @@ export async function exportConsolidatedReportCardToPDF(
     });
 
     autoTable(doc, {
-      startY: 55,
+      startY: 50,
       head: [headers],
       body: tableData,
       theme: "striped",
