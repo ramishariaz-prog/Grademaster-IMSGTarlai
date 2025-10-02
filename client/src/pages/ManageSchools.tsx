@@ -153,6 +153,7 @@ export default function ManageSchools() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/schools", variables.schoolId, "teachers"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/all-teachers-with-schools"] });
       toast({
         title: "Teacher Added",
         description: "Teacher has been added successfully.",

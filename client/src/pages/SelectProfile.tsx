@@ -54,6 +54,7 @@ export default function SelectProfile() {
       await queryClient.invalidateQueries({ 
         queryKey: ["/api/schools", result.school.id, "teachers"] 
       });
+      await queryClient.invalidateQueries({ queryKey: ["/api/all-teachers-with-schools"] });
       
       setSelectedProfile({
         school: result.school,
