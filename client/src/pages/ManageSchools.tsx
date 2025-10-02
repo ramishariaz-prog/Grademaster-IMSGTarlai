@@ -7,8 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
-import type { School } from "@shared/schema";
-import { Pencil, Trash2, Plus } from "lucide-react";
+import type { School, Teacher } from "@shared/schema";
+import { Pencil, Trash2, Plus, Users, ChevronDown, ChevronRight } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,6 +21,42 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+function SchoolTeachers({ schoolId }: { schoolId: string }) {
+  const { data: teachers = [], isLoading } = useQuery<Teacher[]>({
+    queryKey: ["/api/schools", schoolId, "teachers"],
+    queryFn: async () => {
+      const response = await fetch(`/api/schools/${schoolId}/teachers`);
+      if (!response.ok) throw new Error("Failed to fetch teachers");
+      return response.json();
+    },
+  });
+
+  if (isLoading) {
+    return <p className="text-sm text-muted-foreground">Loading teachers...</p>;
+  }
+
+  if (teachers.length === 0) {
+    return <p className="text-sm text-muted-foreground">No teachers added yet.</p>;
+  }
+
+  return (
+    <div className="space-y-2">
+      {teachers.map((teacher) => (
+        <div
+          key={teacher.id}
+          className="flex items-center gap-2 p-2 rounded-md bg-muted/50"
+          data-testid={`teacher-item-${teacher.id}`}
+        >
+          <Users className="h-4 w-4 text-muted-foreground" />
+          <span className="text-sm" data-testid={`text-teacher-name-${teacher.id}`}>
+            {teacher.name}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function ManageSchools() {
   const { toast } = useToast();
   const [editDialogOpen, setEditDialogOpen] = useState(false);
@@ -28,6 +65,10 @@ export default function ManageSchools() {
   const [editedName, setEditedName] = useState("");
   const [newSchoolDialogOpen, setNewSchoolDialogOpen] = useState(false);
   const [newSchoolName, setNewSchoolName] = useState("");
+  const [addTeacherDialogOpen, setAddTeacherDialogOpen] = useState(false);
+  const [newTeacherName, setNewTeacherName] = useState("");
+  const [teacherSchoolId, setTeacherSchoolId] = useState<string | null>(null);
+  const [expandedSchools, setExpandedSchools] = useState<Set<string>>(new Set());
 
   const { data: schools = [], isLoading } = useQuery<School[]>({
     queryKey: ["/api/schools"],
@@ -105,6 +146,33 @@ export default function ManageSchools() {
     },
   });
 
+  const addTeacherMutation = useMutation({
+    mutationFn: async (data: { name: string; schoolId: string }) => {
+      const response = await apiRequest("POST", "/api/teachers", data);
+      return await response.json();
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/schools", variables.schoolId, "teachers"] });
+      toast({
+        title: "Teacher Added",
+        description: "Teacher has been added successfully.",
+      });
+      setAddTeacherDialogOpen(false);
+      setNewTeacherName("");
+      setTeacherSchoolId(null);
+    },
+    onError: (error: Error) => {
+      const errorMessage = error.message.includes("unique")
+        ? "A teacher with this name already exists in this school."
+        : error.message;
+      toast({
+        title: "Error",
+        description: errorMessage,
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleEdit = (school: School) => {
     setSelectedSchool(school);
     setEditedName(school.name);
@@ -138,6 +206,36 @@ export default function ManageSchools() {
       return;
     }
     createMutation.mutate(newSchoolName.trim());
+  };
+
+  const handleAddTeacher = (schoolId: string) => {
+    setTeacherSchoolId(schoolId);
+    setAddTeacherDialogOpen(true);
+  };
+
+  const handleAddTeacherSubmit = () => {
+    if (!newTeacherName.trim()) {
+      toast({
+        title: "Name Required",
+        description: "Please enter a teacher name.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (!teacherSchoolId) {
+      return;
+    }
+    addTeacherMutation.mutate({ name: newTeacherName.trim(), schoolId: teacherSchoolId });
+  };
+
+  const toggleSchool = (schoolId: string) => {
+    const newExpanded = new Set(expandedSchools);
+    if (newExpanded.has(schoolId)) {
+      newExpanded.delete(schoolId);
+    } else {
+      newExpanded.add(schoolId);
+    }
+    setExpandedSchools(newExpanded);
   };
 
   if (isLoading) {
@@ -226,6 +324,7 @@ export default function ManageSchools() {
                       size="sm"
                       onClick={() => handleEdit(school)}
                       data-testid={`button-edit-school-${school.id}`}
+                      aria-label="Edit school"
                     >
                       <Pencil className="h-4 w-4" />
                     </Button>
@@ -234,12 +333,50 @@ export default function ManageSchools() {
                       size="sm"
                       onClick={() => handleDelete(school)}
                       data-testid={`button-delete-school-${school.id}`}
+                      aria-label="Delete school"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
               </CardHeader>
+              <CardContent>
+                <Collapsible
+                  open={expandedSchools.has(school.id)}
+                  onOpenChange={() => toggleSchool(school.id)}
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <CollapsibleTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="flex items-center gap-2"
+                        data-testid={`button-toggle-teachers-${school.id}`}
+                      >
+                        {expandedSchools.has(school.id) ? (
+                          <ChevronDown className="h-4 w-4" />
+                        ) : (
+                          <ChevronRight className="h-4 w-4" />
+                        )}
+                        <Users className="h-4 w-4" />
+                        <span className="font-medium">Teachers</span>
+                      </Button>
+                    </CollapsibleTrigger>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleAddTeacher(school.id)}
+                      data-testid={`button-add-teacher-${school.id}`}
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Teacher
+                    </Button>
+                  </div>
+                  <CollapsibleContent>
+                    <SchoolTeachers schoolId={school.id} />
+                  </CollapsibleContent>
+                </Collapsible>
+              </CardContent>
             </Card>
           ))}
         </div>
@@ -306,6 +443,47 @@ export default function ManageSchools() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={addTeacherDialogOpen} onOpenChange={setAddTeacherDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add Teacher</DialogTitle>
+            <DialogDescription>Add a new teacher to this school.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="new-teacher-name">Teacher Name</Label>
+              <Input
+                id="new-teacher-name"
+                placeholder="Enter teacher name"
+                value={newTeacherName}
+                onChange={(e) => setNewTeacherName(e.target.value)}
+                data-testid="input-new-teacher-name"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setAddTeacherDialogOpen(false);
+                setNewTeacherName("");
+                setTeacherSchoolId(null);
+              }}
+              data-testid="button-cancel-add-teacher"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleAddTeacherSubmit}
+              disabled={addTeacherMutation.isPending}
+              data-testid="button-submit-add-teacher"
+            >
+              {addTeacherMutation.isPending ? "Adding..." : "Add Teacher"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
