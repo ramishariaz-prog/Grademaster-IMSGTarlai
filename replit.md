@@ -2,11 +2,11 @@
 
 ## Recent Changes (October 2, 2025)
 
+-   **Fixed CSV/PDF Export Data Integrity**: Exports now fetch real student data from the database instead of using hardcoded lists. Added resilient fallback handling - if a student record cannot be fetched, exports display a placeholder name (truncated student ID) instead of dropping the row entirely. This ensures all scores are visible in exports even if student records are deleted or temporarily unavailable.
+-   **Pass/Fail Column in Exports**: Individual result exports (both CSV and PDF) now include a "Pass/Fail" column for each student showing "Pass" (≥50%) or "Fail" (<50%). Pass/fail summary statistics remain at the bottom of exports.
+-   **Fixed Spelling Bee Visibility**: Result filtering now checks student IDs instead of only matching grades. Results remain visible in history even after their associated class is deleted or reorganized. Falls back to grade-based filtering if student data hasn't loaded yet.
 -   **Social Studies Subject Added**: "Social Studies" is now available in all subject dropdowns alongside existing subjects (English, Mathematics, Science, Urdu, Islamiat, Computer Science).
 -   **Decimal Marks Support**: Score input now accepts decimal values (e.g., 2.5 marks) instead of integers only. Input fields use `step="0.5"` for better UX with half-mark increments. Validation uses `parseFloat` to properly handle decimal scoring.
--   **Pass/Fail Summary in Exports**: Individual result exports (both CSV and PDF) now include pass/fail statistics at the bottom. The system counts students with percentage ≥50% as "Passed" and <50% as "Failed", displaying:
-    -   Students Passed: [count]
-    -   Students Failed: [count]
 
 ## Overview
 
