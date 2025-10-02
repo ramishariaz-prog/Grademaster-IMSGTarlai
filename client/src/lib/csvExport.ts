@@ -1,4 +1,4 @@
-import { calculatePercentage, calculateGrade, PAKISTANI_STUDENTS } from "./students";
+import { calculatePercentage, calculateGrade } from "./students";
 
 export interface StudentScoreData {
   score: number | null;
@@ -15,7 +15,32 @@ export interface ExamResult {
   studentScores: Record<string, StudentScoreData>;
 }
 
-export function exportResultToCSV(result: ExamResult): void {
+interface Student {
+  id: string;
+  name: string;
+  rollNumber: string;
+}
+
+export async function exportResultToCSV(result: ExamResult): Promise<void> {
+  const studentIds = Object.keys(result.studentScores);
+  
+  // Fetch student data, falling back to ID-only records if fetch fails
+  const students: Student[] = await Promise.all(
+    studentIds.map(async (id) => {
+      try {
+        const response = await fetch(`/api/students/${id}`);
+        if (!response.ok) {
+          // Fallback: use student ID as name and rollNumber
+          return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
+        }
+        return await response.json();
+      } catch {
+        // Fallback: use student ID as name and rollNumber
+        return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
+      }
+    })
+  );
+
   const rows: string[][] = [];
   
   rows.push([
@@ -35,26 +60,17 @@ export function exportResultToCSV(result: ExamResult): void {
   
   rows.push([
     "Position",
+    "Roll No.",
     "Student Name",
     "Score",
     "Percentage",
     "Grade",
+    "Pass/Fail",
     "Status",
   ]);
   
-  const studentResults = PAKISTANI_STUDENTS.map((student) => {
+  const studentResults = students.map((student) => {
     const scoreData = result.studentScores[student.id];
-    if (!scoreData) {
-      return {
-        id: student.id,
-        name: student.name,
-        score: null as number | null,
-        absent: false,
-        percentage: null as number | null,
-        grade: null as string | null,
-        position: null as number | null,
-      };
-    }
 
     const percentage =
       scoreData.absent || scoreData.score === null
@@ -62,14 +78,17 @@ export function exportResultToCSV(result: ExamResult): void {
         : calculatePercentage(scoreData.score, result.totalMarks);
 
     const grade = percentage !== null ? calculateGrade(percentage) : null;
+    const passFail = percentage !== null ? (percentage >= 50 ? "Pass" : "Fail") : null;
 
     return {
       id: student.id,
       name: student.name,
+      rollNumber: student.rollNumber,
       score: scoreData.score,
       absent: scoreData.absent,
       percentage,
       grade,
+      passFail,
       position: null as number | null,
     };
   });
@@ -85,9 +104,14 @@ export function exportResultToCSV(result: ExamResult): void {
     }
   });
 
+  studentResults.sort((a, b) => 
+    a.rollNumber.localeCompare(b.rollNumber, undefined, { numeric: true })
+  );
+
   studentResults.forEach((student) => {
     rows.push([
       student.position?.toString() || "-",
+      student.rollNumber,
       student.name,
       student.absent
         ? "-"
@@ -96,6 +120,7 @@ export function exportResultToCSV(result: ExamResult): void {
         : "-",
       student.percentage !== null ? `${student.percentage}%` : "-",
       student.grade || "-",
+      student.passFail || "-",
       student.absent ? "Absent" : "Present",
     ]);
   });
@@ -185,7 +210,7 @@ export function exportAllResultsToCSV(results: ExamResult[], settings?: ExportSe
 
     rows.push([]);
 
-    const headerRow = ["Student Name", "Score"];
+    const headerRow = ["Student ID", "Score"];
     if (!settings || settings.includePercentage) headerRow.push("Percentage");
     if (!settings || settings.includeGrade) headerRow.push("Grade");
     if (!settings || settings.includePosition) headerRow.splice(0, 0, "Position");
@@ -193,7 +218,9 @@ export function exportAllResultsToCSV(results: ExamResult[], settings?: ExportSe
     
     rows.push(headerRow);
 
-    const studentResults = PAKISTANI_STUDENTS.map((student) => {
+    const studentIds = Object.keys(result.studentScores);
+    const studentResults = studentIds.map((studentId) => {
+      const student = { id: studentId, name: studentId };
       const scoreData = result.studentScores[student.id];
       if (!scoreData) {
         return {

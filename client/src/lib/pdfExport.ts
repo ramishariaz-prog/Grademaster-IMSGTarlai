@@ -26,17 +26,22 @@ interface Student {
 export async function exportResultToPDF(result: ExamResult) {
   const studentIds = Object.keys(result.studentScores);
   
+  // Fetch student data, falling back to ID-only records if fetch fails
   const students: Student[] = await Promise.all(
     studentIds.map(async (id) => {
       try {
         const response = await fetch(`/api/students/${id}`);
-        if (!response.ok) return null;
+        if (!response.ok) {
+          // Fallback: use student ID as name and rollNumber
+          return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
+        }
         return await response.json();
       } catch {
-        return null;
+        // Fallback: use student ID as name and rollNumber
+        return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
       }
     })
-  ).then(results => results.filter((s): s is Student => s !== null));
+  );
 
   const doc = new jsPDF();
 
@@ -87,23 +92,30 @@ export async function exportResultToPDF(result: ExamResult) {
     a.rollNumber.localeCompare(b.rollNumber, undefined, { numeric: true })
   );
 
-  const tableData = studentResults.map((student) => [
-    student.position?.toString() || "-",
-    student.rollNumber,
-    student.name,
-    student.absent
-      ? "-"
-      : student.score !== null
-      ? `${student.score}/${result.totalMarks}`
-      : "-",
-    student.percentage !== null ? `${student.percentage}%` : "-",
-    student.grade || "-",
-    student.absent ? "Absent" : "Present",
-  ]);
+  const tableData = studentResults.map((student) => {
+    const passFail = student.percentage !== null 
+      ? (student.percentage >= 50 ? "Pass" : "Fail")
+      : "-";
+    
+    return [
+      student.position?.toString() || "-",
+      student.rollNumber,
+      student.name,
+      student.absent
+        ? "-"
+        : student.score !== null
+        ? `${student.score}/${result.totalMarks}`
+        : "-",
+      student.percentage !== null ? `${student.percentage}%` : "-",
+      student.grade || "-",
+      passFail,
+      student.absent ? "Absent" : "Present",
+    ];
+  });
 
   autoTable(doc, {
     startY: 75,
-    head: [["Position", "Roll No.", "Student Name", "Score", "Percentage", "Grade", "Status"]],
+    head: [["Position", "Roll No.", "Student Name", "Score", "Percentage", "Grade", "Pass/Fail", "Status"]],
     body: tableData,
     theme: "striped",
     headStyles: { fillColor: [66, 139, 202] },
@@ -200,17 +212,22 @@ export async function exportConsolidatedReportCardToPDF(
     Object.keys(result.studentScores).forEach((id) => allStudentIds.add(id));
   });
 
+  // Fetch student data, falling back to ID-only records if fetch fails
   const students: Student[] = await Promise.all(
     Array.from(allStudentIds).map(async (id) => {
       try {
         const response = await fetch(`/api/students/${id}`);
-        if (!response.ok) return null;
+        if (!response.ok) {
+          // Fallback: use student ID as name and rollNumber
+          return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
+        }
         return await response.json();
       } catch {
-        return null;
+        // Fallback: use student ID as name and rollNumber
+        return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
       }
     })
-  ).then(results => results.filter((s): s is Student => s !== null));
+  );
 
   const doc = new jsPDF("landscape");
 

@@ -93,21 +93,38 @@ export default function ViewResults() {
   }, [results]);
 
   // Get all student IDs from school's classes
-  const schoolStudentIds = useMemo(() => {
-    const studentIds = new Set<string>();
-    classes.forEach(async (classItem) => {
-      // We would need to fetch students per class here, but that's complex
-      // For now, we'll just filter by grade
-    });
-    return studentIds;
-  }, [classes]);
+  const { data: allSchoolStudents = [] } = useQuery<any[]>({
+    queryKey: ["/api/students/school", selectedProfile?.school.id],
+    queryFn: async () => {
+      const studentPromises = classes.map(async (classItem) => {
+        const response = await fetch(`/api/students/class/${classItem.id}`);
+        if (!response.ok) return [];
+        return await response.json();
+      });
+      const studentArrays = await Promise.all(studentPromises);
+      return studentArrays.flat();
+    },
+    enabled: !!selectedProfile && classes.length > 0,
+  });
 
-  // Filter results to only show those from the teacher's school
-  // We filter by matching grades with school's classes
+  const schoolStudentIds = useMemo(() => {
+    return new Set(allSchoolStudents.map((s: any) => s.id));
+  }, [allSchoolStudents]);
+
+  // Filter results to only show those that contain students from this school
   const schoolFilteredResults = useMemo(() => {
-    const schoolGrades = new Set(classes.map(c => c.grade));
-    return parsedResults.filter(result => schoolGrades.has(result.grade));
-  }, [parsedResults, classes]);
+    if (schoolStudentIds.size === 0) {
+      // If no students yet, fall back to grade-based filtering
+      const schoolGrades = new Set(classes.map(c => c.grade));
+      return parsedResults.filter(result => schoolGrades.has(result.grade));
+    }
+    
+    // Filter by checking if any student in the result is from this school
+    return parsedResults.filter(result => {
+      const resultStudentIds = Object.keys(result.studentScores);
+      return resultStudentIds.some(studentId => schoolStudentIds.has(studentId));
+    });
+  }, [parsedResults, schoolStudentIds, classes]);
 
   useEffect(() => {
     setFilteredResults(schoolFilteredResults);
@@ -162,26 +179,26 @@ export default function ViewResults() {
     const result = filteredResults.find((r) => r.id === resultId);
     if (!result) return;
 
-    if (format === "csv") {
-      exportResultToCSV(result);
-      toast({
-        title: "Export successful",
-        description: "Result exported to CSV file",
-      });
-    } else if (format === "pdf") {
-      try {
+    try {
+      if (format === "csv") {
+        await exportResultToCSV(result);
+        toast({
+          title: "Export successful",
+          description: "Result exported to CSV file",
+        });
+      } else if (format === "pdf") {
         await exportResultToPDF(result);
         toast({
           title: "Export successful",
           description: "Result exported to PDF file",
         });
-      } catch (error) {
-        toast({
-          title: "Export failed",
-          description: "Failed to export PDF. Please try again.",
-          variant: "destructive",
-        });
       }
+    } catch (error) {
+      toast({
+        title: "Export failed",
+        description: "Failed to export. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -235,7 +252,7 @@ export default function ViewResults() {
     setDeleteDialogOpen(true);
   };
 
-  const handleConfirmDelete = () => {
+  const confirmDelete = () => {
     if (resultToDelete) {
       deleteMutation.mutate(resultToDelete);
       setDeleteDialogOpen(false);
@@ -255,31 +272,51 @@ export default function ViewResults() {
             <div className="flex items-center gap-3">
               <FileText className="h-8 w-8 text-primary" />
               <div>
-                <h1 className="text-2xl font-semibold">View & Export Results</h1>
+                <h1 className="text-2xl font-semibold">Result History</h1>
                 <p className="text-sm text-muted-foreground">
-                  Filter, view, and export compiled result sheets
+                  View and export past exam results
                 </p>
               </div>
             </div>
-            <Button onClick={handleExportAll} data-testid="button-export-consolidated">
-              <Download className="h-4 w-4 mr-2" />
-              Download
+            <Button
+              onClick={handleExportAll}
+              variant="default"
+              className="gap-2"
+              data-testid="button-export-all"
+            >
+              <Download className="h-4 w-4" />
+              Export Consolidated Report
             </Button>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
-        <ResultsFilter onFilter={handleFilter} onReset={handleReset} />
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        <Card className="p-6 mb-8">
+          <h2 className="text-lg font-semibold mb-4">Filter Results</h2>
+          <ResultsFilter
+            results={schoolFilteredResults}
+            onFilter={handleFilter}
+            onReset={handleReset}
+          />
+        </Card>
 
         <Card className="p-6">
-          <div className="mb-6">
-            <h2 className="text-xl font-semibold">Results</h2>
-            <p className="text-sm text-muted-foreground">
-              {isLoading ? "Loading..." : `Showing ${filteredResults.length} result(s)`}
-            </p>
-          </div>
-          {!isLoading && (
+          {isLoading ? (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground">Loading results...</p>
+            </div>
+          ) : filteredResults.length === 0 ? (
+            <div className="text-center py-12">
+              <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+              <p className="text-lg text-muted-foreground mb-2">
+                No results found
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Results will appear here once you add them from the home page
+              </p>
+            </div>
+          ) : (
             <ResultsTable
               results={filteredResults}
               onEdit={handleEdit}
@@ -289,49 +326,44 @@ export default function ViewResults() {
             />
           )}
         </Card>
-
-        <DetailedResultView
-          result={selectedResult}
-          open={detailViewOpen}
-          onClose={() => {
-            setDetailViewOpen(false);
-            setSelectedResult(null);
-          }}
-        />
-
-        <ConsolidatedExportDialog
-          open={exportDialogOpen}
-          onOpenChange={setExportDialogOpen}
-          onExport={handleExportWithSettings}
-        />
-
-        <AlertDialog
-          open={deleteDialogOpen}
-          onOpenChange={(open) => {
-            setDeleteDialogOpen(open);
-            if (!open) setResultToDelete(null);
-          }}
-        >
-          <AlertDialogContent data-testid="dialog-delete-confirmation">
-            <AlertDialogHeader>
-              <AlertDialogTitle>Delete Result</AlertDialogTitle>
-              <AlertDialogDescription>
-                Are you sure you want to delete this exam result? This action cannot be undone and will permanently remove all student scores for this exam.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel data-testid="button-cancel-delete">Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={handleConfirmDelete}
-                data-testid="button-confirm-delete"
-                className="bg-destructive text-destructive-foreground"
-              >
-                Delete
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
       </div>
+
+      <DetailedResultView
+        open={detailViewOpen}
+        onOpenChange={setDetailViewOpen}
+        result={selectedResult}
+      />
+
+      <ConsolidatedExportDialog
+        open={exportDialogOpen}
+        onOpenChange={setExportDialogOpen}
+        results={parsedResults}
+        onExport={handleExportWithSettings}
+      />
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent data-testid="dialog-delete-result">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Result</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this result? This action cannot be
+              undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              className="bg-destructive hover:bg-destructive/90"
+              data-testid="button-confirm-delete"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
