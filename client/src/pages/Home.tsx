@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useSelectedProfile } from "@/contexts/SelectedProfileContext";
 import { BookOpen, ArrowUpDown, SortAsc } from "lucide-react";
 import type { Student } from "@shared/schema";
+import { posthog } from "@/lib/posthog";
 
 interface ExamParameters {
   date: string;
@@ -73,6 +74,22 @@ export default function Home() {
       if (!response.ok) {
         throw new Error("Failed to save results");
       }
+
+      // Track result creation in PostHog
+      const studentCount = Object.keys(scores).length;
+      const presentCount = Object.values(scores).filter(s => !s.absent).length;
+      
+      posthog.capture('result_created', {
+        grade: examParams.grade,
+        examType: examParams.examType,
+        subject: examParams.subject || 'N/A',
+        totalMarks: parseInt(examParams.totalMarks),
+        studentCount: studentCount,
+        presentCount: presentCount,
+        schoolId: selectedProfile?.school.id,
+        schoolName: selectedProfile?.school.name,
+        teacherName: selectedProfile?.teacher.name
+      });
 
       toast({
         title: "Results saved successfully",

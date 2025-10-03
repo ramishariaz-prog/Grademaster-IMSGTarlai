@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { exportResultToCSV, exportConsolidatedReportCard } from "@/lib/csvExport";
 import { exportResultToPDF, exportConsolidatedReportCardToPDF } from "@/lib/pdfExport";
+import { posthog } from "@/lib/posthog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -162,6 +163,16 @@ export default function ViewResults() {
   const handleView = (resultId: string) => {
     const result = filteredResults.find((r) => r.id === resultId);
     if (result) {
+      // Track result view in PostHog
+      posthog.capture('result_viewed', {
+        resultId: result.id,
+        grade: result.grade,
+        examType: result.examType,
+        subject: result.subject || 'N/A',
+        totalMarks: result.totalMarks,
+        studentCount: Object.keys(result.studentScores).length
+      });
+      
       setSelectedResult(result);
       setDetailViewOpen(true);
     }
@@ -182,12 +193,34 @@ export default function ViewResults() {
     try {
       if (format === "csv") {
         await exportResultToCSV(result);
+        
+        // Track export in PostHog
+        posthog.capture('result_exported', {
+          format: 'CSV',
+          resultId: result.id,
+          grade: result.grade,
+          examType: result.examType,
+          subject: result.subject || 'N/A',
+          studentCount: Object.keys(result.studentScores).length
+        });
+        
         toast({
           title: "Export successful",
           description: "Result exported to CSV file",
         });
       } else if (format === "pdf") {
         await exportResultToPDF(result);
+        
+        // Track export in PostHog
+        posthog.capture('result_exported', {
+          format: 'PDF',
+          resultId: result.id,
+          grade: result.grade,
+          examType: result.examType,
+          subject: result.subject || 'N/A',
+          studentCount: Object.keys(result.studentScores).length
+        });
+        
         toast({
           title: "Export successful",
           description: "Result exported to PDF file",
@@ -219,6 +252,17 @@ export default function ViewResults() {
     try {
       if (settings.format === "pdf") {
         await exportConsolidatedReportCardToPDF(schoolFilteredResults, settings);
+        
+        // Track consolidated export in PostHog
+        posthog.capture('consolidated_export_generated', {
+          format: 'PDF',
+          reportType: settings.reportType,
+          grade: settings.grade,
+          examType: settings.examType,
+          subjectCount: settings.subjects?.length || 0,
+          subjects: settings.subjects?.join(', ') || 'N/A'
+        });
+        
         toast({
           title: "Export successful",
           description: "Consolidated report exported to PDF file",
@@ -226,6 +270,16 @@ export default function ViewResults() {
       } else {
         const success = exportConsolidatedReportCard(schoolFilteredResults, settings);
         if (success) {
+          // Track consolidated export in PostHog
+          posthog.capture('consolidated_export_generated', {
+            format: 'CSV',
+            reportType: settings.reportType,
+            grade: settings.grade,
+            examType: settings.examType,
+            subjectCount: settings.subjects?.length || 0,
+            subjects: settings.subjects?.join(', ') || 'N/A'
+          });
+          
           toast({
             title: "Export successful",
             description: `Consolidated report card exported to CSV successfully`,
