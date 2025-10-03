@@ -260,27 +260,6 @@ export default function ViewResults() {
     }
   };
 
-  // Calculate pass statistics
-  const passStatistics = useMemo(() => {
-    let totalPassed = 0;
-    let totalStudents = 0;
-
-    filteredResults.forEach(result => {
-      const studentScores = Object.values(result.studentScores);
-      studentScores.forEach((scoreData: any) => {
-        if (!scoreData.absent && scoreData.score !== null) {
-          totalStudents++;
-          const percentage = Math.round((scoreData.score / result.totalMarks) * 100);
-          if (percentage >= 50) {
-            totalPassed++;
-          }
-        }
-      });
-    });
-
-    return { totalPassed, totalStudents };
-  }, [filteredResults]);
-
   if (!selectedProfile) {
     return null;
   }
@@ -297,11 +276,6 @@ export default function ViewResults() {
                 <p className="text-sm text-muted-foreground">
                   View and export past exam results
                 </p>
-                {filteredResults.length > 0 && (
-                  <p className="text-sm font-medium text-primary mt-1">
-                    Total students passed: {passStatistics.totalPassed}
-                  </p>
-                )}
               </div>
             </div>
             <Button

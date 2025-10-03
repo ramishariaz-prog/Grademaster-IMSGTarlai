@@ -49,6 +49,24 @@ export function ResultsTable({ results, onEdit, onView, onExport, onDelete }: Re
     return `${presentCount}/${totalCount}`;
   };
 
+  const getPassFailCount = (studentScores: Record<string, StudentScoreData>, totalMarks: number) => {
+    let passedCount = 0;
+    let failedCount = 0;
+
+    Object.values(studentScores).forEach((scoreData) => {
+      if (!scoreData.absent && scoreData.score !== null) {
+        const percentage = Math.round((scoreData.score / totalMarks) * 100);
+        if (percentage >= 50) {
+          passedCount++;
+        } else {
+          failedCount++;
+        }
+      }
+    });
+
+    return `${passedCount}/${failedCount}`;
+  };
+
   if (results.length === 0) {
     return (
       <div className="text-center py-12 border rounded-lg">
@@ -72,6 +90,7 @@ export function ResultsTable({ results, onEdit, onView, onExport, onDelete }: Re
             <TableHead className="font-semibold">Subject</TableHead>
             <TableHead className="font-semibold">Total Marks</TableHead>
             <TableHead className="font-semibold">Students</TableHead>
+            <TableHead className="font-semibold">Passed/Failed</TableHead>
             <TableHead className="font-semibold text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -97,6 +116,9 @@ export function ResultsTable({ results, onEdit, onView, onExport, onDelete }: Re
               </TableCell>
               <TableCell data-testid={`text-student-count-${result.id}`}>
                 {getStudentCount(result.studentScores)}
+              </TableCell>
+              <TableCell data-testid={`text-pass-fail-${result.id}`}>
+                {getPassFailCount(result.studentScores, result.totalMarks)}
               </TableCell>
               <TableCell className="text-right">
                 <div className="flex justify-end gap-2">
