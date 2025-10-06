@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -22,7 +22,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { calculatePercentage, calculateGrade } from "@/lib/students";
-import { PAKISTANI_STUDENTS } from "@/lib/students";
 import { ArrowUpDown } from "lucide-react";
 
 export interface StudentScoreData {
@@ -43,7 +42,7 @@ interface ExamResult {
 interface DetailedResultViewProps {
   result: ExamResult | null;
   open: boolean;
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
 }
 
 interface StudentResult {
@@ -56,14 +55,43 @@ interface StudentResult {
   position: number | null;
 }
 
-export function DetailedResultView({ result, open, onClose }: DetailedResultViewProps) {
+export function DetailedResultView({ result, open, onOpenChange }: DetailedResultViewProps) {
   const [sortBy, setSortBy] = useState<"rollNumber" | "score" | "name">("rollNumber");
+  const [studentNames, setStudentNames] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!result) return;
+
+    const fetchStudentNames = async () => {
+      const names: Record<string, string> = {};
+      const studentIds = Object.keys(result.studentScores);
+
+      await Promise.all(
+        studentIds.map(async (studentId) => {
+          try {
+            const response = await fetch(`/api/students/${studentId}`);
+            if (response.ok) {
+              const student = await response.json();
+              names[studentId] = student.name;
+            } else {
+              names[studentId] = `Student ${studentId.slice(0, 8)}`;
+            }
+          } catch {
+            names[studentId] = `Student ${studentId.slice(0, 8)}`;
+          }
+        })
+      );
+
+      setStudentNames(names);
+    };
+
+    fetchStudentNames();
+  }, [result]);
 
   if (!result) return null;
 
   const studentResults: StudentResult[] = Object.entries(result.studentScores).map(([studentId, scoreData]) => {
-    const pakistaniStudent = PAKISTANI_STUDENTS.find(s => s.id === studentId);
-    const studentName = pakistaniStudent?.name || `Student ${studentId.slice(0, 8)}`;
+    const studentName = studentNames[studentId] || `Student ${studentId.slice(0, 8)}`;
 
     const percentage = scoreData.absent || scoreData.score === null
       ? null
@@ -115,7 +143,7 @@ export function DetailedResultView({ result, open, onClose }: DetailedResultView
   }
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-2xl">Detailed Results</DialogTitle>
