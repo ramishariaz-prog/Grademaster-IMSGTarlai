@@ -284,6 +284,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/seed", async (req, res) => {
+    try {
+      const seedToken = process.env.SEED_TOKEN;
+      
+      if (!seedToken) {
+        res.status(404).json({ error: "Not found" });
+        return;
+      }
+
+      const authHeader = req.headers.authorization;
+      if (!authHeader || authHeader !== `Bearer ${seedToken}`) {
+        res.status(401).json({ error: "Unauthorized" });
+        return;
+      }
+
+      const { runSeeds } = await import("./seeds/index");
+      await runSeeds();
+      
+      res.json({ success: true, message: "Seeds applied successfully" });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
