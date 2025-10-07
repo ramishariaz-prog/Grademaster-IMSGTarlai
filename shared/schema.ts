@@ -98,3 +98,10 @@ export const insertTeacherSchema = createInsertSchema(teachers).omit({
 
 export type InsertTeacher = z.infer<typeof insertTeacherSchema>;
 export type Teacher = typeof teachers.$inferSelect;
+
+export const dataMigrations = pgTable("data_migrations", {
+  version: varchar("version").primaryKey(),
+  appliedAt: timestamp("applied_at").defaultNow().notNull(),
+});
+
+export type DataMigration = typeof dataMigrations.$inferSelect;
