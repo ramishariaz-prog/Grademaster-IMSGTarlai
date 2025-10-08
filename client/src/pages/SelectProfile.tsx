@@ -252,25 +252,14 @@ export default function SelectProfile() {
             )}
           </div>
 
-          <div className="flex gap-2">
-            <Button
-              className="flex-1"
-              onClick={handleContinue}
-              disabled={!selectedProfileCombo}
-              data-testid="button-continue"
-            >
-              Continue
-            </Button>
-            <Button
-              size="icon"
-              variant="outline"
-              onClick={handleEditProfile}
-              disabled={!selectedProfileCombo}
-              data-testid="button-edit-profile"
-            >
-              <Pencil className="h-4 w-4" />
-            </Button>
-          </div>
+          <Button
+            className="w-full"
+            onClick={handleContinue}
+            disabled={!selectedProfileCombo}
+            data-testid="button-continue"
+          >
+            Continue
+          </Button>
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
