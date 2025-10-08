@@ -59,16 +59,23 @@ export default function ManageClasses() {
 
   const { data: studentsData = {} } = useQuery<Record<string, Student[]>>({
     queryKey: ["/api/students/by-classes", { classIds: classes.map(c => c.id).join(",") }],
-    enabled: classes.length > 0,
+    enabled: classes.length > 0 && classes.every(c => c.id),
     staleTime: 0,
     queryFn: async () => {
+      if (!classes.length) return {};
+      
       const result: Record<string, Student[]> = {};
       await Promise.all(
-        classes.map(async (classItem) => {
-          const response = await fetch(`/api/students?classId=${classItem.id}`);
-          if (response.ok) {
-            result[classItem.id] = await response.json();
-          } else {
+        classes.filter(c => c.id).map(async (classItem) => {
+          try {
+            const response = await fetch(`/api/students?classId=${classItem.id}`);
+            if (response.ok) {
+              result[classItem.id] = await response.json();
+            } else {
+              result[classItem.id] = [];
+            }
+          } catch (error) {
+            console.error(`Failed to fetch students for class ${classItem.id}:`, error);
             result[classItem.id] = [];
           }
         })
