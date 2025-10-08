@@ -179,14 +179,6 @@ export function AppSidebar() {
                 {selectedProfile.school.name}
               </p>
             </div>
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={handleEditProfile}
-              data-testid="button-edit-profile"
-            >
-              <Pencil className="h-4 w-4" />
-            </Button>
           </div>
           <Button
             variant="outline"
