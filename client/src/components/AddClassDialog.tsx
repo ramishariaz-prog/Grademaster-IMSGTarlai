@@ -153,7 +153,28 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
       return;
     }
 
-    const validStudents = students.filter((s) => 
+    // Check for incomplete students
+    const incompleteStudents = students.filter((s) => {
+      const hasAnyData = s.admissionRegisterNo || s.serialNo || s.name || 
+                        s.dateOfAdmission || s.fatherName || s.dateOfBirth || 
+                        s.telephoneNumber || s.rollNumber;
+      const hasAllData = s.admissionRegisterNo && s.serialNo && s.name && 
+                        s.dateOfAdmission && s.fatherName && s.dateOfBirth && 
+                        s.telephoneNumber && s.rollNumber;
+      return hasAnyData && !hasAllData;
+    });
+
+    if (incompleteStudents.length > 0) {
+      toast({
+        title: "Incomplete student data",
+        description: `${incompleteStudents.length} student(s) have incomplete information. Please fill all fields or remove the student.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Get only students with all data filled
+    const completeStudents = students.filter((s) => 
       s.admissionRegisterNo && 
       s.serialNo && 
       s.name && 
@@ -163,7 +184,8 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
       s.telephoneNumber && 
       s.rollNumber
     );
-    if (validStudents.length === 0) {
+
+    if (completeStudents.length === 0) {
       toast({
         title: "No students",
         description: "Please add at least one student with all required fields filled.",
@@ -176,7 +198,7 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
       name: sectionName || null,
       grade,
       schoolId,
-      students: validStudents,
+      students: completeStudents,
     });
   };
 
