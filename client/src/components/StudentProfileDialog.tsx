@@ -45,9 +45,7 @@ export function StudentProfileDialog({
     defaultValues: student
       ? {
           name: student.name,
-          rollNumber: student.rollNumber,
           admissionRegisterNo: student.admissionRegisterNo,
-          serialNo: student.serialNo,
           dateOfAdmission: student.dateOfAdmission,
           fatherName: student.fatherName,
           dateOfBirth: student.dateOfBirth,
@@ -56,9 +54,7 @@ export function StudentProfileDialog({
         }
       : {
           name: "",
-          rollNumber: "",
           admissionRegisterNo: "",
-          serialNo: "",
           dateOfAdmission: "",
           fatherName: "",
           dateOfBirth: "",
@@ -71,9 +67,7 @@ export function StudentProfileDialog({
     if (student) {
       form.reset({
         name: student.name,
-        rollNumber: student.rollNumber,
         admissionRegisterNo: student.admissionRegisterNo,
-        serialNo: student.serialNo,
         dateOfAdmission: student.dateOfAdmission,
         fatherName: student.fatherName,
         dateOfBirth: student.dateOfBirth,
@@ -83,9 +77,7 @@ export function StudentProfileDialog({
     } else {
       form.reset({
         name: "",
-        rollNumber: "",
         admissionRegisterNo: "",
-        serialNo: "",
         dateOfAdmission: "",
         fatherName: "",
         dateOfBirth: "",
@@ -182,42 +174,6 @@ export function StudentProfileDialog({
                         placeholder="Enter admission register number"
                         {...field}
                         data-testid="input-admission-register-no"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="serialNo"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Serial No.</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Enter serial number"
-                        {...field}
-                        data-testid="input-serial-no"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="rollNumber"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Roll Number</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Enter roll number"
-                        {...field}
-                        data-testid="input-roll-number"
                       />
                     </FormControl>
                     <FormMessage />
