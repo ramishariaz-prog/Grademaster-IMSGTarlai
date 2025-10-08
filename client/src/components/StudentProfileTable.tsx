@@ -48,6 +48,7 @@ export function StudentProfileTable({ students, classId }: StudentProfileTablePr
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/students"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/students/by-classes"] });
       toast({
         title: "Student deleted",
         description: "The student profile has been removed successfully.",

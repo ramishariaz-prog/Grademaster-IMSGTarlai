@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { insertStudentSchema, type InsertStudent, type Student } from "@shared/schema";
 import {
   Dialog,
@@ -66,6 +67,34 @@ export function StudentProfileDialog({
         },
   });
 
+  useEffect(() => {
+    if (student) {
+      form.reset({
+        name: student.name,
+        rollNumber: student.rollNumber,
+        admissionRegisterNo: student.admissionRegisterNo,
+        serialNo: student.serialNo,
+        dateOfAdmission: student.dateOfAdmission,
+        fatherName: student.fatherName,
+        dateOfBirth: student.dateOfBirth,
+        telephoneNumber: student.telephoneNumber,
+        classId: student.classId,
+      });
+    } else {
+      form.reset({
+        name: "",
+        rollNumber: "",
+        admissionRegisterNo: "",
+        serialNo: "",
+        dateOfAdmission: "",
+        fatherName: "",
+        dateOfBirth: "",
+        telephoneNumber: "",
+        classId,
+      });
+    }
+  }, [student, classId, form]);
+
   const createMutation = useMutation({
     mutationFn: async (data: InsertStudent) => {
       const response = await apiRequest("POST", "/api/students", data);
@@ -73,6 +102,7 @@ export function StudentProfileDialog({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/students"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/students/by-classes"] });
       toast({
         title: "Student added",
         description: "The student profile has been created successfully.",
@@ -96,6 +126,7 @@ export function StudentProfileDialog({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/students"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/students/by-classes"] });
       toast({
         title: "Student updated",
         description: "The student profile has been updated successfully.",
