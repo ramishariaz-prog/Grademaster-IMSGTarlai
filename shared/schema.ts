@@ -85,6 +85,7 @@ export type Student = typeof students.$inferSelect;
 export const teachers = pgTable("teachers", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
+  role: text("role").notNull().default("teacher"),
   schoolId: varchar("school_id").notNull().references(() => schools.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
@@ -94,6 +95,8 @@ export const teachers = pgTable("teachers", {
 export const insertTeacherSchema = createInsertSchema(teachers).omit({
   id: true,
   createdAt: true,
+}).extend({
+  role: z.enum(["teacher", "principal"]).default("teacher"),
 });
 
 export type InsertTeacher = z.infer<typeof insertTeacherSchema>;
