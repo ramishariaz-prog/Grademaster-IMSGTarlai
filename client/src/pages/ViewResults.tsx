@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { ResultsFilter } from "@/components/ResultsFilter";
 import { ResultsTable, type StudentScoreData } from "@/components/ResultsTable";
 import { DetailedResultView } from "@/components/DetailedResultView";
+import { EditResultDialog } from "@/components/EditResultDialog";
 import { ConsolidatedExportDialog, type ConsolidatedExportSettings } from "@/components/ConsolidatedExportDialog";
 import { useToast } from "@/hooks/use-toast";
 import { FileText, Download, Clock } from "lucide-react";
@@ -50,6 +51,7 @@ export default function ViewResults() {
   const [filteredResults, setFilteredResults] = useState<ParsedExamResult[]>([]);
   const [selectedResult, setSelectedResult] = useState<ParsedExamResult | null>(null);
   const [detailViewOpen, setDetailViewOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [resultToDelete, setResultToDelete] = useState<string | null>(null);
@@ -200,11 +202,11 @@ export default function ViewResults() {
   };
 
   const handleEdit = (resultId: string) => {
-    console.log("Edit result:", resultId);
-    toast({
-      title: "Edit mode",
-      description: "Opening result for editing...",
-    });
+    const result = filteredResults.find((r) => r.id === resultId);
+    if (result) {
+      setSelectedResult(result);
+      setEditDialogOpen(true);
+    }
   };
 
   const handleExport = async (resultId: string, format: "csv" | "pdf") => {
@@ -453,6 +455,12 @@ export default function ViewResults() {
       <DetailedResultView
         open={detailViewOpen}
         onOpenChange={setDetailViewOpen}
+        result={selectedResult}
+      />
+
+      <EditResultDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
         result={selectedResult}
       />
 
