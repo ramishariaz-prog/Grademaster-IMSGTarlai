@@ -1,6 +1,11 @@
 # Teacher Result Compilation Tool
 
-## Recent Changes (October 2, 2025)
+## Recent Changes (October 8, 2025)
+
+-   **Principal Profile System**: Added Principal role with school-wide data access. Principals can view all results, classes, and students from all teachers in their school. Onboarding process now includes role selection (Teacher/Principal). Profile selection displays role badges. Teachers have access only to their assigned data, while Principals have comprehensive oversight of entire school operations.
+-   **Progress Dashboard**: New dashboard page with performance analytics including overall statistics (average score, pass rate, total tests, student count), monthly performance trends chart, class-by-class comparison charts, and detailed statistics cards for each class. Automatically updates with new results.
+
+## Previous Changes (October 2, 2025)
 
 -   **CRITICAL: Fixed Consolidated Export School Isolation Bug**: Consolidated exports were merging students from different schools due to using unfiltered results. Now properly passes `schoolFilteredResults` through the entire export pipeline (dialog → handlers → export functions) ensuring complete school data isolation. Master Sheet PDF now displays "Total students passed: X" directly in the Total column header instead of separate summary lines.
 -   **Pass Count Statistics on Dashboard**: View Results page now displays "Total students passed: X" beneath the page subtitle, calculated from all filtered results using the 50% pass threshold while excluding absent students and null scores.
@@ -32,9 +37,10 @@ The frontend is built with **React + TypeScript** for a component-based UI with 
 
 **Key Features:**
 
--   **Teacher Profile Selection**: Onboarding process for school and teacher profile creation/selection, persisted locally, and enabling multi-school data context. Protected routes redirect to selection if no profile is set. Supports teachers working at multiple schools with a unified profile selection dropdown showing all teacher-school combinations.
+-   **Teacher Profile Selection**: Onboarding process for school and teacher profile creation/selection, persisted locally, and enabling multi-school data context. Protected routes redirect to selection if no profile is set. Supports teachers working at multiple schools with a unified profile selection dropdown showing all teacher-school combinations with role badges (Teacher/Principal).
+-   **Principal Role System**: Principals have school-wide data access to view all results, classes, and students from all teachers in their school. Teachers have restricted access to their own data only. Role is selected during onboarding and displayed in profile selection.
 -   **School Management**: Full CRUD operations for schools, with unique naming, and cascade deletion to associated teachers, classes, students, and results. Includes teacher management UI with collapsible sections to view and add teachers per school.
--   **Multi-Teacher Support**: Multiple teachers can be added to each school. Teachers with the same name can work at different schools, creating separate profiles for each school-teacher combination. Profile selection displays all available combinations as "Teacher Name - School Name".
+-   **Multi-Teacher Support**: Multiple teachers can be added to each school. Teachers with the same name can work at different schools, creating separate profiles for each school-teacher combination. Profile selection displays all available combinations as "Teacher Name - School Name (Role)".
 -   **Data Isolation**: Ensures teachers only access data related to their selected school through filtering based on `schoolId` at both frontend and backend levels.
 -   **Class Management**: Creation and management of student classes linked to schools, including grade, optional section name, auto-incrementing and manually editable roll numbers.
 -   **Result Entry**: Form-based input for exam parameters, dynamic student score entry with absent/present tracking, and automatic marks capping. Students can be sorted by roll number or alphabetically.
@@ -66,7 +72,7 @@ The backend uses **Express.js** with **TypeScript** to provide a **RESTful API**
 -   `classes`: Linked to `schools` via `schoolId` (UUID) with cascade delete.
 -   `students`: Linked to `classes` via `classId` (UUID) with cascade delete, includes `rollNumber` and `name`.
 -   `schools`: Stores school `name` (unique).
--   `teachers`: Linked to `schools` via `schoolId` (UUID) with cascade delete, unique `(name, schoolId)` constraint.
+-   `teachers`: Linked to `schools` via `schoolId` (UUID) with cascade delete, unique `(name, schoolId)` constraint, includes `role` field ("teacher" or "principal") with default value "teacher".
 
 **Data Model Decisions:** JSON storage for `studentScores` provides flexibility. School-Class relationships enforce data isolation.
 
