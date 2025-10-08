@@ -33,12 +33,6 @@ const menuItems = [
     icon: Users,
     testId: "link-manage-classes",
   },
-  {
-    title: "Manage Schools",
-    url: "/schools",
-    icon: School,
-    testId: "link-manage-schools",
-  },
 ];
 
 export function AppSidebar() {
