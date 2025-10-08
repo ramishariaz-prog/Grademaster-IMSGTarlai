@@ -86,19 +86,17 @@ export const seeds: SeedDefinition[] = [
         .returning();
 
       // Get class IDs (handle if already exists)
-      let classIds = { 
-        class8A: class8A || undefined, 
-        class3A: class3A || undefined, 
-        class6B: class6B || undefined, 
-        class11: class11 || undefined 
-      };
+      let finalClass8A = class8A;
+      let finalClass3A = class3A;
+      let finalClass6B = class6B;
+      let finalClass11 = class11;
       
       if (!class8A || !class3A || !class6B || !class11) {
         const existingClasses = await db.select().from(classes).where(eq(classes.schoolId, school.id));
-        if (!class8A) classIds.class8A = existingClasses.find(c => c.grade === "VIII" && c.name === "A");
-        if (!class3A) classIds.class3A = existingClasses.find(c => c.grade === "III" && c.name === "A");
-        if (!class6B) classIds.class6B = existingClasses.find(c => c.grade === "VI" && c.name === "B");
-        if (!class11) classIds.class11 = existingClasses.find(c => c.grade === "XI" && c.name === null);
+        if (!finalClass8A) finalClass8A = existingClasses.find(c => c.grade === "VIII" && c.name === "A");
+        if (!finalClass3A) finalClass3A = existingClasses.find(c => c.grade === "III" && c.name === "A");
+        if (!finalClass6B) finalClass6B = existingClasses.find(c => c.grade === "VI" && c.name === "B");
+        if (!finalClass11) finalClass11 = existingClasses.find(c => c.grade === "XI" && c.name === null);
       }
 
       // Class VIII-A students
@@ -176,30 +174,30 @@ export const seeds: SeedDefinition[] = [
       ];
 
       // Insert students
-      if (classIds.class8A) {
+      if (finalClass8A) {
         await db.insert(students).values(
-          class8AStudents.map(s => ({ ...s, classId: classIds.class8A.id }))
+          class8AStudents.map(s => ({ ...s, classId: finalClass8A!.id }))
         ).onConflictDoNothing();
         console.log(`✓ Added ${class8AStudents.length} students to Class VIII-A`);
       }
 
-      if (classIds.class3A) {
+      if (finalClass3A) {
         await db.insert(students).values(
-          class3AStudents.map(s => ({ ...s, classId: classIds.class3A.id }))
+          class3AStudents.map(s => ({ ...s, classId: finalClass3A!.id }))
         ).onConflictDoNothing();
         console.log(`✓ Added ${class3AStudents.length} students to Class III-A`);
       }
 
-      if (classIds.class6B) {
+      if (finalClass6B) {
         await db.insert(students).values(
-          class6BStudents.map(s => ({ ...s, classId: classIds.class6B.id }))
+          class6BStudents.map(s => ({ ...s, classId: finalClass6B!.id }))
         ).onConflictDoNothing();
         console.log(`✓ Added ${class6BStudents.length} students to Class VI-B`);
       }
 
-      if (classIds.class11) {
+      if (finalClass11) {
         await db.insert(students).values(
-          class11Students.map(s => ({ ...s, classId: classIds.class11.id }))
+          class11Students.map(s => ({ ...s, classId: finalClass11!.id }))
         ).onConflictDoNothing();
         console.log(`✓ Added ${class11Students.length} students to Class XI`);
       }
