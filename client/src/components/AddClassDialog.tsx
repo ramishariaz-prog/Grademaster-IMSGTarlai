@@ -26,7 +26,13 @@ import { GRADES } from "@/lib/students";
 
 interface StudentInput {
   id: string;
+  admissionRegisterNo: string;
+  serialNo: string;
   name: string;
+  dateOfAdmission: string;
+  fatherName: string;
+  dateOfBirth: string;
+  telephoneNumber: string;
   rollNumber: string;
 }
 
@@ -41,7 +47,17 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
   const [sectionName, setSectionName] = useState("");
   const [grade, setGrade] = useState("");
   const [students, setStudents] = useState<StudentInput[]>([
-    { id: "1", name: "", rollNumber: "1" },
+    { 
+      id: "1", 
+      admissionRegisterNo: "",
+      serialNo: "1",
+      name: "", 
+      dateOfAdmission: "",
+      fatherName: "",
+      dateOfBirth: "",
+      telephoneNumber: "",
+      rollNumber: "1" 
+    },
   ]);
 
   const createClassMutation = useMutation({
@@ -80,14 +96,35 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
   const handleClose = () => {
     setSectionName("");
     setGrade("");
-    setStudents([{ id: "1", name: "", rollNumber: "1" }]);
+    setStudents([{ 
+      id: "1", 
+      admissionRegisterNo: "",
+      serialNo: "1",
+      name: "", 
+      dateOfAdmission: "",
+      fatherName: "",
+      dateOfBirth: "",
+      telephoneNumber: "",
+      rollNumber: "1" 
+    }]);
     onOpenChange(false);
   };
 
   const handleAddStudent = () => {
     const newId = String(students.length + 1);
     const nextRollNumber = String(students.length + 1);
-    setStudents([...students, { id: newId, name: "", rollNumber: nextRollNumber }]);
+    const nextSerialNo = String(students.length + 1);
+    setStudents([...students, { 
+      id: newId, 
+      admissionRegisterNo: "",
+      serialNo: nextSerialNo,
+      name: "", 
+      dateOfAdmission: "",
+      fatherName: "",
+      dateOfBirth: "",
+      telephoneNumber: "",
+      rollNumber: nextRollNumber 
+    }]);
   };
 
   const handleRemoveStudent = (id: string) => {
@@ -98,7 +135,7 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
 
   const handleStudentChange = (
     id: string,
-    field: "name" | "rollNumber",
+    field: keyof Omit<StudentInput, "id">,
     value: string
   ) => {
     setStudents(
@@ -116,11 +153,20 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
       return;
     }
 
-    const validStudents = students.filter((s) => s.name && s.rollNumber);
+    const validStudents = students.filter((s) => 
+      s.admissionRegisterNo && 
+      s.serialNo && 
+      s.name && 
+      s.dateOfAdmission && 
+      s.fatherName && 
+      s.dateOfBirth && 
+      s.telephoneNumber && 
+      s.rollNumber
+    );
     if (validStudents.length === 0) {
       toast({
         title: "No students",
-        description: "Please add at least one student with name and roll number.",
+        description: "Please add at least one student with all required fields filled.",
         variant: "destructive",
       });
       return;
@@ -136,11 +182,11 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" data-testid="dialog-add-class">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" data-testid="dialog-add-class">
         <DialogHeader>
           <DialogTitle>Add New Class</DialogTitle>
           <DialogDescription>
-            Select a grade and optionally add a section name, then add students with their roll numbers
+            Select a grade and optionally add a section name, then add students with their complete profiles
           </DialogDescription>
         </DialogHeader>
 
@@ -188,35 +234,139 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
               </Button>
             </div>
 
-            <div className="space-y-2 max-h-[400px] overflow-y-auto">
+            <div className="space-y-3 max-h-[500px] overflow-y-auto">
               {students.map((student, index) => (
-                <Card key={student.id} className="p-3">
-                  <div className="flex gap-2 items-start">
-                    <div className="flex-1 grid grid-cols-2 gap-2">
-                      <Input
-                        placeholder="Student name"
-                        value={student.name}
-                        onChange={(e) =>
-                          handleStudentChange(
-                            student.id,
-                            "name",
-                            e.target.value
-                          )
-                        }
-                        data-testid={`input-student-name-${index}`}
-                      />
-                      <Input
-                        placeholder="Roll number"
-                        value={student.rollNumber}
-                        onChange={(e) =>
-                          handleStudentChange(
-                            student.id,
-                            "rollNumber",
-                            e.target.value
-                          )
-                        }
-                        data-testid={`input-student-roll-${index}`}
-                      />
+                <Card key={student.id} className="p-4">
+                  <div className="flex gap-3 items-start">
+                    <div className="flex-1 space-y-3">
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Admission Register No.</Label>
+                          <Input
+                            placeholder="e.g., 6955"
+                            value={student.admissionRegisterNo}
+                            onChange={(e) =>
+                              handleStudentChange(
+                                student.id,
+                                "admissionRegisterNo",
+                                e.target.value
+                              )
+                            }
+                            data-testid={`input-student-admission-${index}`}
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Serial No.</Label>
+                          <Input
+                            placeholder="e.g., 1"
+                            value={student.serialNo}
+                            onChange={(e) =>
+                              handleStudentChange(
+                                student.id,
+                                "serialNo",
+                                e.target.value
+                              )
+                            }
+                            data-testid={`input-student-serial-${index}`}
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Student Name</Label>
+                          <Input
+                            placeholder="e.g., Arfa"
+                            value={student.name}
+                            onChange={(e) =>
+                              handleStudentChange(
+                                student.id,
+                                "name",
+                                e.target.value
+                              )
+                            }
+                            data-testid={`input-student-name-${index}`}
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Date of Admission</Label>
+                          <Input
+                            placeholder="e.g., 23-04-2024"
+                            value={student.dateOfAdmission}
+                            onChange={(e) =>
+                              handleStudentChange(
+                                student.id,
+                                "dateOfAdmission",
+                                e.target.value
+                              )
+                            }
+                            data-testid={`input-student-admission-date-${index}`}
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Father's Name</Label>
+                          <Input
+                            placeholder="e.g., Hafiz Muhammad Umar"
+                            value={student.fatherName}
+                            onChange={(e) =>
+                              handleStudentChange(
+                                student.id,
+                                "fatherName",
+                                e.target.value
+                              )
+                            }
+                            data-testid={`input-student-father-${index}`}
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Date of Birth</Label>
+                          <Input
+                            placeholder="e.g., 26-09-2018"
+                            value={student.dateOfBirth}
+                            onChange={(e) =>
+                              handleStudentChange(
+                                student.id,
+                                "dateOfBirth",
+                                e.target.value
+                              )
+                            }
+                            data-testid={`input-student-dob-${index}`}
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Telephone Number</Label>
+                          <Input
+                            placeholder="e.g., 923003842986"
+                            value={student.telephoneNumber}
+                            onChange={(e) =>
+                              handleStudentChange(
+                                student.id,
+                                "telephoneNumber",
+                                e.target.value
+                              )
+                            }
+                            data-testid={`input-student-phone-${index}`}
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Roll Number</Label>
+                          <Input
+                            placeholder="e.g., 1"
+                            value={student.rollNumber}
+                            onChange={(e) =>
+                              handleStudentChange(
+                                student.id,
+                                "rollNumber",
+                                e.target.value
+                              )
+                            }
+                            data-testid={`input-student-roll-${index}`}
+                          />
+                        </div>
+                      </div>
                     </div>
                     {students.length > 1 && (
                       <Button
