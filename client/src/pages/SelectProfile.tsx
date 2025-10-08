@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { School, Teacher } from "@shared/schema";
@@ -22,6 +23,7 @@ export default function SelectProfile() {
   const [onboardDialogOpen, setOnboardDialogOpen] = useState(false);
   const [newSchoolName, setNewSchoolName] = useState("");
   const [newTeacherName, setNewTeacherName] = useState("");
+  const [newTeacherRole, setNewTeacherRole] = useState<"teacher" | "principal">("teacher");
 
   const { data: schools = [], isLoading: loadingSchools } = useQuery<School[]>({
     queryKey: ["/api/schools"],
@@ -45,7 +47,7 @@ export default function SelectProfile() {
   });
 
   const onboardMutation = useMutation({
-    mutationFn: async (data: { schoolName: string; teacherName: string }) => {
+    mutationFn: async (data: { schoolName: string; teacherName: string; teacherRole: "teacher" | "principal" }) => {
       const response = await apiRequest("POST", "/api/onboard", data);
       return await response.json();
     },
@@ -69,6 +71,7 @@ export default function SelectProfile() {
       setOnboardDialogOpen(false);
       setNewSchoolName("");
       setNewTeacherName("");
+      setNewTeacherRole("teacher");
       setLocation("/");
     },
     onError: (error: Error) => {
@@ -117,6 +120,7 @@ export default function SelectProfile() {
     onboardMutation.mutate({
       schoolName: newSchoolName.trim(),
       teacherName: newTeacherName.trim(),
+      teacherRole: newTeacherRole,
     });
   };
 
@@ -153,7 +157,7 @@ export default function SelectProfile() {
                       value={`${teacher.id}|${teacher.schoolId}`}
                       data-testid={`profile-option-${teacher.id}`}
                     >
-                      {teacher.name} - {teacher.schoolName}
+                      {teacher.name} - {teacher.schoolName} ({teacher.role === "principal" ? "Principal" : "Teacher"})
                     </SelectItem>
                   ))
                 )}
@@ -221,6 +225,27 @@ export default function SelectProfile() {
                     data-testid="input-teacher-name"
                   />
                 </div>
+                <div className="space-y-2">
+                  <Label>Role</Label>
+                  <RadioGroup
+                    value={newTeacherRole}
+                    onValueChange={(value) => setNewTeacherRole(value as "teacher" | "principal")}
+                    data-testid="radio-role"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="teacher" id="role-teacher" data-testid="radio-role-teacher" />
+                      <Label htmlFor="role-teacher" className="font-normal cursor-pointer">
+                        Teacher - Access only your own classes and results
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="principal" id="role-principal" data-testid="radio-role-principal" />
+                      <Label htmlFor="role-principal" className="font-normal cursor-pointer">
+                        Principal - Access all school data and results
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                </div>
               </div>
               <DialogFooter>
                 <Button
@@ -229,6 +254,7 @@ export default function SelectProfile() {
                     setOnboardDialogOpen(false);
                     setNewSchoolName("");
                     setNewTeacherName("");
+                    setNewTeacherRole("teacher");
                   }}
                   data-testid="button-cancel-onboard"
                 >

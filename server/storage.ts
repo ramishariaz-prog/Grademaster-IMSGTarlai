@@ -49,7 +49,7 @@ export interface IStorage {
   createTeacher(teacher: InsertTeacher): Promise<Teacher>;
   getTeacher(id: string): Promise<Teacher | undefined>;
   
-  onboardSchool(schoolName: string, teacherName: string): Promise<{ school: School; teacher: Teacher }>;
+  onboardSchool(schoolName: string, teacherName: string, teacherRole?: "teacher" | "principal"): Promise<{ school: School; teacher: Teacher }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -262,7 +262,7 @@ export class DatabaseStorage implements IStorage {
     return teacher;
   }
 
-  async onboardSchool(schoolName: string, teacherName: string): Promise<{ school: School; teacher: Teacher }> {
+  async onboardSchool(schoolName: string, teacherName: string, teacherRole: "teacher" | "principal" = "teacher"): Promise<{ school: School; teacher: Teacher }> {
     return await db.transaction(async (tx) => {
       const [createdSchool] = await tx
         .insert(schools)
@@ -271,7 +271,7 @@ export class DatabaseStorage implements IStorage {
 
       const [createdTeacher] = await tx
         .insert(teachers)
-        .values({ name: teacherName, schoolId: createdSchool.id })
+        .values({ name: teacherName, schoolId: createdSchool.id, role: teacherRole })
         .returning();
 
       return { school: createdSchool, teacher: createdTeacher };

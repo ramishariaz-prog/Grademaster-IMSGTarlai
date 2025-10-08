@@ -272,12 +272,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const onboardSchoolSchema = z.object({
     schoolName: z.string().min(1),
     teacherName: z.string().min(1),
+    teacherRole: z.enum(["teacher", "principal"]).default("teacher"),
   });
 
   app.post("/api/onboard", async (req, res) => {
     try {
-      const { schoolName, teacherName } = onboardSchoolSchema.parse(req.body);
-      const result = await storage.onboardSchool(schoolName, teacherName);
+      const { schoolName, teacherName, teacherRole } = onboardSchoolSchema.parse(req.body);
+      const result = await storage.onboardSchool(schoolName, teacherName, teacherRole);
       res.json(result);
     } catch (error: any) {
       res.status(400).json({ error: error.message });
