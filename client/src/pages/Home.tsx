@@ -6,7 +6,7 @@ import { ExamParameterForm } from "@/components/ExamParameterForm";
 import { StudentScoresList, type StudentScoreData } from "@/components/StudentScoresList";
 import { useToast } from "@/hooks/use-toast";
 import { useSelectedProfile } from "@/contexts/SelectedProfileContext";
-import { BookOpen, ArrowUpDown, SortAsc } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import type { Student } from "@shared/schema";
 import { posthog } from "@/lib/posthog";
 
@@ -22,7 +22,6 @@ interface ExamParameters {
 export default function Home() {
   const [examParams, setExamParams] = useState<ExamParameters | null>(null);
   const [scores, setScores] = useState<Record<string, StudentScoreData>>({});
-  const [sortBy, setSortBy] = useState<"roll" | "name">("roll");
   const { toast } = useToast();
   const { selectedProfile } = useSelectedProfile();
 
@@ -32,11 +31,7 @@ export default function Home() {
   });
 
   const sortedStudents = [...students].sort((a, b) => {
-    if (sortBy === "roll") {
-      return a.rollNumber.localeCompare(b.rollNumber, undefined, { numeric: true });
-    } else {
-      return a.name.localeCompare(b.name);
-    }
+    return a.name.localeCompare(b.name);
   });
 
   const handleParameterSubmit = (data: ExamParameters) => {
@@ -181,27 +176,6 @@ export default function Home() {
                 </div>
               ) : (
                 <>
-                  <div className="flex items-center gap-2 mb-4">
-                    <span className="text-sm text-muted-foreground">Sort by:</span>
-                    <Button
-                      variant={sortBy === "roll" ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setSortBy("roll")}
-                      data-testid="button-sort-roll"
-                    >
-                      <ArrowUpDown className="h-4 w-4 mr-2" />
-                      Roll Number
-                    </Button>
-                    <Button
-                      variant={sortBy === "name" ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setSortBy("name")}
-                      data-testid="button-sort-name"
-                    >
-                      <SortAsc className="h-4 w-4 mr-2" />
-                      Alphabetical
-                    </Button>
-                  </div>
                   <StudentScoresList
                     students={sortedStudents}
                     totalMarks={parseInt(examParams.totalMarks)}
