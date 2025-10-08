@@ -12,7 +12,15 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import type { School, Teacher } from "@shared/schema";
-import { GraduationCap, Plus } from "lucide-react";
+import { insertTeacherSchema } from "@shared/schema";
+import { GraduationCap, Plus, Pencil } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { z } from "zod";
+
+const editTeacherFormSchema = insertTeacherSchema.pick({ name: true, role: true });
+type EditTeacherFormValues = z.infer<typeof editTeacherFormSchema>;
 
 export default function SelectProfile() {
   const [, setLocation] = useLocation();
@@ -21,9 +29,18 @@ export default function SelectProfile() {
 
   const [selectedProfileCombo, setSelectedProfileCombo] = useState<string>("");
   const [onboardDialogOpen, setOnboardDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [newSchoolName, setNewSchoolName] = useState("");
   const [newTeacherName, setNewTeacherName] = useState("");
   const [newTeacherRole, setNewTeacherRole] = useState<"teacher" | "principal">("teacher");
+
+  const editForm = useForm<EditTeacherFormValues>({
+    resolver: zodResolver(editTeacherFormSchema),
+    defaultValues: {
+      name: "",
+      role: "teacher",
+    },
+  });
 
   const { data: schools = [], isLoading: loadingSchools } = useQuery<School[]>({
     queryKey: ["/api/schools"],
@@ -44,6 +61,36 @@ export default function SelectProfile() {
       return teachersArrays.flat();
     },
     enabled: schools.length > 0,
+  });
+
+  const updateTeacherMutation = useMutation({
+    mutationFn: async (data: EditTeacherFormValues & { teacherId: string; schoolId: string }) => {
+      const response = await apiRequest("PUT", `/api/teachers/${data.teacherId}`, {
+        name: data.name,
+        role: data.role,
+      });
+      return await response.json();
+    },
+    onSuccess: async (updatedTeacher: Teacher) => {
+      await queryClient.invalidateQueries({ queryKey: ["/api/all-teachers-with-schools"] });
+      
+      toast({
+        title: "Profile Updated",
+        description: "Teacher profile has been updated successfully.",
+      });
+      
+      setEditDialogOpen(false);
+    },
+    onError: (error: Error) => {
+      const errorMessage = error.message.includes("unique")
+        ? "A teacher with this name already exists in this school."
+        : error.message;
+      toast({
+        title: "Error",
+        description: errorMessage,
+        variant: "destructive",
+      });
+    },
   });
 
   const onboardMutation = useMutation({
@@ -105,6 +152,39 @@ export default function SelectProfile() {
       setSelectedProfile({ school, teacher });
       setLocation("/dashboard");
     }
+  };
+
+  const handleEditProfile = () => {
+    if (!selectedProfileCombo) {
+      toast({
+        title: "Selection Required",
+        description: "Please select a profile to edit.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const [teacherId, schoolId] = selectedProfileCombo.split("|");
+    const teacher = allTeachers.find((t) => t.id === teacherId);
+
+    if (teacher) {
+      editForm.reset({
+        name: teacher.name,
+        role: teacher.role as "teacher" | "principal",
+      });
+      setEditDialogOpen(true);
+    }
+  };
+
+  const handleEditSubmit = (data: EditTeacherFormValues) => {
+    if (!selectedProfileCombo) return;
+    
+    const [teacherId, schoolId] = selectedProfileCombo.split("|");
+    updateTeacherMutation.mutate({
+      ...data,
+      teacherId,
+      schoolId,
+    });
   };
 
   const handleOnboard = () => {
@@ -172,14 +252,25 @@ export default function SelectProfile() {
             )}
           </div>
 
-          <Button
-            className="w-full"
-            onClick={handleContinue}
-            disabled={!selectedProfileCombo}
-            data-testid="button-continue"
-          >
-            Continue
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              className="flex-1"
+              onClick={handleContinue}
+              disabled={!selectedProfileCombo}
+              data-testid="button-continue"
+            >
+              Continue
+            </Button>
+            <Button
+              size="icon"
+              variant="outline"
+              onClick={handleEditProfile}
+              disabled={!selectedProfileCombo}
+              data-testid="button-edit-profile"
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+          </div>
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
@@ -268,6 +359,76 @@ export default function SelectProfile() {
                   {onboardMutation.isPending ? "Adding..." : "Add School & Teacher"}
                 </Button>
               </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+            <DialogContent data-testid="dialog-edit-profile">
+              <DialogHeader>
+                <DialogTitle>Edit Teacher Profile</DialogTitle>
+                <DialogDescription>
+                  Update your teacher profile information.
+                </DialogDescription>
+              </DialogHeader>
+              <Form {...editForm}>
+                <form onSubmit={editForm.handleSubmit(handleEditSubmit)} className="space-y-4">
+                  <FormField
+                    control={editForm.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Name</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Enter teacher name" 
+                            {...field} 
+                            data-testid="input-edit-teacher-name"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={editForm.control}
+                    name="role"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Role</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger data-testid="select-edit-teacher-role">
+                              <SelectValue placeholder="Select role" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="teacher">Teacher</SelectItem>
+                            <SelectItem value="principal">Principal</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <DialogFooter>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setEditDialogOpen(false)}
+                      data-testid="button-cancel-edit"
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      type="submit" 
+                      disabled={updateTeacherMutation.isPending}
+                      data-testid="button-save-edit"
+                    >
+                      {updateTeacherMutation.isPending ? "Saving..." : "Save Changes"}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </Form>
             </DialogContent>
           </Dialog>
         </CardContent>
