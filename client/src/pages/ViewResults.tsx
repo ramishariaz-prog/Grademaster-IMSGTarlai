@@ -5,8 +5,9 @@ import { ResultsTable, type StudentScoreData } from "@/components/ResultsTable";
 import { DetailedResultView } from "@/components/DetailedResultView";
 import { ConsolidatedExportDialog, type ConsolidatedExportSettings } from "@/components/ConsolidatedExportDialog";
 import { useToast } from "@/hooks/use-toast";
-import { FileText, Download } from "lucide-react";
+import { FileText, Download, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { exportResultToCSV, exportConsolidatedReportCard } from "@/lib/csvExport";
 import { exportResultToPDF, exportConsolidatedReportCardToPDF } from "@/lib/pdfExport";
@@ -112,6 +113,19 @@ export default function ViewResults() {
     return new Set(allSchoolStudents.map((s: any) => s.id));
   }, [allSchoolStudents]);
 
+  // Get available grades from classes
+  const availableGrades = useMemo(() => {
+    if (!classes || classes.length === 0) return [];
+    return Array.from(new Set(classes.map(c => c.grade))).sort((a, b) => {
+      const numA = parseInt(a);
+      const numB = parseInt(b);
+      if (!isNaN(numA) && !isNaN(numB)) {
+        return numA - numB;
+      }
+      return a.localeCompare(b);
+    });
+  }, [classes]);
+
   // Filter results to only show those that contain students from this school
   const schoolFilteredResults = useMemo(() => {
     if (schoolStudentIds.size === 0) {
@@ -126,6 +140,13 @@ export default function ViewResults() {
       return resultStudentIds.some(studentId => schoolStudentIds.has(studentId));
     });
   }, [parsedResults, schoolStudentIds, classes]);
+
+  // Get recent results (last 10)
+  const recentResults = useMemo(() => {
+    return [...schoolFilteredResults]
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 10);
+  }, [schoolFilteredResults]);
 
   useEffect(() => {
     setFilteredResults(schoolFilteredResults);
@@ -346,40 +367,87 @@ export default function ViewResults() {
       </div>
 
       <div className="max-w-7xl mx-auto px-6 py-8">
-        <Card className="p-6 mb-8">
-          <h2 className="text-lg font-semibold mb-4">Filter Results</h2>
-          <ResultsFilter
-            results={schoolFilteredResults}
-            onFilter={handleFilter}
-            onReset={handleReset}
-          />
-        </Card>
+        <Tabs defaultValue="all" className="w-full">
+          <TabsList className="mb-6">
+            <TabsTrigger value="all" data-testid="tab-all-results">
+              <FileText className="h-4 w-4 mr-2" />
+              All Results
+            </TabsTrigger>
+            <TabsTrigger value="recent" data-testid="tab-recent-results">
+              <Clock className="h-4 w-4 mr-2" />
+              Recent Results
+            </TabsTrigger>
+          </TabsList>
 
-        <Card className="p-6">
-          {isLoading ? (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground">Loading results...</p>
-            </div>
-          ) : filteredResults.length === 0 ? (
-            <div className="text-center py-12">
-              <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-              <p className="text-lg text-muted-foreground mb-2">
-                No results found
+          <TabsContent value="all" className="space-y-8">
+            <Card className="p-6">
+              <h2 className="text-lg font-semibold mb-4">Filter Results</h2>
+              <ResultsFilter
+                onFilter={handleFilter}
+                onReset={handleReset}
+                availableGrades={availableGrades}
+              />
+            </Card>
+
+            <Card className="p-6">
+              {isLoading ? (
+                <div className="text-center py-12">
+                  <p className="text-muted-foreground">Loading results...</p>
+                </div>
+              ) : filteredResults.length === 0 ? (
+                <div className="text-center py-12">
+                  <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                  <p className="text-lg text-muted-foreground mb-2">
+                    No results found
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Results will appear here once you add them from the home page
+                  </p>
+                </div>
+              ) : (
+                <ResultsTable
+                  results={filteredResults}
+                  onEdit={handleEdit}
+                  onView={handleView}
+                  onExport={handleExport}
+                  onDelete={handleDelete}
+                />
+              )}
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="recent">
+            <Card className="p-6">
+              <h2 className="text-lg font-semibold mb-4">Recently Added Results</h2>
+              <p className="text-sm text-muted-foreground mb-6">
+                Showing the last 10 results added to the system
               </p>
-              <p className="text-sm text-muted-foreground">
-                Results will appear here once you add them from the home page
-              </p>
-            </div>
-          ) : (
-            <ResultsTable
-              results={filteredResults}
-              onEdit={handleEdit}
-              onView={handleView}
-              onExport={handleExport}
-              onDelete={handleDelete}
-            />
-          )}
-        </Card>
+              {isLoading ? (
+                <div className="text-center py-12">
+                  <p className="text-muted-foreground">Loading results...</p>
+                </div>
+              ) : recentResults.length === 0 ? (
+                <div className="text-center py-12">
+                  <Clock className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                  <p className="text-lg text-muted-foreground mb-2">
+                    No recent results
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Recent results will appear here once you add them from the home page
+                  </p>
+                </div>
+              ) : (
+                <ResultsTable
+                  results={recentResults}
+                  onEdit={handleEdit}
+                  onView={handleView}
+                  onExport={handleExport}
+                  onDelete={handleDelete}
+                />
+              )}
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
 
       <DetailedResultView
@@ -391,7 +459,6 @@ export default function ViewResults() {
       <ConsolidatedExportDialog
         open={exportDialogOpen}
         onOpenChange={setExportDialogOpen}
-        results={schoolFilteredResults}
         onExport={handleExportWithSettings}
       />
 

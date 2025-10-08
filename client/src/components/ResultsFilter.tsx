@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { GRADES, EXAM_TYPES, SUBJECTS } from "@/lib/students";
+import { EXAM_TYPES, SUBJECTS } from "@/lib/students";
 import { Search, X } from "lucide-react";
 
 interface FilterData {
@@ -28,9 +28,10 @@ interface FilterData {
 interface ResultsFilterProps {
   onFilter: (filters: FilterData) => void;
   onReset: () => void;
+  availableGrades: string[];
 }
 
-export function ResultsFilter({ onFilter, onReset }: ResultsFilterProps) {
+export function ResultsFilter({ onFilter, onReset, availableGrades }: ResultsFilterProps) {
   const form = useForm<FilterData>({
     defaultValues: {
       date: "",
@@ -84,11 +85,15 @@ export function ResultsFilter({ onFilter, onReset }: ResultsFilterProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {GRADES.map((grade) => (
-                        <SelectItem key={grade} value={grade}>
-                          {grade === "Nursery" || grade === "Prep" ? grade : `Grade ${grade}`}
-                        </SelectItem>
-                      ))}
+                      {availableGrades.length === 0 ? (
+                        <SelectItem value="no-grades" disabled>No grades available</SelectItem>
+                      ) : (
+                        availableGrades.map((grade) => (
+                          <SelectItem key={grade} value={grade}>
+                            {grade}
+                          </SelectItem>
+                        ))
+                      )}
                     </SelectContent>
                   </Select>
                 </FormItem>
