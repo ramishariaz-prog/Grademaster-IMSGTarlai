@@ -1,0 +1,187 @@
+Class: VIII		
+Section: A		
+		
+Admission/Register No.	Serial No.	Name of the Students
+7281	1	Tayyaba Irfan
+6782	2	Maida
+6711	3	Malaika Salman
+6894	4	Laiba Maratib
+7073	5	Shanza Naveed
+7458	6	Aysha Bibi
+7308	7	Mariam Wajid
+6723	8	Mehwish
+6925	9	Hooria
+7370	10	Iqra
+7494	11	Eshal
+7409	12	Hajra Batool
+6966	13	Irum Tariq
+7116	14	Fiza Bibi
+6882	15	Mariam
+6881	16	Memoona
+7116	17	Fozia Bibi
+7820	18	Sapna
+266	19	Mariam Amjad
+6888	20	Bisma
+6707	21	Haleema Noor
+7774	22	Noor-ul-Eman
+7584	23	Arosha Waqas
+7118	24	Nayyah Khan
+7771	25	Minahil Naseer
+7658	26	Noorr Fatima
+6877	27	Madiha Sadique
+7466	28	Smawia Faisal
+7979	29	Zunaira Ashraf
+7978	30	Arosha Arif
+7993	31	Faiza Islam
+172	32	Madiha Naz
+126	33	Muniba Naz
+125	34	Mariam Bibi
+127	35	Mehar Fatima
+133	36	Sana Shehzadi
+131	37	Shagfata
+135	38	Fiza Awais
+162	39	Um-E-Ammara
+228	40	Abeeha Sahir
+227	41	Fiza Noor
+258	42	Nabeela
+265	43	Sohana
+274	44	Malaika Bibi
+2897	45	Abeeha Amreen
+346	46	Aysha Arooj
+345	47	Saman
+343	48	Sehrish Bibi
+358	49	Nimra Ashraf
+357	50	Tahira Rasool
+371	51	Komal Fayyaz
+369	52	Nayyab Fayyaz
+391	53	Shanza
+		
+Class: III		
+Section: A		
+		
+Admission/Register No.	Serial No.	Name of the Students
+7819	1	Hijab Mustafa
+7602	2	Hajra Bibi
+7836	3	Anoosha Khan
+7837	4	Fizza Noor Kayani
+7846	5	Nimra Bibi
+7856	6	Esha Aman
+7867	7	Maheen Zahra
+8164	8	Kashaf Zahra
+7841	9	Aleeha Fatima
+7895	10	Anum Abbasi
+7854	11	Anaya Asghar
+7876	12	Maheen Abbasi
+7756	13	Dua Akbar
+7987	14	Ume-Aiman Zahra
+7986	15	Momima Kashif
+8059	16	Rehmat Bibi
+8274	17	Noor Fatima
+8289	18	Hajra Arshad
+8181	19	Hamna Abid
+8063	20	Alishba Bibi
+8286	21	Bisma Bibi
+8058	22	Faiza
+7902	23	Maryam Noor
+8350	24	Mansha
+8352	25	Shanza Gul
+8172	26	Mahnoor Fatima
+8096	27	Maryam Khan
+8056	28	Uswa Shehzadi
+7861	29	Abeeratul Zahra
+8285	30	Amna Eman
+7910	31	Eman Zahra
+8283	32	Esha Bibi
+8475	33	Rehma Binte Tahir
+8477	34	Pakeeza Noor
+8478	35	Anam Sajid
+8513	36	Abeha Noor
+8539	37	Yusra Habib
+8550	38	Emaan Fatima
+8255	39	Anum Bibi
+8551	40	Ayesha Zahid
+8583	41	Malaika Bibi
+8261	42	Mehtab
+8629	43	Mahreen
+		
+Class: VI		
+Section: B		
+		
+Admission/Register No.	Serial No.	Name of the Students
+8192	1	Ayesha Niaz
+7571	2	Neha Waris
+7926	3	Kiran Imdad
+6557	4	Mahnoor Nazir
+221	5	Eman Yasir
+7464	6	Anum Bibi
+7157	7	Mona Liza
+7632	8	Mishbah Shahid
+7175	9	Mehreen
+7726	10	Hijab Zahid
+7361	11	Marwa Nazar
+7923	12	Maira
+7953	13	Aneesa Bibi
+7317	14	Mehwish Nasir
+7934	15	Zainab
+7727	16	Haleema Sadia
+7420	17	Hadia Khalid
+7998	18	Hafsa Asif
+7936	19	Arfa
+7614	20	Arooj Fatima
+7557	21	Eman Fatima
+7855	22	Meerab Waqar
+7641	23	Umme-e-Anfal
+7609	24	Asma Noor
+7360	25	Hadia Malik
+7749	26	Kaneez Zahra
+7558	27	Falak Naz
+7935	28	Maryam Eman
+7946	29	Iqra
+7941	30	Manahil Ashraf
+7154	31	Ayesha Muzzafar
+7375	32	Umaima Abbas
+6983	33	Maham Basharat
+7369	34	Sidra Bibi
+8079	35	Sadia Rashid
+8077	36	Muskan Faisal
+8081	37	Mehrah
+8123	38	Hadia Wasif
+8180	39	Malaika Suleman
+7669	40	Umme-e-Farwa
+7233	41	Safa Nazar
+7955	42	Amima Tariq
+8220	43	Noor Fatima
+7386	44	Ayesha Bibi
+7795	45	Gulzar Fatima
+7746	46	Syeda Hareem Fatima
+7942	47	Rida Fatima
+7763	48	Zukhraf Awan
+7149	49	Shiza Eman
+7578	50	Zara Saeed
+7616	51	Amna Noreen
+7453	52	Sundas Fatima
+8102	53	Momina Mustajab
+		
+Class: XI		
+		
+		
+Admission/Register No.	Serial No.	Name of the Students
+546	1	Nida Bano
+547	2	Eman Khan
+548	3	Alina
+549	4	Rehana Maqsood
+550	5	Kashmala
+551	6	Um-e-Rubab Malik
+552	7	Fiza Naz
+553	8	Ghanwa Mudassar
+554	9	Eman Fatima
+555	10	Munaza Bibi
+556	11	Sonia Bibi
+557	12	Haleema Bibi
+558	13	Laraib Ijaz
+559	14	Laiba Wazakat
+560	15	Kaneez Ayesha
+561	16	Alishba Ghafoor
+562	17	Sawera Imtiaz
+563	18	Zainab Hayat
+565	19	Aishba Bibi
