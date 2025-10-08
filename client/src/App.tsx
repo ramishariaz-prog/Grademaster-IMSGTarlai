@@ -21,7 +21,7 @@ function ProtectedRoute({ component: Component, path }: { component: any; path: 
   const { selectedProfile } = useSelectedProfile();
   
   if (!selectedProfile) {
-    return <Redirect to="/select-profile" />;
+    return <Redirect to="/" />;
   }
   
   return <Component />;
@@ -32,9 +32,9 @@ function Router() {
   
   return (
     <Switch>
-      <Route path="/select-profile" component={SelectProfile} />
-      <Route path="/">
-        {() => <ProtectedRoute component={Home} path="/" />}
+      <Route path="/" component={SelectProfile} />
+      <Route path="/new-result">
+        {() => <ProtectedRoute component={Home} path="/new-result" />}
       </Route>
       <Route path="/dashboard">
         {() => <ProtectedRoute component={Dashboard} path="/dashboard" />}
@@ -57,7 +57,7 @@ function TopBar() {
   const [location] = useLocation();
   const { selectedProfile } = useSelectedProfile();
 
-  if (location === "/select-profile" || !selectedProfile) {
+  if (location === "/" || !selectedProfile) {
     return null;
   }
 
@@ -88,7 +88,7 @@ function AppContent() {
     "--sidebar-width-icon": "3rem",
   } as React.CSSProperties;
 
-  if (location === "/select-profile" || !selectedProfile) {
+  if (location === "/" || !selectedProfile) {
     return (
       <div className="min-h-screen bg-background">
         <Router />

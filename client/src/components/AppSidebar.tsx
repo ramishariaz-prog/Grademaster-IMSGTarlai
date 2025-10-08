@@ -23,7 +23,7 @@ const menuItems = [
   },
   {
     title: "New Result",
-    url: "/",
+    url: "/new-result",
     icon: Plus,
     testId: "link-new-result",
   },
@@ -47,7 +47,7 @@ export function AppSidebar() {
 
   const handleChangeProfile = () => {
     clearSelectedProfile();
-    setLocation("/select-profile");
+    setLocation("/");
   };
 
   if (!selectedProfile) {

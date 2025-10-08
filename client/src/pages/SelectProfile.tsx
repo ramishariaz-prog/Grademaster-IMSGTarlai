@@ -72,7 +72,7 @@ export default function SelectProfile() {
       setNewSchoolName("");
       setNewTeacherName("");
       setNewTeacherRole("teacher");
-      setLocation("/");
+      setLocation("/dashboard");
     },
     onError: (error: Error) => {
       const errorMessage = error.message.includes("unique")
@@ -103,7 +103,7 @@ export default function SelectProfile() {
 
     if (school && teacher) {
       setSelectedProfile({ school, teacher });
-      setLocation("/");
+      setLocation("/dashboard");
     }
   };
 
