@@ -183,7 +183,7 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(students)
       .where(eq(students.classId, classId))
-      .orderBy(students.rollNumber);
+      .orderBy(students.name);
   }
 
   async updateStudent(id: string, student: Partial<InsertStudent>): Promise<Student | undefined> {

@@ -2,6 +2,7 @@
 
 ## Recent Changes (October 8, 2025)
 
+-   **Removed Serial No. and Roll Number Fields**: Eliminated `serialNo` and `rollNumber` fields from student schema, all UI components (StudentProfileDialog, StudentProfileTable, AddClassDialog), validation logic, and database. Student ordering now defaults to alphabetical by name. This simplifies the student profile system by removing redundant tracking fields.
 -   **Principal Profile System**: Added Principal role with school-wide data access. Principals can view all results, classes, and students from all teachers in their school. Onboarding process now includes role selection (Teacher/Principal). Profile selection displays role badges. Teachers have access only to their assigned data, while Principals have comprehensive oversight of entire school operations.
 -   **Progress Dashboard**: New dashboard page with performance analytics including overall statistics (average score, pass rate, total tests, student count), monthly performance trends chart, class-by-class comparison charts, and detailed statistics cards for each class. Automatically updates with new results.
 
@@ -42,8 +43,8 @@ The frontend is built with **React + TypeScript** for a component-based UI with 
 -   **School Management**: Full CRUD operations for schools, with unique naming, and cascade deletion to associated teachers, classes, students, and results. Includes teacher management UI with collapsible sections to view and add teachers per school.
 -   **Multi-Teacher Support**: Multiple teachers can be added to each school. Teachers with the same name can work at different schools, creating separate profiles for each school-teacher combination. Profile selection displays all available combinations as "Teacher Name - School Name (Role)".
 -   **Data Isolation**: Ensures teachers only access data related to their selected school through filtering based on `schoolId` at both frontend and backend levels.
--   **Class Management**: Creation and management of student classes linked to schools, including grade, optional section name, auto-incrementing and manually editable roll numbers.
--   **Result Entry**: Form-based input for exam parameters, dynamic student score entry with absent/present tracking, and automatic marks capping. Students can be sorted by roll number or alphabetically.
+-   **Class Management**: Creation and management of student classes linked to schools, including grade and optional section name. Student profiles include admission register number, name, father's name, dates, and contact information.
+-   **Result Entry**: Form-based input for exam parameters, dynamic student score entry with absent/present tracking, and automatic marks capping. Students are displayed alphabetically by name.
 -   **Results Filtering & Search**: Functionality to filter and search historical results.
 -   **Individual Export**: Exports single exam results to CSV or PDF (using jsPDF), including student details, scores, percentages, grades, and ranks.
 -   **Consolidated Export**: Generates multi-subject report cards in PDF or Excel (CSV) formats. Supports "Master Sheet" (marks per subject, total, grade, position) and "Detailed Report" (customizable parameters per subject) report types.
@@ -70,7 +71,7 @@ The backend uses **Express.js** with **TypeScript** to provide a **RESTful API**
 
 -   `exam_results`: Stores exam metadata and `studentScores` as JSON for flexibility.
 -   `classes`: Linked to `schools` via `schoolId` (UUID) with cascade delete.
--   `students`: Linked to `classes` via `classId` (UUID) with cascade delete, includes `rollNumber` and `name`.
+-   `students`: Linked to `classes` via `classId` (UUID) with cascade delete, includes student profile fields: `admissionRegisterNo`, `name`, `dateOfAdmission`, `fatherName`, `dateOfBirth`, `telephoneNumber`.
 -   `schools`: Stores school `name` (unique).
 -   `teachers`: Linked to `schools` via `schoolId` (UUID) with cascade delete, unique `(name, schoolId)` constraint, includes `role` field ("teacher" or "principal") with default value "teacher".
 
