@@ -8,6 +8,7 @@ import { SelectedProfileProvider, useSelectedProfile } from "@/contexts/Selected
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/AppSidebar";
 import Home from "@/pages/Home";
+import Dashboard from "@/pages/Dashboard";
 import ViewResults from "@/pages/ViewResults";
 import ManageClasses from "@/pages/ManageClasses";
 import ManageSchools from "@/pages/ManageSchools";
@@ -34,6 +35,9 @@ function Router() {
       <Route path="/select-profile" component={SelectProfile} />
       <Route path="/">
         {() => <ProtectedRoute component={Home} path="/" />}
+      </Route>
+      <Route path="/dashboard">
+        {() => <ProtectedRoute component={Dashboard} path="/dashboard" />}
       </Route>
       <Route path="/results">
         {() => <ProtectedRoute component={ViewResults} path="/results" />}

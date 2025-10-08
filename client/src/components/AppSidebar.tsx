@@ -11,10 +11,16 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar";
 import { useSelectedProfile } from "@/contexts/SelectedProfileContext";
-import { Plus, FileText, Users, School, LogOut, User } from "lucide-react";
+import { Plus, FileText, Users, School, LogOut, User, BarChart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const menuItems = [
+  {
+    title: "Dashboard",
+    url: "/dashboard",
+    icon: BarChart,
+    testId: "link-dashboard",
+  },
   {
     title: "New Result",
     url: "/",
