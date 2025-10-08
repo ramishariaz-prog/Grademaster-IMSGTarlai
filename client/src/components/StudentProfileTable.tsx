@@ -1,0 +1,229 @@
+import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { Search, Pencil, Trash2, Plus } from "lucide-react";
+import type { Student } from "@shared/schema";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient } from "@/lib/queryClient";
+import { StudentProfileDialog } from "./StudentProfileDialog";
+
+interface StudentProfileTableProps {
+  students: Student[];
+  classId: string;
+}
+
+export function StudentProfileTable({ students, classId }: StudentProfileTableProps) {
+  const { toast } = useToast();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+  const [editingStudent, setEditingStudent] = useState<Student | undefined>(undefined);
+  const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
+
+  const deleteMutation = useMutation({
+    mutationFn: async (studentId: string) => {
+      const response = await fetch(`/api/students/${studentId}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error("Failed to delete student");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/students"] });
+      toast({
+        title: "Student deleted",
+        description: "The student profile has been removed successfully.",
+      });
+      setStudentToDelete(null);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const filteredStudents = students.filter((student) => {
+    const searchLower = searchTerm.toLowerCase();
+    return (
+      student.name.toLowerCase().includes(searchLower) ||
+      student.admissionRegisterNo.toLowerCase().includes(searchLower) ||
+      student.rollNumber.toLowerCase().includes(searchLower) ||
+      student.fatherName.toLowerCase().includes(searchLower)
+    );
+  });
+
+  const handleEdit = (student: Student) => {
+    setEditingStudent(student);
+  };
+
+  const handleDelete = (student: Student) => {
+    setStudentToDelete(student);
+  };
+
+  const handleConfirmDelete = () => {
+    if (studentToDelete) {
+      deleteMutation.mutate(studentToDelete.id);
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <div className="relative flex-1 max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search by name or admission number..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+            data-testid="input-search-students"
+          />
+        </div>
+        <Button
+          onClick={() => setIsAddDialogOpen(true)}
+          data-testid="button-add-student-profile"
+        >
+          <Plus className="h-4 w-4 mr-2" />
+          Add Student Profile
+        </Button>
+      </div>
+
+      {filteredStudents.length === 0 ? (
+        <div className="text-center py-8 text-muted-foreground">
+          {searchTerm ? "No students found matching your search." : "No students in this class yet."}
+        </div>
+      ) : (
+        <div className="border rounded-lg overflow-hidden">
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-32">Adm. Reg. No.</TableHead>
+                  <TableHead className="w-24">Serial No.</TableHead>
+                  <TableHead className="w-24">Roll No.</TableHead>
+                  <TableHead className="min-w-[150px]">Student Name</TableHead>
+                  <TableHead className="min-w-[150px]">Father's Name</TableHead>
+                  <TableHead className="w-32">Date of Birth</TableHead>
+                  <TableHead className="w-32">Date of Admission</TableHead>
+                  <TableHead className="w-32">Telephone</TableHead>
+                  <TableHead className="w-24 text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredStudents.map((student) => (
+                  <TableRow
+                    key={student.id}
+                    data-testid={`row-student-profile-${student.id}`}
+                  >
+                    <TableCell className="font-mono text-sm">
+                      {student.admissionRegisterNo}
+                    </TableCell>
+                    <TableCell className="font-mono text-sm">
+                      {student.serialNo}
+                    </TableCell>
+                    <TableCell className="font-mono text-sm">
+                      {student.rollNumber}
+                    </TableCell>
+                    <TableCell className="font-medium">{student.name}</TableCell>
+                    <TableCell>{student.fatherName}</TableCell>
+                    <TableCell>
+                      {new Date(student.dateOfBirth).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell>
+                      {new Date(student.dateOfAdmission).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell className="font-mono text-sm">
+                      {student.telephoneNumber}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleEdit(student)}
+                          data-testid={`button-edit-student-${student.id}`}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleDelete(student)}
+                          data-testid={`button-delete-student-${student.id}`}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      )}
+
+      <StudentProfileDialog
+        open={isAddDialogOpen}
+        onOpenChange={setIsAddDialogOpen}
+        classId={classId}
+      />
+
+      <StudentProfileDialog
+        open={!!editingStudent}
+        onOpenChange={(open) => !open && setEditingStudent(undefined)}
+        classId={classId}
+        student={editingStudent}
+      />
+
+      <AlertDialog
+        open={studentToDelete !== null}
+        onOpenChange={(open) => !open && setStudentToDelete(null)}
+      >
+        <AlertDialogContent data-testid="dialog-delete-student-confirmation">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Student Profile</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete the profile for{" "}
+              <span className="font-semibold">{studentToDelete?.name}</span>? This action
+              cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete-student">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-testid="button-confirm-delete-student"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
