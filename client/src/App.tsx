@@ -11,7 +11,6 @@ import Home from "@/pages/Home";
 import Dashboard from "@/pages/Dashboard";
 import ViewResults from "@/pages/ViewResults";
 import ManageClasses from "@/pages/ManageClasses";
-import ManageSchools from "@/pages/ManageSchools";
 import SelectProfile from "@/pages/SelectProfile";
 import NotFound from "@/pages/not-found";
 import { useEffect } from "react";
@@ -44,9 +43,6 @@ function Router() {
       </Route>
       <Route path="/classes">
         {() => <ProtectedRoute component={ManageClasses} path="/classes" />}
-      </Route>
-      <Route path="/schools">
-        {() => <ProtectedRoute component={ManageSchools} path="/schools" />}
       </Route>
       <Route component={NotFound} />
     </Switch>
