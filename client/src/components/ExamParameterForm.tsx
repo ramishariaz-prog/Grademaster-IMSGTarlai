@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { GRADES, EXAM_TYPES, SUBJECTS, getGradeLabel } from "@/lib/students";
+import { EXAM_TYPES, SUBJECTS, getGradeLabel } from "@/lib/students";
 import { Calendar, BookOpen, GraduationCap, Target, Users } from "lucide-react";
 import type { Class } from "@shared/schema";
 
@@ -43,6 +43,17 @@ interface ExamParameterFormProps {
 export function ExamParameterForm({ onSubmit, schoolId }: ExamParameterFormProps) {
   const { data: classes = [], isLoading: isLoadingClasses } = useQuery<Class[]>({
     queryKey: ["/api/classes", { schoolId }],
+  });
+
+  // Get unique grades from actual classes
+  const availableGrades = Array.from(new Set(classes.map(c => c.grade))).sort((a, b) => {
+    // Sort grades numerically if they're numbers, otherwise alphabetically
+    const numA = parseInt(a);
+    const numB = parseInt(b);
+    if (!isNaN(numA) && !isNaN(numB)) {
+      return numA - numB;
+    }
+    return a.localeCompare(b);
   });
 
   const form = useForm<FormData>({
@@ -113,11 +124,17 @@ export function ExamParameterForm({ onSubmit, schoolId }: ExamParameterFormProps
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {GRADES.map((grade) => (
-                      <SelectItem key={grade} value={grade}>
-                        {grade}
-                      </SelectItem>
-                    ))}
+                    {isLoadingClasses ? (
+                      <SelectItem value="loading" disabled>Loading grades...</SelectItem>
+                    ) : availableGrades.length === 0 ? (
+                      <SelectItem value="no-grades" disabled>No classes available</SelectItem>
+                    ) : (
+                      availableGrades.map((grade) => (
+                        <SelectItem key={grade} value={grade}>
+                          {grade}
+                        </SelectItem>
+                      ))
+                    )}
                   </SelectContent>
                 </Select>
                 <FormMessage />
