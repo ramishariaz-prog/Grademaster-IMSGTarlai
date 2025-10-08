@@ -70,6 +70,12 @@ export const students = pgTable("students", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   rollNumber: text("roll_number").notNull(),
+  admissionRegisterNo: text("admission_register_no").notNull(),
+  serialNo: text("serial_no").notNull(),
+  dateOfAdmission: text("date_of_admission").notNull(),
+  fatherName: text("father_name").notNull(),
+  dateOfBirth: text("date_of_birth").notNull(),
+  telephoneNumber: text("telephone_number").notNull(),
   classId: varchar("class_id").notNull().references(() => classes.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -77,6 +83,15 @@ export const students = pgTable("students", {
 export const insertStudentSchema = createInsertSchema(students).omit({
   id: true,
   createdAt: true,
+}).extend({
+  admissionRegisterNo: z.string().min(1, "Admission register number is required"),
+  serialNo: z.string().min(1, "Serial number is required"),
+  name: z.string().min(1, "Name is required"),
+  dateOfAdmission: z.string().min(1, "Date of admission is required"),
+  fatherName: z.string().min(1, "Father's name is required"),
+  dateOfBirth: z.string().min(1, "Date of birth is required"),
+  telephoneNumber: z.string().min(1, "Telephone number is required"),
+  rollNumber: z.string().min(1, "Roll number is required"),
 });
 
 export type InsertStudent = z.infer<typeof insertStudentSchema>;
