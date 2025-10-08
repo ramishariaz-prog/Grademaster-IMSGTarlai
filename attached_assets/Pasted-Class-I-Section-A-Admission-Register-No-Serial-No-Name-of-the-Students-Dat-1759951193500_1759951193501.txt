@@ -1,0 +1,37 @@
+Class: I						
+Section: A						
+						
+Admission Register No.	Serial No.	Name of the Students	Date Of Addmission	Father's Name	Date Of Birth	Telephone Number
+6955	1	Arfa	23-04-2024	Hafiz Muhammad Umar	26-09-2018	923003842986
+6953	2	M.Rohan Kashif	23-04-2024	Kashif Saeed	16-01-2019	923250303316
+6950	3	Abiha Kashif	23-04-2024	Kashif Saeed	16-01-2020	923250303316
+7003	4	Fabiha Naveed	17-05-2024	Naveed Akhtar	09-07-2019	0348522406 / 03015437080
+6973	5	Muhammad Raza	23-04-2024	Irfan Ali	27-07-2019	3045592161
+6969	6	Ahtesham Basit	23-04-2024	Muhmmad Basit	16-01-2019	3015141137
+6966	7	Safa Rehman	23-04-2024	Shams-ur-Rehman	02-06-2019	3336668889
+6965	8	Ahmed	23-04-2024	Khurram Shezad	04-03-2019	3315679357
+6783	9	Muhammad Arshman	18-05-2023	M.Naisar	12-01-2019	03105048747 / 03110495004
+6958	10	Muhammad Shahmeer	23-04-2024	Safeer Ahmed	10-04-2019	3135278029
+6982	11	Lubaba Mahboob	29-04-2024	Mahboob Zada	15-12-2019	0315375116 / 03462935025
+6963	12	Bushra Jan	26-04-2024	Muhammad Jan	18-12-2019	03445191132 / 03111511134
+6957	13	Sadia Tahir	23-04-2024	Tahir Mehmood	09-12-2018	3124031287
+6949	14	Safa Sheikh	03-05-2024	M.Shuaib Sheikh	29-04-2019	0340891135 / 03467798509
+6951	15	Alizy Shahbaz	03-05-2024	Shabaz Masih	08-01-2020	0317501918 / 03085770337
+6948	16	Safa Noor	26-04-2024	Zahid Mehmood	20-04-2019	303533319
+6995	17	Muhammad Anas	07-05-2024	Abdul Hameed Farooqi	07-12-2018	31158305
+7002	18	Muhammad Hanzala	17-05-2024	Ahtishamul Haq	28-11-2018	032476018 / 0312509409
+7012	19	Haya Fatima	07-06-2024	Syes Asif Hussain Kazmi	22-07-2018	313506190
+7020	20	Muhammad Mubashir	12-08-2024	Arbab Hussain	02-01-2020	032476018 / 0312509409
+7017	21	Maimoona Bibi	13-08-2024	Obaid Ullah Khan	03-12-2019	
+7018	22	Hussain Ali	13-08-2024	M.Tariq	05-12-2020	
+7016	23	Sahil Khan	13-08-2024	Hazrat Ali Bacha	09-10-2020	
+7019	24	Muhammad Arbab Khan	15-08-2024	Abdul Wahab Khan	31-10-2019	
+7008	25	Aqsa Naeem	27-05-2024	M.Najam	01-06-2017	
+7029	26	Kashf Noor	23-09-2024	Ishtiaq Ahmed	21-08-2018	
+6999	27	Muhammad Rayyan		Tehseenullah	12-12-2019	
+7134	28	Sardar M.Mustafa Khan	22-04-2025	Sardar M.Ghaffar	14-02-2020	
+7138	29	Muhammad Shafay	30-04-2025	Arslan Hamid	18-01-2019	
+7148	30	Saim Ali	06-05-2025	Muhammad Ismail	01-01-2020	
+7142	31	Raja Muhammad Subhan	06-05-2025	Raja Amir Khan	14-08-2017	
+7162	32	Syed Burhan Naqvi	11-08-2025	Syed Farhan Hussain Shah	02-08-2019	
+7168	33	Muhammad Azan	08-09-2025	Muhammad Imran	13-06-2019	

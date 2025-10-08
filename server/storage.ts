@@ -16,7 +16,7 @@ import {
   type InsertTeacher
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 
 export interface IStorage {
   createExamResult(result: InsertExamResult): Promise<ExamResult>;
@@ -274,17 +274,44 @@ export class DatabaseStorage implements IStorage {
 
   async onboardSchool(schoolName: string, teacherName: string, teacherRole: "teacher" | "principal" = "teacher"): Promise<{ school: School; teacher: Teacher }> {
     return await db.transaction(async (tx) => {
-      const [createdSchool] = await tx
-        .insert(schools)
-        .values({ name: schoolName })
-        .returning();
+      let school: School;
+      
+      const [existingSchool] = await tx
+        .select()
+        .from(schools)
+        .where(eq(schools.name, schoolName));
+      
+      if (existingSchool) {
+        school = existingSchool;
+      } else {
+        const [createdSchool] = await tx
+          .insert(schools)
+          .values({ name: schoolName })
+          .returning();
+        school = createdSchool;
+      }
 
-      const [createdTeacher] = await tx
-        .insert(teachers)
-        .values({ name: teacherName, schoolId: createdSchool.id, role: teacherRole })
-        .returning();
+      let teacher: Teacher;
+      
+      const [existingTeacher] = await tx
+        .select()
+        .from(teachers)
+        .where(and(
+          eq(teachers.schoolId, school.id),
+          eq(teachers.name, teacherName)
+        ));
+      
+      if (existingTeacher) {
+        teacher = existingTeacher;
+      } else {
+        const [createdTeacher] = await tx
+          .insert(teachers)
+          .values({ name: teacherName, schoolId: school.id, role: teacherRole })
+          .returning();
+        teacher = createdTeacher;
+      }
 
-      return { school: createdSchool, teacher: createdTeacher };
+      return { school, teacher };
     });
   }
 }
