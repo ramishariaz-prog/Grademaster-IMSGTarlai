@@ -11,7 +11,7 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar";
 import { useSelectedProfile } from "@/contexts/SelectedProfileContext";
-import { Plus, FileText, Users, School, LogOut, User, BarChart, Pencil } from "lucide-react";
+import { Plus, FileText, Users, School, LogOut, User, BarChart, Pencil, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -51,6 +51,12 @@ const menuItems = [
     url: "/classes",
     icon: Users,
     testId: "link-manage-classes",
+  },
+  {
+    title: "Student Profiles",
+    url: "/classes",
+    icon: GraduationCap,
+    testId: "link-student-profiles",
   },
 ];
 
