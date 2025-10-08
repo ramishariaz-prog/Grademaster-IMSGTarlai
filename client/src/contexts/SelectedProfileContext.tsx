@@ -31,6 +31,21 @@ export function SelectedProfileProvider({ children }: { children: ReactNode }) {
     return null;
   });
 
+  useEffect(() => {
+    if (selectedProfile) {
+      fetch(`/api/schools`)
+        .then(res => res.json())
+        .then((schools: School[]) => {
+          const schoolExists = schools.some(s => s.id === selectedProfile.school.id);
+          if (!schoolExists) {
+            console.log("Selected school no longer exists, clearing profile");
+            clearSelectedProfile();
+          }
+        })
+        .catch(err => console.error("Failed to validate school:", err));
+    }
+  }, []);
+
   const setSelectedProfile = (profile: SelectedProfile | null) => {
     setSelectedProfileState(profile);
     if (profile) {

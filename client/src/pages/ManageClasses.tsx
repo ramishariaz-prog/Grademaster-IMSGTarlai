@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Users, Trash2, Eye, Pencil } from "lucide-react";
+import { Plus, Users, Trash2, Pencil, ChevronDown, ChevronUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getGradeLabel } from "@/lib/students";
-import type { Class } from "@shared/schema";
+import type { Class, Student } from "@shared/schema";
 import { AddClassDialog } from "@/components/AddClassDialog";
 import { ViewEditClassDialog } from "@/components/ViewEditClassDialog";
 import { useSelectedProfile } from "@/contexts/SelectedProfileContext";
@@ -20,6 +20,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 export default function ManageClasses() {
   const { toast } = useToast();
@@ -28,10 +36,45 @@ export default function ManageClasses() {
   const [isViewEditDialogOpen, setIsViewEditDialogOpen] = useState(false);
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [classToDelete, setClassToDelete] = useState<string | null>(null);
+  const [expandedClasses, setExpandedClasses] = useState<Set<string>>(new Set());
 
-  const { data: classes = [], isLoading } = useQuery<Class[]>({
+  const { data: classes = [], isLoading, refetch } = useQuery<Class[]>({
     queryKey: ["/api/classes", { schoolId: selectedProfile?.school.id }],
-    enabled: !!selectedProfile,
+    enabled: !!selectedProfile && !!selectedProfile.school?.id,
+    staleTime: 0,
+  });
+
+  useEffect(() => {
+    if (classes.length > 0) {
+      setExpandedClasses(new Set(classes.map(c => c.id)));
+    }
+  }, [classes]);
+
+  useEffect(() => {
+    if (selectedProfile?.school.id) {
+      queryClient.invalidateQueries({ queryKey: ["/api/classes"] });
+      refetch();
+    }
+  }, [selectedProfile?.school.id, refetch]);
+
+  const { data: studentsData = {} } = useQuery<Record<string, Student[]>>({
+    queryKey: ["/api/students/by-classes", { classIds: classes.map(c => c.id).join(",") }],
+    enabled: classes.length > 0,
+    staleTime: 0,
+    queryFn: async () => {
+      const result: Record<string, Student[]> = {};
+      await Promise.all(
+        classes.map(async (classItem) => {
+          const response = await fetch(`/api/students?classId=${classItem.id}`);
+          if (response.ok) {
+            result[classItem.id] = await response.json();
+          } else {
+            result[classItem.id] = [];
+          }
+        })
+      );
+      return result;
+    },
   });
 
   const deleteMutation = useMutation({
@@ -74,6 +117,18 @@ export default function ManageClasses() {
     }
   };
 
+  const toggleExpand = (classId: string) => {
+    setExpandedClasses(prev => {
+      const next = new Set(prev);
+      if (next.has(classId)) {
+        next.delete(classId);
+      } else {
+        next.add(classId);
+      }
+      return next;
+    });
+  };
+
   if (!selectedProfile || !selectedProfile.school) {
     return <div>Loading...</div>;
   }
@@ -85,7 +140,7 @@ export default function ManageClasses() {
           <div>
             <h1 className="text-3xl font-bold">Manage Classes</h1>
             <p className="text-muted-foreground mt-1">
-              Create and manage student classes
+              View and manage all your classes and students
             </p>
           </div>
           <Button
@@ -117,42 +172,108 @@ export default function ManageClasses() {
             </Button>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {classes.map((classItem) => (
-              <Card
-                key={classItem.id}
-                className="p-6 hover-elevate"
-                data-testid={`card-class-${classItem.id}`}
-              >
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h3 className="text-lg font-semibold">
-                      {getGradeLabel(classItem.grade, classItem.name)}
-                    </h3>
+          <div className="space-y-4">
+            {classes.map((classItem) => {
+              const students = studentsData[classItem.id] || [];
+              const isExpanded = expandedClasses.has(classItem.id);
+
+              return (
+                <Card
+                  key={classItem.id}
+                  className="overflow-hidden"
+                  data-testid={`card-class-${classItem.id}`}
+                >
+                  <div className="p-4 flex items-center justify-between bg-muted/30">
+                    <div className="flex items-center gap-4 flex-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => toggleExpand(classItem.id)}
+                        data-testid={`button-toggle-class-${classItem.id}`}
+                      >
+                        {isExpanded ? (
+                          <ChevronUp className="h-5 w-5" />
+                        ) : (
+                          <ChevronDown className="h-5 w-5" />
+                        )}
+                      </Button>
+                      <div>
+                        <h3 className="text-lg font-semibold">
+                          {getGradeLabel(classItem.grade, classItem.name)}
+                        </h3>
+                        <p className="text-sm text-muted-foreground">
+                          {students.length} student{students.length !== 1 ? "s" : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleViewEdit(classItem.id)}
+                        data-testid={`button-view-edit-class-${classItem.id}`}
+                      >
+                        <Pencil className="h-4 w-4 mr-2" />
+                        Edit Students
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleDelete(classItem.id)}
+                        data-testid={`button-delete-class-${classItem.id}`}
+                      >
+                        <Trash2 className="h-4 w-4 mr-2 text-destructive" />
+                        Delete Class
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex gap-1">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleViewEdit(classItem.id)}
-                      data-testid={`button-view-edit-class-${classItem.id}`}
-                      title="View & Edit"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleDelete(classItem.id)}
-                      data-testid={`button-delete-class-${classItem.id}`}
-                      title="Delete"
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            ))}
+
+                  {isExpanded && students.length > 0 && (
+                    <div className="p-4">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="w-24">Roll No.</TableHead>
+                            <TableHead>Student Name</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {students
+                            .sort((a, b) => a.rollNumber - b.rollNumber)
+                            .map((student) => (
+                              <TableRow
+                                key={student.id}
+                                data-testid={`row-student-${student.id}`}
+                              >
+                                <TableCell className="font-mono">
+                                  {student.rollNumber}
+                                </TableCell>
+                                <TableCell>{student.name}</TableCell>
+                              </TableRow>
+                            ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  )}
+
+                  {isExpanded && students.length === 0 && (
+                    <div className="p-8 text-center text-muted-foreground">
+                      <p>No students in this class</p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleViewEdit(classItem.id)}
+                        className="mt-4"
+                        data-testid={`button-add-students-${classItem.id}`}
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add Students
+                      </Button>
+                    </div>
+                  )}
+                </Card>
+              );
+            })}
           </div>
         )}
       </div>
