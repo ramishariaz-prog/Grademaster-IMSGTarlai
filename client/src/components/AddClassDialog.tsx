@@ -27,13 +27,11 @@ import { GRADES } from "@/lib/students";
 interface StudentInput {
   id: string;
   admissionRegisterNo: string;
-  serialNo: string;
   name: string;
   dateOfAdmission: string;
   fatherName: string;
   dateOfBirth: string;
   telephoneNumber: string;
-  rollNumber: string;
 }
 
 interface AddClassDialogProps {
@@ -50,13 +48,11 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
     { 
       id: "1", 
       admissionRegisterNo: "",
-      serialNo: "1",
       name: "", 
       dateOfAdmission: "",
       fatherName: "",
       dateOfBirth: "",
-      telephoneNumber: "",
-      rollNumber: "1" 
+      telephoneNumber: ""
     },
   ]);
 
@@ -65,7 +61,7 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
       name: string | null;
       grade: string;
       schoolId: string;
-      students: { name: string; rollNumber: string }[];
+      students: StudentInput[];
     }) => {
       const response = await apiRequest("POST", "/api/classes/with-students", {
         name: data.name,
@@ -99,31 +95,25 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
     setStudents([{ 
       id: "1", 
       admissionRegisterNo: "",
-      serialNo: "1",
       name: "", 
       dateOfAdmission: "",
       fatherName: "",
       dateOfBirth: "",
-      telephoneNumber: "",
-      rollNumber: "1" 
+      telephoneNumber: ""
     }]);
     onOpenChange(false);
   };
 
   const handleAddStudent = () => {
     const newId = String(students.length + 1);
-    const nextRollNumber = String(students.length + 1);
-    const nextSerialNo = String(students.length + 1);
     setStudents([...students, { 
       id: newId, 
       admissionRegisterNo: "",
-      serialNo: nextSerialNo,
       name: "", 
       dateOfAdmission: "",
       fatherName: "",
       dateOfBirth: "",
-      telephoneNumber: "",
-      rollNumber: nextRollNumber 
+      telephoneNumber: ""
     }]);
   };
 
@@ -155,12 +145,12 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
 
     // Check for incomplete students
     const incompleteStudents = students.filter((s) => {
-      const hasAnyData = s.admissionRegisterNo || s.serialNo || s.name || 
+      const hasAnyData = s.admissionRegisterNo || s.name || 
                         s.dateOfAdmission || s.fatherName || s.dateOfBirth || 
-                        s.telephoneNumber || s.rollNumber;
-      const hasAllData = s.admissionRegisterNo && s.serialNo && s.name && 
+                        s.telephoneNumber;
+      const hasAllData = s.admissionRegisterNo && s.name && 
                         s.dateOfAdmission && s.fatherName && s.dateOfBirth && 
-                        s.telephoneNumber && s.rollNumber;
+                        s.telephoneNumber;
       return hasAnyData && !hasAllData;
     });
 
@@ -176,13 +166,11 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
     // Get only students with all data filled
     const completeStudents = students.filter((s) => 
       s.admissionRegisterNo && 
-      s.serialNo && 
       s.name && 
       s.dateOfAdmission && 
       s.fatherName && 
       s.dateOfBirth && 
-      s.telephoneNumber && 
-      s.rollNumber
+      s.telephoneNumber
     );
 
     if (completeStudents.length === 0) {
@@ -277,21 +265,6 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
                             data-testid={`input-student-admission-${index}`}
                           />
                         </div>
-                        <div>
-                          <Label className="text-xs text-muted-foreground">Serial No.</Label>
-                          <Input
-                            placeholder="e.g., 1"
-                            value={student.serialNo}
-                            onChange={(e) =>
-                              handleStudentChange(
-                                student.id,
-                                "serialNo",
-                                e.target.value
-                              )
-                            }
-                            data-testid={`input-student-serial-${index}`}
-                          />
-                        </div>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         <div>
@@ -371,21 +344,6 @@ export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogP
                               )
                             }
                             data-testid={`input-student-phone-${index}`}
-                          />
-                        </div>
-                        <div>
-                          <Label className="text-xs text-muted-foreground">Roll Number</Label>
-                          <Input
-                            placeholder="e.g., 1"
-                            value={student.rollNumber}
-                            onChange={(e) =>
-                              handleStudentChange(
-                                student.id,
-                                "rollNumber",
-                                e.target.value
-                              )
-                            }
-                            data-testid={`input-student-roll-${index}`}
                           />
                         </div>
                       </div>
