@@ -48,6 +48,7 @@ export interface IStorage {
   getTeachersBySchool(schoolId: string): Promise<Teacher[]>;
   createTeacher(teacher: InsertTeacher): Promise<Teacher>;
   getTeacher(id: string): Promise<Teacher | undefined>;
+  updateTeacher(id: string, teacher: Partial<InsertTeacher>): Promise<Teacher | undefined>;
   
   onboardSchool(schoolName: string, teacherName: string, teacherRole?: "teacher" | "principal"): Promise<{ school: School; teacher: Teacher }>;
 }
@@ -260,6 +261,15 @@ export class DatabaseStorage implements IStorage {
       .from(teachers)
       .where(eq(teachers.id, id));
     return teacher;
+  }
+
+  async updateTeacher(id: string, teacher: Partial<InsertTeacher>): Promise<Teacher | undefined> {
+    const [updated] = await db
+      .update(teachers)
+      .set(teacher)
+      .where(eq(teachers.id, id))
+      .returning();
+    return updated;
   }
 
   async onboardSchool(schoolName: string, teacherName: string, teacherRole: "teacher" | "principal" = "teacher"): Promise<{ school: School; teacher: Teacher }> {

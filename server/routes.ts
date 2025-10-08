@@ -269,6 +269,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/teachers/:id", async (req, res) => {
+    try {
+      const validatedData = insertTeacherSchema.partial().parse(req.body);
+      const teacher = await storage.updateTeacher(req.params.id, validatedData);
+      if (!teacher) {
+        res.status(404).json({ error: "Teacher not found" });
+        return;
+      }
+      res.json(teacher);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
   const onboardSchoolSchema = z.object({
     schoolName: z.string().min(1),
     teacherName: z.string().min(1),
