@@ -15,7 +15,7 @@ export const seeds: SeedDefinition[] = [
     run: async () => {
       const [school] = await db
         .insert(schools)
-        .values({ name: "Default School" })
+        .values({ name: "IMCG (Golra)" })
         .onConflictDoNothing()
         .returning();
 
@@ -23,7 +23,7 @@ export const seeds: SeedDefinition[] = [
         const [existingSchool] = await db
           .select()
           .from(schools)
-          .where(eq(schools.name, "Default School"));
+          .where(eq(schools.name, "IMCG (Golra)"));
         
         if (existingSchool) {
           await db
@@ -54,10 +54,10 @@ export const seeds: SeedDefinition[] = [
       const [school] = await db
         .select()
         .from(schools)
-        .where(eq(schools.name, "Default School"));
+        .where(eq(schools.name, "IMCG (Golra)"));
 
       if (!school) {
-        throw new Error("Default School not found. Run seed 001 first.");
+        throw new Error("IMCG (Golra) school not found. Run seed 001 first.");
       }
 
       // Create classes
