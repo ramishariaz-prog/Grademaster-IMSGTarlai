@@ -10,6 +10,7 @@ interface SelectedProfileContextType {
   selectedProfile: SelectedProfile | null;
   setSelectedProfile: (profile: SelectedProfile | null) => void;
   clearSelectedProfile: () => void;
+  isPrincipal: boolean;
 }
 
 const SelectedProfileContext = createContext<SelectedProfileContextType | undefined>(undefined);
@@ -60,8 +61,10 @@ export function SelectedProfileProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(STORAGE_KEY);
   };
 
+  const isPrincipal = selectedProfile?.teacher?.role === "principal";
+
   return (
-    <SelectedProfileContext.Provider value={{ selectedProfile, setSelectedProfile, clearSelectedProfile }}>
+    <SelectedProfileContext.Provider value={{ selectedProfile, setSelectedProfile, clearSelectedProfile, isPrincipal }}>
       {children}
     </SelectedProfileContext.Provider>
   );
