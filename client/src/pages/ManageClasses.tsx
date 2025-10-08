@@ -3,12 +3,12 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Users, Trash2, Pencil, ChevronDown, ChevronUp } from "lucide-react";
+import { Plus, Users, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getGradeLabel } from "@/lib/students";
 import type { Class, Student } from "@shared/schema";
 import { AddClassDialog } from "@/components/AddClassDialog";
-import { ViewEditClassDialog } from "@/components/ViewEditClassDialog";
+import { StudentProfileTable } from "@/components/StudentProfileTable";
 import { useSelectedProfile } from "@/contexts/SelectedProfileContext";
 import {
   AlertDialog,
@@ -33,8 +33,6 @@ export default function ManageClasses() {
   const { toast } = useToast();
   const { selectedProfile } = useSelectedProfile();
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [isViewEditDialogOpen, setIsViewEditDialogOpen] = useState(false);
-  const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
   const [classToDelete, setClassToDelete] = useState<string | null>(null);
   const [expandedClasses, setExpandedClasses] = useState<Set<string>>(new Set());
 
@@ -108,11 +106,6 @@ export default function ManageClasses() {
       });
     },
   });
-
-  const handleViewEdit = (classId: string) => {
-    setSelectedClassId(classId);
-    setIsViewEditDialogOpen(true);
-  };
 
   const handleDelete = (classId: string) => {
     setClassToDelete(classId);
@@ -213,69 +206,23 @@ export default function ManageClasses() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleViewEdit(classItem.id)}
-                        data-testid={`button-view-edit-class-${classItem.id}`}
-                      >
-                        <Pencil className="h-4 w-4 mr-2" />
-                        Edit Students
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleDelete(classItem.id)}
-                        data-testid={`button-delete-class-${classItem.id}`}
-                      >
-                        <Trash2 className="h-4 w-4 mr-2 text-destructive" />
-                        Delete Class
-                      </Button>
-                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleDelete(classItem.id)}
+                      data-testid={`button-delete-class-${classItem.id}`}
+                    >
+                      <Trash2 className="h-4 w-4 mr-2 text-destructive" />
+                      Delete Class
+                    </Button>
                   </div>
 
-                  {isExpanded && students.length > 0 && (
+                  {isExpanded && (
                     <div className="p-4">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead className="w-24">Roll No.</TableHead>
-                            <TableHead>Student Name</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {students
-                            .sort((a, b) => a.rollNumber - b.rollNumber)
-                            .map((student) => (
-                              <TableRow
-                                key={student.id}
-                                data-testid={`row-student-${student.id}`}
-                              >
-                                <TableCell className="font-mono">
-                                  {student.rollNumber}
-                                </TableCell>
-                                <TableCell>{student.name}</TableCell>
-                              </TableRow>
-                            ))}
-                        </TableBody>
-                      </Table>
-                    </div>
-                  )}
-
-                  {isExpanded && students.length === 0 && (
-                    <div className="p-8 text-center text-muted-foreground">
-                      <p>No students in this class</p>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleViewEdit(classItem.id)}
-                        className="mt-4"
-                        data-testid={`button-add-students-${classItem.id}`}
-                      >
-                        <Plus className="h-4 w-4 mr-2" />
-                        Add Students
-                      </Button>
+                      <StudentProfileTable
+                        students={students}
+                        classId={classItem.id}
+                      />
                     </div>
                   )}
                 </Card>
@@ -292,12 +239,6 @@ export default function ManageClasses() {
           schoolId={selectedProfile.school.id}
         />
       )}
-
-      <ViewEditClassDialog
-        open={isViewEditDialogOpen}
-        onOpenChange={setIsViewEditDialogOpen}
-        classId={selectedClassId}
-      />
 
       <AlertDialog
         open={classToDelete !== null}
