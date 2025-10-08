@@ -69,7 +69,6 @@ export function StudentProfileTable({ students, classId }: StudentProfileTablePr
     return (
       student.name.toLowerCase().includes(searchLower) ||
       student.admissionRegisterNo.toLowerCase().includes(searchLower) ||
-      student.rollNumber.toLowerCase().includes(searchLower) ||
       student.fatherName.toLowerCase().includes(searchLower)
     );
   });
@@ -121,8 +120,6 @@ export function StudentProfileTable({ students, classId }: StudentProfileTablePr
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-32">Adm. Reg. No.</TableHead>
-                  <TableHead className="w-24">Serial No.</TableHead>
-                  <TableHead className="w-24">Roll No.</TableHead>
                   <TableHead className="min-w-[150px]">Student Name</TableHead>
                   <TableHead className="min-w-[150px]">Father's Name</TableHead>
                   <TableHead className="w-32">Date of Birth</TableHead>
@@ -139,12 +136,6 @@ export function StudentProfileTable({ students, classId }: StudentProfileTablePr
                   >
                     <TableCell className="font-mono text-sm">
                       {student.admissionRegisterNo}
-                    </TableCell>
-                    <TableCell className="font-mono text-sm">
-                      {student.serialNo}
-                    </TableCell>
-                    <TableCell className="font-mono text-sm">
-                      {student.rollNumber}
                     </TableCell>
                     <TableCell className="font-medium">{student.name}</TableCell>
                     <TableCell>{student.fatherName}</TableCell>
