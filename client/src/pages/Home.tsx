@@ -63,6 +63,7 @@ export default function Home() {
           subject: examParams.subject || null,
           totalMarks: parseInt(examParams.totalMarks),
           studentScores: JSON.stringify(scores),
+          classId: examParams.classId,
         }),
       });
 
