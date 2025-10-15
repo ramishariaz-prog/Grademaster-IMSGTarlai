@@ -94,7 +94,7 @@ export function AppSidebar() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate" data-testid="text-grade">
-                Grade {selectedProfile.grade}
+                {selectedProfile.grade === "Prep" ? "Prep" : `Grade ${selectedProfile.grade}`}
               </p>
               <p className="text-xs text-muted-foreground truncate" data-testid="text-school-name">
                 {selectedProfile.school.name}

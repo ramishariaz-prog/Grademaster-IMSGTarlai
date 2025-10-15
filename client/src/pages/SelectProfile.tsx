@@ -13,7 +13,7 @@ import { queryClient } from "@/lib/queryClient";
 import type { School } from "@shared/schema";
 import { GraduationCap, Plus } from "lucide-react";
 
-const GRADES = ["I", "II", "III", "IV", "V"];
+const GRADES = ["Prep", "1", "2", "3", "4", "5"];
 
 export default function SelectProfile() {
   const [, setLocation] = useLocation();
@@ -152,7 +152,7 @@ export default function SelectProfile() {
                     value={grade}
                     data-testid={`grade-option-${grade}`}
                   >
-                    Grade {grade}
+                    {grade === "Prep" ? "Prep" : `Grade ${grade}`}
                   </SelectItem>
                 ))}
               </SelectContent>

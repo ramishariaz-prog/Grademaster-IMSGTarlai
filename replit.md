@@ -1,6 +1,11 @@
 # Teacher Result Compilation Tool
 
-## Recent Changes (October 8, 2025)
+## Recent Changes (October 15, 2025)
+
+-   **Grade-Based Profile System**: Completely transformed from teacher-based profiles to grade-based profiles. Users now select a school and grade (Prep, 1, 2, 3, 4, 5) instead of school and teacher. All data filtering throughout the application now uses the selected grade. Forms automatically pre-fill the grade from the selected profile. This simplifies the workflow for managing results by grade level.
+-   **Prep Grade Support**: Added "Prep" (Preparatory) grade support alongside Grades 1-5. Profile selection and all grade displays now correctly show "Prep" without "Grade" prefix, while numbered grades show as "Grade 1", "Grade 2", etc.
+
+## Previous Changes (October 8, 2025)
 
 -   **Removed Serial No. and Roll Number Fields**: Eliminated `serialNo` and `rollNumber` fields from student schema, all UI components (StudentProfileDialog, StudentProfileTable, AddClassDialog), validation logic, and database. Student ordering now defaults to alphabetical by name. This simplifies the student profile system by removing redundant tracking fields.
 -   **Principal Profile System**: Added Principal role with school-wide data access. Principals can view all results, classes, and students from all teachers in their school. Onboarding process now includes role selection (Teacher/Principal). Profile selection displays role badges. Teachers have access only to their assigned data, while Principals have comprehensive oversight of entire school operations.
@@ -38,11 +43,9 @@ The frontend is built with **React + TypeScript** for a component-based UI with 
 
 **Key Features:**
 
--   **Teacher Profile Selection**: Onboarding process for school and teacher profile creation/selection, persisted locally, and enabling multi-school data context. Protected routes redirect to selection if no profile is set. Supports teachers working at multiple schools with a unified profile selection dropdown showing all teacher-school combinations with role badges (Teacher/Principal).
--   **Principal Role System**: Principals have school-wide data access to view all results, classes, and students from all teachers in their school. Teachers have restricted access to their own data only. Role is selected during onboarding and displayed in profile selection.
--   **School Management**: Full CRUD operations for schools, with unique naming, and cascade deletion to associated teachers, classes, students, and results. Includes teacher management UI with collapsible sections to view and add teachers per school.
--   **Multi-Teacher Support**: Multiple teachers can be added to each school. Teachers with the same name can work at different schools, creating separate profiles for each school-teacher combination. Profile selection displays all available combinations as "Teacher Name - School Name (Role)".
--   **Data Isolation**: Ensures teachers only access data related to their selected school through filtering based on `schoolId` at both frontend and backend levels.
+-   **Grade-Based Profile Selection**: Users select a school and grade (Prep, 1, 2, 3, 4, 5) to work with. Profile selection is persisted locally. Protected routes redirect to selection if no profile is set. All data is filtered by the selected school and grade throughout the application.
+-   **School Management**: Full CRUD operations for schools, with unique naming, and cascade deletion to associated classes, students, and results.
+-   **Data Isolation**: Ensures users only access data related to their selected school and grade through filtering at both frontend and backend levels.
 -   **Class Management**: Creation and management of student classes linked to schools, including grade and optional section name. Student profiles include admission register number, name, father's name, dates, and contact information.
 -   **Result Entry**: Form-based input for exam parameters, dynamic student score entry with absent/present tracking, and automatic marks capping. Students are displayed alphabetically by name.
 -   **Results Filtering & Search**: Functionality to filter and search historical results.
@@ -79,12 +82,12 @@ The backend uses **Express.js** with **TypeScript** to provide a **RESTful API**
 
 ### Application Data Flow
 
-1.  **Profile Selection**: Users select from all available teacher-school profile combinations or create new school+teacher via onboarding. Selected profile dictates data visibility throughout the application.
-2.  **Teacher Management**: Schools can have multiple teachers added through the Manage Schools interface. Teachers can work at multiple schools, creating separate profiles for each combination.
-3.  **Result Creation**: Users input exam parameters and student scores, validated and stored in the database.
-4.  **Result Viewing**: Results are fetched, filtered by the teacher's school context, and displayed.
+1.  **Profile Selection**: Users select a school and grade (Prep, 1-5) or create a new school. Selected profile dictates data visibility throughout the application.
+2.  **Class Creation**: Within the selected grade, users can create classes with sections (e.g., "A", "B", "C") and add students to each class.
+3.  **Result Creation**: Users input exam parameters and student scores, validated and stored in the database. The grade is automatically pre-filled from the selected profile.
+4.  **Result Viewing**: Results are fetched, filtered by the user's selected school and grade, and displayed.
 5.  **Export Flow**: Individual or consolidated results are generated as CSV/PDF based on user selections and downloaded.
-6.  **School Management**: CRUD operations on schools are performed via dedicated UI, with cascade effects on related data (teachers, classes, students, results).
+6.  **School Management**: CRUD operations on schools are performed via dedicated UI, with cascade effects on related data (classes, students, results).
 
 ## External Dependencies
 
