@@ -3,17 +3,19 @@
 -- IMS(I-V) G-6/4 School - Complete Data Migration
 -- Run this in PRODUCTION database via Database pane
 -- Safe to run multiple times (idempotent)
+-- 
+-- NOTE: This creates GRADE-BASED profiles (school + grade)
+-- Only Principal role for administrative access
 -- ================================================
 
--- Step 1: Insert School (if not exists)
+-- Step 1: Insert School
 INSERT INTO schools (id, name, created_at)
 VALUES ('829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', 'IMS(I-V) G-6/4', NOW())
 ON CONFLICT (id) DO NOTHING;
 
--- Step 2: Insert Teachers with correct roles
+-- Step 2: Insert Principal (school-wide admin access)
 INSERT INTO teachers (id, name, school_id, role, created_at)
 VALUES 
-  ('f77c5bb2-f9ad-4361-be8a-c0b100e1d1b1', 'Miss Uzma', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', 'teacher', NOW()),
   ('de8a9ce5-5959-48c8-9e69-cea1934fdaa4', 'Principal', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', 'principal', NOW())
 ON CONFLICT (id) DO UPDATE 
 SET role = EXCLUDED.role, school_id = EXCLUDED.school_id, name = EXCLUDED.name;
@@ -577,12 +579,11 @@ ON CONFLICT (id) DO NOTHING;
 -- Verification Queries (run after migration)
 -- ================================================
 
--- Confirm school and teachers:
--- SELECT s.name as school, t.name as teacher, t.role 
--- FROM teachers t 
--- JOIN schools s ON t.school_id = s.id 
--- WHERE s.id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2' 
--- ORDER BY t.name;
+-- Confirm school and principal:
+-- SELECT s.name as school, t.name as name, t.role 
+-- FROM schools s
+-- LEFT JOIN teachers t ON t.school_id = s.id
+-- WHERE s.id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2';
 
 -- Confirm classes and student counts:
 -- SELECT c.grade, c.name as section, COUNT(st.id) as student_count 
@@ -594,12 +595,12 @@ ON CONFLICT (id) DO NOTHING;
 
 -- Expected results:
 -- School: IMS(I-V) G-6/4
--- Teachers: 2 (Miss Uzma - teacher, Principal - principal)
--- Classes: 16 total
+-- Principal: 1 (school-wide admin)
+-- Classes: 16 total (Prep through Grade 5)
 -- Students: 529 total
 
 -- ================================================
 -- MIGRATION COMPLETE
 -- This migration is IDEMPOTENT (safe to run multiple times)
--- All INSERT statements use ON CONFLICT DO NOTHING
+-- Grade-based profile system: Users select school + grade
 -- ================================================

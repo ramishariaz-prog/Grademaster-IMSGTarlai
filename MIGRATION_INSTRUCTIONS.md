@@ -2,7 +2,9 @@
 
 ## ✅ Migration Files Ready
 
-I've split the migration into **8 small files** to avoid syntax errors when pasting into Replit's database console.
+I've split the migration into **8 small files** for easy execution in Replit's database console.
+
+**Note:** This migration creates **grade-based profiles** (school + grade selection). Only **Principal** role is created for administrative access - no individual teachers needed.
 
 ---
 
@@ -14,19 +16,19 @@ I've split the migration into **8 small files** to avoid syntax errors when past
 
 ### 2. Run Each File in Order
 
-#### **Step 1:** `migration_step1_school_teachers.sql`
+#### **Step 1:** `migration_step1_school_principal.sql`
 - Open the file
 - Copy **ALL** contents (Ctrl+A, Ctrl+C)
 - Paste in Production database SQL console
 - Click **Run**
-- ✅ Creates: 1 school + 2 teachers
+- ✅ Creates: 1 school + Principal
 
 #### **Step 2:** `migration_step2_classes.sql`
 - Open the file
 - Copy ALL contents
 - Paste in Production database SQL console
 - Click **Run**
-- ✅ Creates: 16 classes
+- ✅ Creates: 16 classes (Prep through Grade 5)
 
 #### **Step 3:** `migration_step3_students_batch1.sql`
 - Open the file
@@ -74,18 +76,17 @@ I've split the migration into **8 small files** to avoid syntax errors when past
 
 ## 3. Verify Migration Success
 
-After running all 8 files, verify with this query:
+After running all 8 files, verify with these queries:
 
 ```sql
--- Check school and teachers
-SELECT s.name as school, t.name as teacher, t.role 
-FROM teachers t 
-JOIN schools s ON t.school_id = s.id 
-WHERE s.id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2' 
-ORDER BY t.name;
+-- Check school and principal
+SELECT s.name as school, t.name as name, t.role 
+FROM schools s
+LEFT JOIN teachers t ON t.school_id = s.id
+WHERE s.id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2';
 ```
 
-**Expected:** IMS(I-V) G-6/4 with 2 teachers
+**Expected:** IMS(I-V) G-6/4 with 1 Principal
 
 ```sql
 -- Check classes and student counts
@@ -115,7 +116,7 @@ WHERE c.school_id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2';
 
 ✅ **Total Data Migrated:**
 - **1 School:** IMS(I-V) G-6/4
-- **2 Teachers:** Miss Uzma (teacher), Principal (principal)
+- **1 Principal:** School-wide administrative access
 - **16 Classes:**
   - Prep: A, B
   - Grade 1: A, B
@@ -128,10 +129,21 @@ WHERE c.school_id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2';
 
 ---
 
+## How Profile Selection Works
+
+After migration, users will:
+1. Select **IMS(I-V) G-6/4** school
+2. Select their **Grade** (Prep, 1, 2, 3, 4, or 5)
+3. View and manage students/results for that grade
+
+**Principal** has access to view all grades and school-wide data.
+
+---
+
 ## Troubleshooting
 
 ### If you get "syntax error at end of input"
-- Make sure you copied the **ENTIRE** file including the final semicolon
+- Make sure you copied the **ENTIRE** file including the final semicolon (`;`)
 - Don't split the INSERT statement in the middle
 - Each file should work independently
 
@@ -149,7 +161,7 @@ WHERE c.school_id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2';
 
 ## Files Summary
 
-1. ✅ `migration_step1_school_teachers.sql` - School + 2 teachers
+1. ✅ `migration_step1_school_principal.sql` - School + Principal
 2. ✅ `migration_step2_classes.sql` - 16 classes
 3. ✅ `migration_step3_students_batch1.sql` - 88 students
 4. ✅ `migration_step4_students_batch2.sql` - 88 students
@@ -158,4 +170,4 @@ WHERE c.school_id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2';
 7. ✅ `migration_step7_students_batch5.sql` - 88 students
 8. ✅ `migration_step8_students_batch6.sql` - 89 students
 
-**Total:** 1 + 2 + 16 + 529 = Complete school data migration
+**Total:** 1 school + 1 principal + 16 classes + 529 students = Complete grade-based profile system
