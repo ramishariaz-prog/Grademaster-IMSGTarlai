@@ -1,0 +1,32 @@
+Admission No	Date of Admission	 Name of Student	Father’s Name 	 Date of Birth	Telephone (Office/Res.) 
+5692	27.04.2018	Maryam 	Moin Ahmad Khan 	14.12.2013 	3135675235
+6471	 20.09.2021 	Areesha Noor	 Imran Manzoor 	25.06.2011 	3195693422
+6342	16.08.2021	Minahil Siddique 	Syed Siddique 	05.02.2016 	3174905467
+6164	5.10.2020	Rameen Abbasi	Muhammad Sajid Abbasi	9.2.2016	3130537325
+6143	5.10.2020	Syeda Mustajab Zahra	Syed Kashif Hussain Shah	31.01.2015	3405681495
+6149	5.10.2020	Aiza Liaquat	Raja Liaquat Bashir	22.09.2014	3170512083
+6151	5.10.2020	 Ume Rubab 	Imran	 21.12.2014 	3455449684
+6155	5.10.2020	Wajeeha Batool 	Syed Zahoor Hussain Shah 	12.05.2015 	3121506107
+6137	5.10.2020	Hareem Fatima 	Tahir Mehmood 	26.06.2016 	3223430548
+6176	5.10.2020	Hiba Talat	Muhammad Talat Aziz	07/01/2016	3325284910
+6351	17.08.2021	Iqra Munir 	Ch. Munir Ahmed 	05.05.2015 	3085012922
+6483	| 01.10.2021 	| Mahnoor Fatima Khalid |	 Khalid Hussain 	| 30.10.1014 |	3125434518
+6708	| 01.09.2022 | 	Hania Asif| 	Asif Khan | 	04.04.2015 	3345442172
+5687	27.04.2018 	Muhammad ziad jang 	Qabil jang	22.3.2013 	3125552253
+6531	2.08.2022	Anoush Nadeem	 Nadeem Asghar 	05.05.2015 	3495130487
+5852	26.04.2019	Usman Khan 	Shehzad 	06.09.2013 	3155645650
+6528	2.8.2022	Shehzad Ali	Ali Sher	13.5.2013	3009366236
+5884	26.4.2019	Muhammad Hashir	 Rashid Mehmood	 10.2.2015	3009366236
+6138	05.10.2020	Muhammad Ibrahim Zia	Muhammad Zia ur Rehman	29.4.2016	3491055090
+6146	05.10.2020	Muhammad Adnan Hayat Khan	 Ghulam Habib Khan	25.09.2014	3455301061
+6147	05.10.2020 	Muhammad Abdullah	Sajid Hussain	25.04.2015	3129529058
+6151	05.10.2020	Akif Atif 	Atif Saleem	28.12.2015	3144031113
+6160	05.10.2020 	Abdul Hadi Abbasi	Muhammad Arshad 	02.08.2015	3135401474
+6163	05.10.2020 	Muhammad Shayan 	Safeer Ahmed	21.07.2014 	0313-5278029
+6139	05.10.2020 	 Muhammad Ibrahim	 Aurangzeb	23.10.2015 	3335513868
+6347	17.08.2021 	Zabi Ullah 	Muhammad Ghafar	13.01.2015	3135478725
+6355	17.08.2021 	Saad Ali 	Khurram Shehzad 	13.3.2014	3445213066
+6350	17.08.2021	Abu Bakar	Fiaz-ul-Hassan 	19.03.2016	3425131731
+6354	17.08.2021 	Abdul Samad 	Atif Masood 	10.11.2015	3369558383
+6541	02.08.2022	Abdullah Nasir Abbasi	Nasir Mehmood Abbasi	14.12.2015	3269873843
+6542	2.08.2022 	Muhammad Abdul Wasay 	Muhammad Shafiq	22.07.2014	0345-8557602 

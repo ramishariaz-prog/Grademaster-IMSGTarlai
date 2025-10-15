@@ -1,0 +1,40 @@
+Admission No	Date of Admission	Name of Student	Father’s Name	Date of Birth	Telephone (Office / Residence)
+6898	10-5-23	Abdul Moiz Rizwan	Rizwan Shoukat	26-6-2014	923348370994 / 051-9203451
+6301	12-8-21	Ali Hassan Ashraf	M. Ashraf	25-11-13	9203405171326
+5909	26-4-19	Tajumal Hussain	Fazil Hussain	27-3-15	9203461158119
+5896	26-4-19	Rameen Irfan	Irfanullah	18-8-14	9203134781993
+5876	26-4-19	Aasaware Bashir	Akbar Khan	5-6-11	9203471762703
+6167	5-10-20	Meer Balaj	Asim Hussain	2-5-16	9203105792721 / 9203155999066
+6487	4-11-21	Muhammad Zaid Akbar	M.Saeed	11-8-16	9203318593647
+6183	5-10-20	Javeria Bibi	M.Imtaiz	23-5-14	9203185830081
+6185	5-10-20	AYIZA Tayyab	Tayyab Hussain	26-1-16	9203135907926
+6387	17-8-21	Muqadas Gazanfir	Gazanfir	18-3-12	9203315832719
+6433	17-8-21	Arfa Batool	Maqsood Shah	14-4-17	9203455114843
+6431	17-8-21	Eshal Abid	Abid Khan	31-1-17	9203408981868
+6412	17-8-21	M.Awais	Abdul Babeer	2-1-17	9203335534383
+6443	17-8-21	Abdul Rafay Kiyani	Zia-ul-haq	01-01-18	9203325456933
+6578	2-8-22	Irtaza Ali	Mukhtar Hussain	5-6-16	9203006524085
+6581	2-8-22	Ayiza Aneeb	Anees Ahmed	15-2-17	9203465245889
+6586	2-8-22	M.Ayyan	Abdul Rauf	13-5-15	9203125899792
+6576	2-8-22	Mudassar	Siddque ullah	4-4-18	9203318873615
+6650	2-8-22	Noor Minah	Shmran Khan	24-12-15	9203349415536
+6734	11-11-22	Sadia Jan 	Jan Muhammad	6-7-16	9203445191132
+6388	17-8-24	M.Sahal	Nasir Muhammad	24-12-24	9203152099822
+6740	3-5-23	M.Nabi Ismail	Shahid Mehmood	22-11-15	920316505641
+6764	3-5-23	Ayesha Khan	Nahid Khan	10-2-17	9203005986402
+6778	3-5-23	Abeeha	M.Wakeel	18-14-15	9203165564508
+6777	3-5-23	Samiullah Yasir	M.Yasir	3-5-15	9203128555613
+6481	3-5-23	Batool Fatima	Ali Raza	1-10-16	9203180990514
+6885	3-5-23	Abu Bakar	Imtaiz Ahmed	19-9-13	9203177933348
+6865	3-5-23	Abdul Rafay	Ch.Zaghuim Hussain	20-6-15	920345591773
+6914	23-4-24	Meherma	Muhammad Arif	27-12-16	9203376267800
+6985	29-4-24	Syed Musa Raza	Syed Imran Mehdi	30-07-14	9203438503140
+7001	14-5-24	M.Mujtaba	Syed Maqsood Ali	4-8-15	9203455114843
+7011	7-6-24	Syed Muhammad Mehdi	Syed Asif	7-4-16	923136506190
+7046	17-4-25	Syed Adnan Haider	Syed Muhammad	7-9-15	9203319881582 / 9203005322779
+7042	17-4-25	Fatima Aqeel	Raja Muhammad Aqeel	27-10-16	923105352983
+7043	17-4-25	Musab Khan	Asim Khan	20-2-14	9203105396501
+7145	05-05-25	Falak Shafayat	Shafqat Ali Tabani	18-4-14	051-9056924 / 9203128802775
+7150	06-05-25	M. Qasim	Raja Shaban Ali	1-11-2014	923163844668
+7165	28-8-25	Abdul Rehman	Muhammad Ameen	22-7-13	920321181660
+7170	8-9-2025	Tanzeela	Murtaza	02-09-14	9203456389293
