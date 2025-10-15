@@ -37,10 +37,10 @@ export default function ManageClasses() {
   const [expandedClasses, setExpandedClasses] = useState<Set<string>>(new Set());
 
   const { data: classes = [], isLoading, refetch } = useQuery<Class[]>({
-    queryKey: ["/api/classes", { schoolId: selectedProfile?.school.id, grade: selectedProfile?.grade }],
-    enabled: !!selectedProfile && !!selectedProfile.school?.id && !!selectedProfile.grade,
+    queryKey: ["/api/classes", { schoolId: selectedProfile?.school.id, classId: selectedProfile?.classId }],
+    enabled: !!selectedProfile && !!selectedProfile.school?.id && !!selectedProfile.classId,
     staleTime: 0,
-    select: (data) => data.filter(c => c.grade === selectedProfile?.grade),
+    select: (data) => data.filter(c => c.id === selectedProfile?.classId),
   });
 
   useEffect(() => {

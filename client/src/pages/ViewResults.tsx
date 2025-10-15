@@ -132,9 +132,8 @@ export default function ViewResults() {
   // Filter results to only show those that contain students from this specific class
   const schoolFilteredResults = useMemo(() => {
     if (schoolStudentIds.size === 0) {
-      // If no students yet, fall back to class-based filtering
-      const classIds = new Set(classes.map(c => c.id));
-      return parsedResults.filter(result => classIds.has(result.classId));
+      // If no students yet, return empty array
+      return [];
     }
     
     // Filter by checking if any student in the result is from this class
@@ -142,7 +141,7 @@ export default function ViewResults() {
       const resultStudentIds = Object.keys(result.studentScores);
       return resultStudentIds.some(studentId => schoolStudentIds.has(studentId));
     });
-  }, [parsedResults, schoolStudentIds, classes]);
+  }, [parsedResults, schoolStudentIds]);
 
   // Get recent results (last 10)
   const recentResults = useMemo(() => {
