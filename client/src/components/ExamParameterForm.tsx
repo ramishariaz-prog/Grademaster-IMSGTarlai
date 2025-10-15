@@ -39,11 +39,13 @@ interface ExamParameterFormProps {
   onSubmit: (data: FormData) => void;
   schoolId: string;
   initialGrade?: string;
+  initialClassId?: string;
 }
 
-export function ExamParameterForm({ onSubmit, schoolId, initialGrade }: ExamParameterFormProps) {
+export function ExamParameterForm({ onSubmit, schoolId, initialGrade, initialClassId }: ExamParameterFormProps) {
   const { data: classes = [], isLoading: isLoadingClasses } = useQuery<Class[]>({
     queryKey: ["/api/classes", { schoolId }],
+    select: (data) => initialClassId ? data.filter(c => c.id === initialClassId) : data,
   });
 
   // Get unique grades from actual classes
@@ -65,7 +67,7 @@ export function ExamParameterForm({ onSubmit, schoolId, initialGrade }: ExamPara
       examType: "",
       subject: "",
       totalMarks: "",
-      classId: "",
+      classId: initialClassId || "",
     },
   });
 

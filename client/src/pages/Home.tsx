@@ -130,6 +130,7 @@ export default function Home() {
             onSubmit={handleParameterSubmit} 
             schoolId={selectedProfile.school.id} 
             initialGrade={selectedProfile.grade}
+            initialClassId={selectedProfile.classId}
           />
         </Card>
 

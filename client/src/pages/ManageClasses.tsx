@@ -50,11 +50,11 @@ export default function ManageClasses() {
   }, [classes]);
 
   useEffect(() => {
-    if (selectedProfile?.school.id && selectedProfile?.grade) {
+    if (selectedProfile?.school.id && selectedProfile?.classId) {
       queryClient.invalidateQueries({ queryKey: ["/api/classes"] });
       refetch();
     }
-  }, [selectedProfile?.school.id, selectedProfile?.grade, refetch]);
+  }, [selectedProfile?.school.id, selectedProfile?.classId, refetch]);
 
   const { data: studentsData = {} } = useQuery<Record<string, Student[]>>({
     queryKey: ["/api/students/by-classes", { classIds: classes.map(c => c.id).join(",") }],
