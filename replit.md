@@ -2,6 +2,7 @@
 
 ## Recent Changes (October 15, 2025)
 
+-   **Complete Section-Based Isolation**: Achieved full class-level data isolation. New exam results now persist with `classId` foreign key. All filtering (ViewResults, Dashboard, ManageClasses) uses `classId` instead of grade. Profile validation checks both school and class existence, clearing stale profiles automatically. Sections are now completely isolated - Grade 1 A cannot see Grade 1 B data.
 -   **Section-Based Profile System**: Transformed from grade-based to **class-based profiles** (school + grade + section). Users now select a specific class (e.g., "Grade 1, Section A") and see ONLY students from that section. Each section is completely isolated - Grade 1 A students are separate from Grade 1 B. Profile selection stores classId, grade, and section. All filtering uses classId for complete data isolation between sections.
 -   **Removed Duplicate Class**: Eliminated duplicate "Grade I, Section A" class (33 students) which was a duplicate of "Grade 1, A". Migration files updated to reflect 496 students across 15 classes (down from 529 students, 16 classes).
 -   **Prep Grade Support**: Added "Prep" (Preparatory) grade support alongside Grades 1-5. Profile selection and all grade displays now correctly show "Prep" without "Grade" prefix, while numbered grades show as "Grade 1", "Grade 2", etc.
