@@ -35,16 +35,23 @@ export function SelectedProfileProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (selectedProfile) {
-      fetch(`/api/schools`)
-        .then(res => res.json())
-        .then((schools: School[]) => {
-          const schoolExists = schools.some(s => s.id === selectedProfile.school.id);
+      Promise.all([
+        fetch(`/api/schools`).then(res => res.json()),
+        fetch(`/api/classes?schoolId=${selectedProfile.school.id}`).then(res => res.json())
+      ])
+        .then(([schools, classes]) => {
+          const schoolExists = schools.some((s: School) => s.id === selectedProfile.school.id);
+          const classExists = classes.some((c: any) => c.id === selectedProfile.classId);
+          
           if (!schoolExists) {
             console.log("Selected school no longer exists, clearing profile");
             clearSelectedProfile();
+          } else if (!classExists) {
+            console.log("Selected class no longer exists, clearing profile");
+            clearSelectedProfile();
           }
         })
-        .catch(err => console.error("Failed to validate school:", err));
+        .catch(err => console.error("Failed to validate profile:", err));
     }
   }, []);
 
