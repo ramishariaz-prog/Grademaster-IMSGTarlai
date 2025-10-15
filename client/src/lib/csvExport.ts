@@ -383,30 +383,55 @@ export async function exportConsolidatedReportCard(
       Object.keys(result.studentScores).forEach((id) => allStudentIds.add(id));
     });
 
-    const students: Student[] = await Promise.all(
+    const studentsWithClasses = await Promise.all(
       Array.from(allStudentIds).map(async (id) => {
         try {
-          const response = await fetch(`/api/students/${id}`);
-          if (!response.ok) {
-            return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
+          const studentResponse = await fetch(`/api/students/${id}`);
+          if (!studentResponse.ok) {
+            return { 
+              student: { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) },
+              classSection: null
+            };
           }
-          return await response.json();
+          const student = await studentResponse.json();
+          
+          // Fetch class information to get section
+          if (student.classId) {
+            try {
+              const classResponse = await fetch(`/api/classes/${student.classId}`);
+              if (classResponse.ok) {
+                const classData = await classResponse.json();
+                // The class.name field contains just the section (e.g., "A", "B", "C")
+                return { student, classSection: classData.name || null };
+              }
+            } catch {
+              // If class fetch fails, continue without section
+            }
+          }
+          
+          return { student, classSection: null };
         } catch {
-          return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
+          return { 
+            student: { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) },
+            classSection: null
+          };
         }
       })
     );
 
-    const filteredStudents = students.filter(student => {
-      const studentData = student as any;
-      if (settings.sections.length === 0) return true;
-      return settings.sections.some(section => {
-        const sectionName = studentData.section || studentData.className?.split(' - ')[1];
-        return sectionName === section;
-      });
-    }).sort((a, b) => 
-      a.rollNumber.localeCompare(b.rollNumber, undefined, { numeric: true })
-    );
+    const filteredStudents = studentsWithClasses
+      .filter(({ classSection }) => {
+        // If no sections selected, include all students
+        if (settings.sections.length === 0) return true;
+        // If student has no section, exclude them when section filter is active
+        if (!classSection) return false;
+        // Check if student's section matches any selected section
+        return settings.sections.includes(classSection);
+      })
+      .map(({ student }) => student)
+      .sort((a, b) => 
+        a.rollNumber.localeCompare(b.rollNumber, undefined, { numeric: true })
+      );
 
     const rows: string[][] = [];
     const sectionsText = settings.sections.length > 0 
@@ -563,28 +588,52 @@ export async function exportMasterSheet(
     Object.keys(result.studentScores).forEach((id) => allStudentIds.add(id));
   });
 
-  const students: Student[] = await Promise.all(
+  const studentsWithClasses = await Promise.all(
     Array.from(allStudentIds).map(async (id) => {
       try {
-        const response = await fetch(`/api/students/${id}`);
-        if (!response.ok) {
-          return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
+        const studentResponse = await fetch(`/api/students/${id}`);
+        if (!studentResponse.ok) {
+          return { 
+            student: { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) },
+            classSection: null
+          };
         }
-        return await response.json();
+        const student = await studentResponse.json();
+        
+        // Fetch class information to get section
+        if (student.classId) {
+          try {
+            const classResponse = await fetch(`/api/classes/${student.classId}`);
+            if (classResponse.ok) {
+              const classData = await classResponse.json();
+              // The class.name field contains just the section (e.g., "A", "B", "C")
+              return { student, classSection: classData.name || null };
+            }
+          } catch {
+            // If class fetch fails, continue without section
+          }
+        }
+        
+        return { student, classSection: null };
       } catch {
-        return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
+        return { 
+          student: { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) },
+          classSection: null
+        };
       }
     })
   );
 
-  const filteredStudents = students.filter(student => {
-    const studentData = student as any;
-    if (settings.sections.length === 0) return true;
-    return settings.sections.some(section => {
-      const sectionName = studentData.section || studentData.className?.split(' - ')[1];
-      return sectionName === section;
-    });
-  });
+  const filteredStudents = studentsWithClasses
+    .filter(({ classSection }) => {
+      // If no sections selected, include all students
+      if (settings.sections.length === 0) return true;
+      // If student has no section, exclude them when section filter is active
+      if (!classSection) return false;
+      // Check if student's section matches any selected section
+      return settings.sections.includes(classSection);
+    })
+    .map(({ student }) => student);
 
   interface StudentMasterData {
     id: string;
