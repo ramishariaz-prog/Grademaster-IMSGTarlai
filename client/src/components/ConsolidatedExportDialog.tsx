@@ -388,8 +388,8 @@ export function ConsolidatedExportDialog({
               <Button
                 type="submit"
                 disabled={
-                  !form.watch("grade") ||
-                  !form.watch("examType") ||
+                  !selectedGrade ||
+                  !examType ||
                   (!isSpellingBee && selectedSubjects.length === 0)
                 }
                 data-testid="button-confirm-consolidated-export"
