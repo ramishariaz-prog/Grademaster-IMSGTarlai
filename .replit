@@ -51,12 +51,12 @@ localPort = 41669
 externalPort = 8000
 
 [[ports]]
-localPort = 43355
-externalPort = 8008
+localPort = 43193
+externalPort = 8080
 
 [[ports]]
-localPort = 45467
-externalPort = 8081
+localPort = 43355
+externalPort = 8008
 
 [[ports]]
 localPort = 45705
