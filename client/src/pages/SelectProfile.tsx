@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { useSelectedProfile } from "@/contexts/SelectedProfileContext";
@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import type { School, Class } from "@shared/schema";
 import { GraduationCap, Plus } from "lucide-react";
-import { GRADES, getGradeLabel } from "@/lib/students";
+import { GRADES, GRADE_SECTIONS, getGradeLabel } from "@/lib/students";
 
 export default function SelectProfile() {
   const [, setLocation] = useLocation();
@@ -20,8 +20,7 @@ export default function SelectProfile() {
   const { toast } = useToast();
 
   const [selectedSchoolId, setSelectedSchoolId] = useState<string>("");
-  const [selectedGrade, setSelectedGrade] = useState<string>("");
-  const [selectedClassId, setSelectedClassId] = useState<string>("");
+  const [selectedGradeSection, setSelectedGradeSection] = useState<string>("");
   const [onboardDialogOpen, setOnboardDialogOpen] = useState(false);
   const [newSchoolName, setNewSchoolName] = useState("");
 
@@ -34,9 +33,23 @@ export default function SelectProfile() {
     enabled: !!selectedSchoolId,
   });
 
-  const filteredClasses = selectedGrade 
-    ? classes.filter(c => c.grade === selectedGrade)
-    : [];
+  // Generate all grade-section combinations
+  const allGradeSections = useMemo(() => {
+    const combinations: Array<{ value: string; label: string; grade: string; section: string }> = [];
+    GRADES.forEach(grade => {
+      const sections = GRADE_SECTIONS[grade] || [];
+      sections.forEach(section => {
+        const label = getGradeLabel(grade, section);
+        combinations.push({
+          value: `${grade}-${section}`,
+          label,
+          grade,
+          section
+        });
+      });
+    });
+    return combinations;
+  }, []);
 
   const onboardMutation = useMutation({
     mutationFn: async (schoolName: string) => {
@@ -73,7 +86,7 @@ export default function SelectProfile() {
   });
 
   const handleContinue = () => {
-    if (!selectedSchoolId || !selectedGrade) {
+    if (!selectedSchoolId || !selectedGradeSection) {
       toast({
         title: "Selection Required",
         description: "Please select school and grade.",
@@ -82,19 +95,11 @@ export default function SelectProfile() {
       return;
     }
 
-    if (filteredClasses.length > 0 && !selectedClassId) {
-      toast({
-        title: "Selection Required",
-        description: "Please select a class section.",
-        variant: "destructive",
-      });
-      return;
-    }
-
     const school = schools.find((s) => s.id === selectedSchoolId);
+    const selectedCombo = allGradeSections.find(gs => gs.value === selectedGradeSection);
 
-    if (school) {
-      setSelectedProfile({ school, grade: selectedGrade });
+    if (school && selectedCombo) {
+      setSelectedProfile({ school, grade: selectedCombo.grade });
       setLocation("/dashboard");
     }
   };
@@ -156,71 +161,31 @@ export default function SelectProfile() {
           <div className="space-y-2">
             <Label htmlFor="grade-select">Select Grade</Label>
             <Select
-              value={selectedGrade}
-              onValueChange={(value) => {
-                setSelectedGrade(value);
-                setSelectedClassId("");
-              }}
+              value={selectedGradeSection}
+              onValueChange={setSelectedGradeSection}
               disabled={!selectedSchoolId}
             >
               <SelectTrigger id="grade-select" data-testid="select-grade">
                 <SelectValue placeholder={!selectedSchoolId ? "First select a school" : "Select grade"} />
               </SelectTrigger>
               <SelectContent>
-                {GRADES.map((grade) => (
+                {allGradeSections.map((gradeSection) => (
                   <SelectItem 
-                    key={grade} 
-                    value={grade}
-                    data-testid={`grade-option-${grade}`}
+                    key={gradeSection.value} 
+                    value={gradeSection.value}
+                    data-testid={`grade-option-${gradeSection.value}`}
                   >
-                    {grade === "Prep" ? "Prep" : `Grade ${grade}`}
+                    {gradeSection.label}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </div>
 
-          {selectedGrade && filteredClasses.length > 0 && (
-            <div className="space-y-2">
-              <Label htmlFor="class-select">Select Class Section</Label>
-              <Select
-                value={selectedClassId}
-                onValueChange={setSelectedClassId}
-              >
-                <SelectTrigger id="class-select" data-testid="select-class">
-                  <SelectValue placeholder="Select class section" />
-                </SelectTrigger>
-                <SelectContent>
-                  {filteredClasses.map((classItem) => (
-                    <SelectItem 
-                      key={classItem.id} 
-                      value={classItem.id}
-                      data-testid={`class-option-${classItem.id}`}
-                    >
-                      {getGradeLabel(classItem.grade, classItem.name)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-
-          {selectedGrade && loadingClasses && (
-            <div className="text-sm text-muted-foreground text-center">
-              Loading classes...
-            </div>
-          )}
-
-          {selectedGrade && !loadingClasses && filteredClasses.length === 0 && (
-            <div className="text-sm text-muted-foreground text-center">
-              No classes found for this grade. Please add classes first.
-            </div>
-          )}
-
           <Button
             className="w-full"
             onClick={handleContinue}
-            disabled={!selectedSchoolId || !selectedGrade || (filteredClasses.length > 0 && !selectedClassId)}
+            disabled={!selectedSchoolId || !selectedGradeSection}
             data-testid="button-continue"
           >
             Continue
