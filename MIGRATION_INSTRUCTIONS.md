@@ -6,6 +6,8 @@ I've split the migration into **8 small files** for easy execution in Replit's d
 
 **Note:** This migration creates **grade-based profiles** (school + grade selection). Only **Principal** role is created for administrative access - no individual teachers needed.
 
+**UPDATED:** Removed duplicate "Grade I, Section A" class (33 students) - these were duplicates of "Grade 1, A".
+
 ---
 
 ## Step-by-Step Instructions
@@ -28,7 +30,7 @@ I've split the migration into **8 small files** for easy execution in Replit's d
 - Copy ALL contents
 - Paste in Production database SQL console
 - Click **Run**
-- ✅ Creates: 16 classes (Prep through Grade 5)
+- ✅ Creates: 15 classes (Prep through Grade 5, removed duplicate Grade I)
 
 #### **Step 3:** `migration_step3_students_batch1.sql`
 - Open the file
@@ -70,7 +72,7 @@ I've split the migration into **8 small files** for easy execution in Replit's d
 - Copy ALL contents
 - Paste in Production database SQL console
 - Click **Run**
-- ✅ Adds: 89 students (Batch 6 of 6 - Final batch)
+- ✅ Adds: 56 students (Batch 6 of 6 - Final batch)
 
 ---
 
@@ -98,7 +100,7 @@ GROUP BY c.id, c.grade, c.name
 ORDER BY c.grade, c.name;
 ```
 
-**Expected:** 16 classes with student counts per section
+**Expected:** 15 classes with student counts per section
 
 ```sql
 -- Check total students
@@ -108,7 +110,7 @@ JOIN classes c ON st.class_id = c.id
 WHERE c.school_id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2';
 ```
 
-**Expected:** 529 students
+**Expected:** 496 students
 
 ---
 
@@ -117,15 +119,16 @@ WHERE c.school_id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2';
 ✅ **Total Data Migrated:**
 - **1 School:** IMS(I-V) G-6/4
 - **1 Principal:** School-wide administrative access
-- **16 Classes:**
-  - Prep: A, B
+- **15 Classes:**
   - Grade 1: A, B
   - Grade 2: A, B, C
   - Grade 3: A, B, C
   - Grade 4: A, B
   - Grade 5: A, B, C
-  - Grade I: Section A
-- **529 Students** (complete with admission numbers, names, father names, dates, phone numbers)
+  - Prep: A, B
+- **496 Students** (complete with admission numbers, names, father names, dates, phone numbers)
+
+**Note:** Removed duplicate "Grade I, Section A" class and its 33 students (they were duplicates of "Grade 1, A" students).
 
 ---
 
@@ -162,12 +165,12 @@ After migration, users will:
 ## Files Summary
 
 1. ✅ `migration_step1_school_principal.sql` - School + Principal
-2. ✅ `migration_step2_classes.sql` - 16 classes
+2. ✅ `migration_step2_classes.sql` - 15 classes (removed duplicate Grade I)
 3. ✅ `migration_step3_students_batch1.sql` - 88 students
 4. ✅ `migration_step4_students_batch2.sql` - 88 students
 5. ✅ `migration_step5_students_batch3.sql` - 88 students
 6. ✅ `migration_step6_students_batch4.sql` - 88 students
 7. ✅ `migration_step7_students_batch5.sql` - 88 students
-8. ✅ `migration_step8_students_batch6.sql` - 89 students
+8. ✅ `migration_step8_students_batch6.sql` - 56 students (updated)
 
-**Total:** 1 school + 1 principal + 16 classes + 529 students = Complete grade-based profile system
+**Total:** 1 school + 1 principal + 15 classes + 496 students = Complete grade-based profile system

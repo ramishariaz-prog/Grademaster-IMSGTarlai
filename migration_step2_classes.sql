@@ -1,5 +1,6 @@
 -- ================================================
--- Step 2: Insert Classes (16 total)
+-- Step 2: Insert Classes (15 total)
+-- Removed duplicate "Grade I, Section A" class
 -- Run this AFTER Step 1 (school and teachers)
 -- ================================================
 
@@ -18,10 +19,9 @@ VALUES
   ('823aeadb-2003-4eac-9125-001434639242', 'A', '5', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', NOW()),
   ('d2a103ab-57fa-401e-8d46-9568099b0338', 'B', '5', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', NOW()),
   ('7c00375d-94db-44be-8cbd-13a8ef1974cc', 'C', '5', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', NOW()),
-  ('cf7b0412-c5c2-412e-80cf-27f19192699d', 'Section A', 'I', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', NOW()),
   ('5256a74f-fd6a-449b-a449-8183881d92d0', 'A', 'Prep', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', NOW()),
   ('8bbffc71-1332-4005-8f58-80e7c0caa339', 'B', 'Prep', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', NOW())
 ON CONFLICT (id) DO NOTHING;
 
--- Verify: Should show 16 classes
+-- Verify: Should show 15 classes
 -- SELECT grade, name as section FROM classes WHERE school_id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2' ORDER BY grade, name;

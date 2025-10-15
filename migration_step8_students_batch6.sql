@@ -1,6 +1,7 @@
 -- ================================================
 -- Step 8: Insert Students Batch 6 of 6
--- Students 441 to 529 (89 total)
+-- Students 441 to 496 (56 total)
+-- REMOVED 33 duplicate "Grade I, Section A" students
 -- Run AFTER Step 2 (classes)
 -- ================================================
 
@@ -12,39 +13,6 @@ VALUES
   ('3c1f35c7-a572-42e6-94a4-fa7d674334c6', '7006', 'Eshan Waqas', '27-05-2024', 'Waqasullah', '14-06-2014', '9203165395876', '7c00375d-94db-44be-8cbd-13a8ef1974cc', NOW()),
   ('b44ecffd-335b-492b-9348-c96853c00837', '7023', 'Syed Aoun Abbas', '09-08-2024', 'Kamran Hussain', '20-12-2014', '9203335319092', '7c00375d-94db-44be-8cbd-13a8ef1974cc', NOW()),
   ('ceb449a2-8ca8-4770-925a-d60b6216a8c2', '7026', 'Afnan Zahid', '26-08-2024', 'Zahid Qazi Khan', '08-07-2013', '9203075595178', '7c00375d-94db-44be-8cbd-13a8ef1974cc', NOW()),
-  ('ab79e168-37b2-4465-a6e2-13b05622aff7', '6783', 'Muhammad Arshman', '18 May 2023', 'M.Naisar', '12 January 2019', '03105048747 / 03110495004', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('58f0fa0c-70bc-413e-8390-1ccf9b31ecd6', '6948', 'Safa Noor', '26 April 2024', 'Zahid Mehmood', '20 April 2019', '303533319', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('5e2e28a5-6697-4ac2-984c-9be1081412dc', '6949', 'Safa Sheikh', '03 May 2024', 'M.Shuaib Sheikh', '29 April 2019', '0340891135 / 03467798509', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('e6ca7b6b-3d22-416d-9fec-fc5791628761', '6950', 'Abiha Kashif', '23 April 2024', 'Kashif Saeed', '16 January 2020', '923250303316', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('f30ffd21-d7ad-4d82-96a9-df2389a4e39b', '6951', 'Alizy Shahbaz', '03 May 2024', 'Shabaz Masih', '08 January 2020', '0317501918 / 03085770337', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('9e91f74b-4873-4d50-814a-49302927e1e1', '6953', 'M.Rohan Kashif', '23 April 2024', 'Kashif Saeed', '16 January 2019', '923250303316', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('f82557c6-45ab-4816-a4db-ddd6626e8415', '6955', 'Arfa', '23 April 2024', 'Hafiz Muhammad Umar', '26 September 2018', '923003842986', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('e87d9023-87b0-44b7-b3a7-fa05b83b930e', '6957', 'Sadia Tahir', '23 April 2024', 'Tahir Mehmood', '09 December 2018', '3124031287', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('55debe01-fed4-4015-8917-88f872f1e4b2', '6958', 'Muhammad Shahmeer', '23 April 2024', 'Safeer Ahmed', '10 April 2019', '3135278029', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('8fd9d868-c394-4298-950e-42fca8944939', '6963', 'Bushra Jan', '26 April 2024', 'Muhammad Jan', '18 December 2019', '03445191132 / 03111511134', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('3058a265-4d32-4ec9-bb84-7b2b89005af1', '6965', 'Ahmed', '23 April 2024', 'Khurram Shezad', '04 March 2019', '3315679357', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('c6e40fd3-92c6-4ae0-a335-41b6951535b4', '6966', 'Safa Rehman', '23 April 2024', 'Shams-ur-Rehman', '02 June 2019', '3336668889', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('22b405db-7037-4f28-99da-407f6bcff64d', '6969', 'Ahtesham Basit', '23 April 2024', 'Muhmmad Basit', '16 January 2019', '3015141137', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('405afdb1-3534-4fda-a467-5218b3b3a765', '6973', 'Muhammad Raza', '23 April 2024', 'Irfan Ali', '27 July 2019', '3045592161', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('9ed29372-7bd3-454d-aa96-d71e3221bd2a', '6982', 'Lubaba Mahboob', '29 April 2024', 'Mahboob Zada', '15 December 2019', '0315375116 / 03462935025', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('2b513ba1-141f-4197-953b-7e71a159f097', '6995', 'Muhammad Anas', '07 May 2024', 'Abdul Hameed Farooqi', '07 December 2018', '31158305', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('2a4b3d14-f728-473e-be60-69df7e13b2de', '6999', 'Muhammad Rayyan', 'N/A', 'Tehseenullah', '12 December 2019', 'N/A', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('d9ab6acf-28b6-4657-a380-34186790334b', '7002', 'Muhammad Hanzala', '17 May 2024', 'Ahtishamul Haq', '28 November 2018', '032476018 / 0312509409', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('e3884e32-13da-423a-bcaf-46f89d0c54be', '7003', 'Fabiha Naveed', '17 May 2024', 'Naveed Akhtar', '09 July 2019', '0348522406 / 03015437080', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('702b7431-1afa-449f-8952-919db2c0b7e5', '7008', 'Aqsa Naeem', '27 May 2024', 'M.Najam', '01 June 2017', 'N/A', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('23d879cc-ebf1-440f-af87-6b874a53d200', '7012', 'Haya Fatima', '07 June 2024', 'Syes Asif Hussain Kazmi', '22 July 2018', '313506190', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('9f643be3-3517-402d-95b5-73d976dda16d', '7016', 'Sahil Khan', '13 August 2024', 'Hazrat Ali Bacha', '09 October 2020', 'N/A', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('a8ee2e5d-3f7a-4921-bf71-752391d84966', '7017', 'Maimoona Bibi', '13 August 2024', 'Obaid Ullah Khan', '03 December 2019', 'N/A', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('e2ddb265-8d3c-44c9-8d58-b0b14462fe43', '7018', 'Hussain Ali', '13 August 2024', 'M.Tariq', '05 December 2020', 'N/A', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('1a52df70-1293-4653-834a-54c1dca90dd6', '7019', 'Muhammad Arbab Khan', '15 August 2024', 'Abdul Wahab Khan', '31 October 2019', 'N/A', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('9f51eb19-43cd-40ce-baa5-2a328501222d', '7020', 'Muhammad Mubashir', '12 August 2024', 'Arbab Hussain', '02 January 2020', '032476018 / 0312509409', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('7aff3761-3cae-4e7a-9726-7eafc03c603a', '7029', 'Kashf Noor', '23 September 2024', 'Ishtiaq Ahmed', '21 August 2018', 'N/A', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('688db447-8f52-4868-b834-1a2832f6d170', '7134', 'Sardar M.Mustafa Khan', '22 April 2025', 'Sardar M.Ghaffar', '14 February 2020', 'N/A', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('b4ba02cc-6367-48c1-9fc3-1285713da145', '7138', 'Muhammad Shafay', '30 April 2025', 'Arslan Hamid', '18 January 2019', 'N/A', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('ee6e21e0-95aa-477e-aa1c-14ccdc1b4873', '7142', 'Raja Muhammad Subhan', '06 May 2025', 'Raja Amir Khan', '14 August 2017', 'N/A', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('518ee531-74b0-481c-b80c-219fa24e1584', '7148', 'Saim Ali', '06 May 2025', 'Muhammad Ismail', '01 January 2020', 'N/A', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('03923fa2-9d41-457f-901b-d092c38fdfc4', '7162', 'Syed Burhan Naqvi', '11 August 2025', 'Syed Farhan Hussain Shah', '02 August 2019', 'N/A', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
-  ('d4f29898-0c09-4684-b1da-c1b4fb8c9087', '7168', 'Muhammad Azan', '08 September 2025', 'Muhammad Imran', '13 June 2019', 'N/A', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
   ('e496145c-3acd-4ebb-b76b-eb84c854da46', '7034', 'Khadija Bibi', '18-10-2024', 'Munir Khan', '11-02-2020', '923035238882', '5256a74f-fd6a-449b-a449-8183881d92d0', NOW()),
   ('1dd74e75-429d-42e3-b83b-cd8598afd49d', '7071', 'Ayat Khan', '17-04-2025', 'M. Arslan Khan', '27-12-2019', '923335521596', '5256a74f-fd6a-449b-a449-8183881d92d0', NOW()),
   ('58e42f0e-132e-4452-8040-6a1bf4d71a75', '7096', 'Nalain Fatima', '17-04-2025', 'Zohaib Zahoor', '05-10-2020', '923485058368', '5256a74f-fd6a-449b-a449-8183881d92d0', NOW()),
