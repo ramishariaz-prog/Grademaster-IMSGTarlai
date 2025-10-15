@@ -1,8 +1,12 @@
 -- ================================================
 -- Production Database Migration Script
--- IMS(I-V) G-6/4 School - Complete Data Migration
+-- Complete Data Migration for Both Schools
 -- Run this in PRODUCTION database via Database pane
 -- Safe to run multiple times (idempotent)
+-- ================================================
+
+-- ================================================
+-- SCHOOL 1: IMS(I-V) G-6/4
 -- ================================================
 
 -- Step 1: Insert School (if not exists)
@@ -10,7 +14,7 @@ INSERT INTO schools (id, name, created_at)
 VALUES ('829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', 'IMS(I-V) G-6/4', NOW())
 ON CONFLICT (id) DO NOTHING;
 
--- Step 2: Insert Teachers with correct roles
+-- Step 2: Insert Teachers
 INSERT INTO teachers (id, name, school_id, role, created_at)
 VALUES 
   ('f77c5bb2-f9ad-4361-be8a-c0b100e1d1b1', 'Miss Uzma', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', 'teacher', NOW()),
@@ -21,10 +25,10 @@ SET role = EXCLUDED.role, school_id = EXCLUDED.school_id, name = EXCLUDED.name;
 -- Step 3: Insert Class (Grade I Section A)
 INSERT INTO classes (id, name, grade, school_id, created_at)
 VALUES 
-  ('cf7b0412-c5c2-412e-80cf-27f19192699d', 'Section A', 'I', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', NOW())
+  ('cf7b0412-c5c2-412e-80cf-27f19192699d', 'A', 'I', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', NOW())
 ON CONFLICT (id) DO NOTHING;
 
--- Step 4: Insert Students (33 students total) - Safe to rerun
+-- Step 4: Insert Students for IMS(I-V) G-6/4 - Grade I (33 students)
 INSERT INTO students (id, admission_register_no, name, date_of_admission, father_name, date_of_birth, telephone_number, class_id, created_at) VALUES
   ('a1000001-0000-0000-0000-000000000001', '6955', 'Arfa', '23 April 2024', 'Hafiz Muhammad Umar', '26 September 2018', '923003842986', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
   ('a1000001-0000-0000-0000-000000000002', '6953', 'M.Rohan Kashif', '23 April 2024', 'Kashif Saeed', '16 January 2019', '923250303316', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW()),
@@ -61,22 +65,94 @@ INSERT INTO students (id, admission_register_no, name, date_of_admission, father
   ('a1000001-0000-0000-0000-000000000033', '7168', 'Muhammad Azan', '08 September 2025', 'Muhammad Imran', '13 June 2019', 'N/A', 'cf7b0412-c5c2-412e-80cf-27f19192699d', NOW())
 ON CONFLICT (id) DO NOTHING;
 
--- Step 5: Verify the migration
--- Run these SELECTs to confirm everything is properly migrated:
+-- ================================================
+-- SCHOOL 2: IMCG (Golra) 
+-- ================================================
 
--- Confirm school and teachers:
--- SELECT s.name as school, t.name as teacher, t.role FROM teachers t JOIN schools s ON t.school_id = s.id WHERE s.id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2' ORDER BY t.name;
+-- Step 5: Insert Second School (if not exists)
+INSERT INTO schools (id, name, created_at)
+VALUES ('26af7213-0628-44d8-9400-94ea493913d3', 'IMCG (Golra)', NOW())
+ON CONFLICT (id) DO NOTHING;
 
--- Confirm classes and student counts:
--- SELECT c.grade, c.name, COUNT(s.id) as student_count FROM classes c LEFT JOIN students s ON s.class_id = c.id WHERE c.school_id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2' GROUP BY c.id, c.grade, c.name ORDER BY c.grade;
+-- Step 6: Insert Teachers for IMCG (Golra)
+INSERT INTO teachers (id, name, school_id, role, created_at)
+VALUES 
+  ('a6318aec-a02a-49e7-b6b5-7b6a728b0472', 'Miss. Shazia Faisal', '26af7213-0628-44d8-9400-94ea493913d3', 'teacher', NOW()),
+  ('4bf7e418-f339-4352-b921-0a9d5b037a18', 'Principal', '26af7213-0628-44d8-9400-94ea493913d3', 'principal', NOW())
+ON CONFLICT (id) DO UPDATE 
+SET role = EXCLUDED.role, school_id = EXCLUDED.school_id, name = EXCLUDED.name;
 
--- Expected result:
--- School: IMS(I-V) G-6/4
--- Teachers: Miss Uzma (teacher), Principal (principal)
--- Class I-A: 33 students
--- Total: 33 students
+-- Step 7: Insert Classes for IMCG (Golra)
+INSERT INTO classes (id, name, grade, school_id, created_at)
+VALUES 
+  ('c5880818-ee42-4b37-9c02-a5a894838439', 'A', 'III', '26af7213-0628-44d8-9400-94ea493913d3', NOW()),
+  ('7d57d5ae-3eb4-4eca-9e64-2c57431231ff', 'B', 'VI', '26af7213-0628-44d8-9400-94ea493913d3', NOW()),
+  ('3cff01f1-ff06-4d68-a877-c19ad8798026', 'A', 'VIII', '26af7213-0628-44d8-9400-94ea493913d3', NOW()),
+  ('3761add7-ce6d-4b3d-8681-7b500976f780', 'A', 'XI', '26af7213-0628-44d8-9400-94ea493913d3', NOW())
+ON CONFLICT (id) DO NOTHING;
 
 -- ================================================
--- MIGRATION COMPLETE
--- This migration is now IDEMPOTENT (safe to run multiple times)
+-- IMPORTANT: Add Student Data for IMCG (Golra)
+-- ================================================
+-- 
+-- The old migration files use an outdated schema (roll_number only).
+-- You need to add the complete student data here with all required fields:
+-- - admission_register_no (use the old roll_number as the register number)
+-- - name 
+-- - date_of_admission
+-- - father_name
+-- - date_of_birth
+-- - telephone_number
+-- - class_id
+--
+-- Example format for each student:
+-- INSERT INTO students (id, admission_register_no, name, date_of_admission, father_name, date_of_birth, telephone_number, class_id, created_at) VALUES
+--   ('student-uuid-here', 'reg-number', 'Student Name', 'DD Month YYYY', 'Father Name', 'DD Month YYYY', 'phone-number', 'class-uuid', NOW())
+-- ON CONFLICT (id) DO NOTHING;
+--
+-- Classes available:
+-- - Grade III Section A: 'c5880818-ee42-4b37-9c02-a5a894838439'
+-- - Grade VI Section B: '7d57d5ae-3eb4-4eca-9e64-2c57431231ff'
+-- - Grade VIII Section A: '3cff01f1-ff06-4d68-a877-c19ad8798026'
+-- - Grade XI Section A: '3761add7-ce6d-4b3d-8681-7b500976f780'
+--
+-- TODO: Add student INSERT statements here for IMCG (Golra) school
+-- 
+
+-- ================================================
+-- Verification Queries (run after migration)
+-- ================================================
+
+-- Confirm both schools and their teachers:
+-- SELECT s.name as school, t.name as teacher, t.role 
+-- FROM teachers t 
+-- JOIN schools s ON t.school_id = s.id 
+-- ORDER BY s.name, t.name;
+
+-- Confirm all classes and student counts:
+-- SELECT s.name as school, c.grade, c.name as section, COUNT(st.id) as student_count 
+-- FROM classes c 
+-- LEFT JOIN students st ON st.class_id = c.id 
+-- JOIN schools s ON c.school_id = s.id
+-- GROUP BY s.id, s.name, c.id, c.grade, c.name 
+-- ORDER BY s.name, c.grade, c.name;
+
+-- Expected results:
+-- School 1: IMS(I-V) G-6/4
+--   - Teachers: Miss Uzma (teacher), Principal (principal)
+--   - Grade I Section A: 33 students
+--
+-- School 2: IMCG (Golra)
+--   - Teachers: Miss. Shazia Faisal (teacher), Principal (principal)
+--   - Grade III Section A: [student count]
+--   - Grade VI Section B: [student count]
+--   - Grade VIII Section A: [student count]
+--   - Grade XI Section A: [student count]
+
+-- ================================================
+-- MIGRATION STATUS: PARTIALLY COMPLETE
+-- ================================================
+-- School 1 (IMS) is fully migrated.
+-- School 2 (IMCG) needs student data to be added.
+-- This migration is IDEMPOTENT (safe to run multiple times).
 -- ================================================
