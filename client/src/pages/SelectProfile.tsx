@@ -10,9 +10,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
-import type { School } from "@shared/schema";
+import type { School, Class } from "@shared/schema";
 import { GraduationCap, Plus } from "lucide-react";
-import { GRADES } from "@/lib/students";
+import { GRADES, getGradeLabel } from "@/lib/students";
 
 export default function SelectProfile() {
   const [, setLocation] = useLocation();
@@ -21,12 +21,22 @@ export default function SelectProfile() {
 
   const [selectedSchoolId, setSelectedSchoolId] = useState<string>("");
   const [selectedGrade, setSelectedGrade] = useState<string>("");
+  const [selectedClassId, setSelectedClassId] = useState<string>("");
   const [onboardDialogOpen, setOnboardDialogOpen] = useState(false);
   const [newSchoolName, setNewSchoolName] = useState("");
 
   const { data: schools = [], isLoading: loadingSchools } = useQuery<School[]>({
     queryKey: ["/api/schools"],
   });
+
+  const { data: classes = [], isLoading: loadingClasses } = useQuery<Class[]>({
+    queryKey: ["/api/classes", { schoolId: selectedSchoolId }],
+    enabled: !!selectedSchoolId,
+  });
+
+  const filteredClasses = selectedGrade 
+    ? classes.filter(c => c.grade === selectedGrade)
+    : [];
 
   const onboardMutation = useMutation({
     mutationFn: async (schoolName: string) => {
@@ -66,7 +76,16 @@ export default function SelectProfile() {
     if (!selectedSchoolId || !selectedGrade) {
       toast({
         title: "Selection Required",
-        description: "Please select both school and grade.",
+        description: "Please select school and grade.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (filteredClasses.length > 0 && !selectedClassId) {
+      toast({
+        title: "Selection Required",
+        description: "Please select a class section.",
         variant: "destructive",
       });
       return;
@@ -138,7 +157,10 @@ export default function SelectProfile() {
             <Label htmlFor="grade-select">Select Grade</Label>
             <Select
               value={selectedGrade}
-              onValueChange={setSelectedGrade}
+              onValueChange={(value) => {
+                setSelectedGrade(value);
+                setSelectedClassId("");
+              }}
               disabled={!selectedSchoolId}
             >
               <SelectTrigger id="grade-select" data-testid="select-grade">
@@ -158,10 +180,47 @@ export default function SelectProfile() {
             </Select>
           </div>
 
+          {selectedGrade && filteredClasses.length > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="class-select">Select Class Section</Label>
+              <Select
+                value={selectedClassId}
+                onValueChange={setSelectedClassId}
+              >
+                <SelectTrigger id="class-select" data-testid="select-class">
+                  <SelectValue placeholder="Select class section" />
+                </SelectTrigger>
+                <SelectContent>
+                  {filteredClasses.map((classItem) => (
+                    <SelectItem 
+                      key={classItem.id} 
+                      value={classItem.id}
+                      data-testid={`class-option-${classItem.id}`}
+                    >
+                      {getGradeLabel(classItem.grade, classItem.name)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {selectedGrade && loadingClasses && (
+            <div className="text-sm text-muted-foreground text-center">
+              Loading classes...
+            </div>
+          )}
+
+          {selectedGrade && !loadingClasses && filteredClasses.length === 0 && (
+            <div className="text-sm text-muted-foreground text-center">
+              No classes found for this grade. Please add classes first.
+            </div>
+          )}
+
           <Button
             className="w-full"
             onClick={handleContinue}
-            disabled={!selectedSchoolId || !selectedGrade}
+            disabled={!selectedSchoolId || !selectedGrade || (filteredClasses.length > 0 && !selectedClassId)}
             data-testid="button-continue"
           >
             Continue
