@@ -1,0 +1,32 @@
+Admission Register No.	Date Of Addmission	Student Name	Father's Name	Date Of Birth	Telephone Number
+7090	17-4-2025	Ayesha Rani	Tanvir Ahmed	8-4-20	923120888165
+7078	17-4-2025	Kashaf Shahzadi	Muhammad Maqsood	14-1-18	-
+7093	17-4-2025	M. Hussnain	Muhammad Faraz	25-8-19	923120501445
+7094	17-4-2025	Ammar Aqeel	Raja M. Aqeel	17-4-18	923105352983
+7091	17-4-2025	Aqib Abdullah	M. Habib	10-10-19	923156663221
+7081	17-4-2025	M. Aqib Mughal	Zafar Hussain	21-11-18	923005313328
+7082	17-4-2025	M. Ashar	M. Adnan	29-11-18	923003234744
+7083	17-4-2025	Awais Ali	Hameed Akhtar	8-1-18	923215194640
+7078	17-4-2025	M. Bilawal	M. Bilal	17-9-19	92305512583
+7088	17-4-2025	Fahad Khan	Saqib Khan	12-6-19	923135362313
+7087	17-4-2025	Hassaan Shabir	M. Shabbir Khan	27-8-19	92344514618
+7076	17-4-2025	Farhan Shafqat	Shafqat Ali	5-8-18	923128802775
+7095	17-4-2025	Arhan Riaz	Riaz Hussain	20-5-18	923135026728
+7086	17-4-2025	Mujtaba Shakeel	Abdul Shakeel	3-3-19	923125839672
+7089	17-4-2025	M. Israr	M. Fazil	25-2-19	923309337448
+7072	17-4-2025	Mubbashir Ali	Mahoob Khan	20-4-18	923475958088
+7074	17-4-2025	Tayyaba Saghir	Saghir Ahmed	4-11-17	923448585119
+7073	17-4-2025	Abdul Shafy	Waqas Ahmed	30-11-18	923083829229
+6952	15-4-2024	M. Adnan Khaliq	Abdul Khaliq	7-8-18	923075595178
+6964	15-4-2024	M. Wali	Hanifullah	28-7-19	923441926136
+7031	15-4-2024	Hunain Ali	Raja M. Zaheer	19-12-19	923369397246
+6962	15-4-2024	Maheen Fatima	M. Ansarul Haq	7-11-19	-
+6967	15-4-2024	M. Ali	Tabib Hussain	25-3-2019	923115192980
+6961	15-4-2024	Essa Khan	M. Adeen	10-3-2020	923185967407
+6972	15-4-2024	M. Salar	M. Nisar	15-3-2020	923105048747
+6968	15-4-2024	M. Arham	Raja Zubair Khan	31-07-2019	923025125605
+6981	15-4-2024	Hoorain Farid	Farid Akhar	01-06-2019	923225057263
+6959	15-4-2024	M. Azlan	Manzoor-ur-Rehman	24-10-2019	923236668889
+6788	08-05-2023	Riaz Ali	Mumtaz Ali	09-09-2016	923038704693
+7164	27-08-2025	Sobia Abid	Abid Hussain	24-5-2017	923078087997
+7174	-	Muhammad Azaan	Shahzad	14-01-2019	923341015580
