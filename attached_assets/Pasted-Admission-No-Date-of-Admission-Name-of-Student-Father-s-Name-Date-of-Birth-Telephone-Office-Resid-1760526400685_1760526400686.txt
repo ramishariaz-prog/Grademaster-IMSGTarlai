@@ -1,0 +1,40 @@
+Admission No	Date of Admission	Name of Student	Father’s Name	Date of Birth	Telephone (Office / Residence)
+6773	3-5-25	Dua Zahra	M.Wakeel Arif	18-8-12	9203165564508
+5279	10-8-21	Hamza Adil	Adil Rehman	13-1-14	920325273326
+6537	2-8-22	Aashir Ali	M.Faiz	21-6-12	9203215147192
+6225	19-10-20	Saleh Hassan	Kamran Mehmood	3-11-13	9203129884545
+5841	2-6-19	Arsalan Abbasi	Abid Hussain	25-5-13	9203215280206
+5846	26-4-19	Fahad Ali	Amjad Ali	10-3-12	9203025259066
+6120	5-10-20	Meherma	Naim Abbas	21-10-14	9203445085992
+5618	5-10-20	Abdullah Khan	M.Zulfiqar	9-12-12	9203165779993
+5885	26-4-10	Wareesha	M.Nasir	16-12-15	9203015381709
+6403	17-8-21	Mauaz Abdullah	M.Amjad	3-5-15	9203459462056
+6369	17-8-21	Arshman	Shehryar Khan	30-9-14	9203109109828
+6402	17-8-21	Malik Ashir	Qasim Shehzad	28-5-15	9203440509672
+6400	17-8-21	Abdullah Haroon	Haroon Khan	26-11-15	920325107632
+6399	17-8-21	Jawad	Azhar Mehmood	26-12-16	920301564356
+6393	17-8-21	Ch.Hamza	Ch.Shehzad	26-7-15	920305014984
+6712	6-9-22	Aliya Noor	Noor Sleem	24-8-15	9203335575568
+6394	17-8-21	Menahem	Tariq Masih	30-10-12	9203059222111
+5697	27-4-18	Anum Fatima	Sajjad Hussain	27-10-14	9203467629469
+6378	17-8-21	Zariya	M.Sajjad	5-10-15	9203445640415
+6376	17-8-21	Zohra	Abdull Hameed	3-7-15	920315830557
+6374	17-8-21	M.Muazzamil	Sajid Mehmood	7-8-15	9203335294115
+6398	17-8-21	NMusa Asiel	Asiel Aqbal	17-12-14	9203315099075
+6386	17-8-21	Mehrab Abbasi	Sajjad Ahmed	15-1-17	920333533202
+6379	17-8-21	Sundas 	Ishfaq Hussain	8-2-15	9203495395295
+6367	17-8-21	M.Abdullah	Zubair Hussain	15-12-16	
+6373	17-8-21	S.M.Ayan	Asmat Ali	7-8-15	920335294115
+6381	17-8-21	Fatima Imran	Imran Sami Khan	15-10-14	920335231400
+6552	2-8-22	M.Ayan Khan	M.Ilyas Khan	15-10-15	9203225393702
+6553	2-8-22	Talha	Rehmatullah	25-11-12	
+6709	5-9-22	Noor-e-Zahra	M.altaf Hussain	29-7-14	9203238477177
+6768		M.Saad	Sarfraz Majeed	1-8-15	920316586012
+6888	2-10-23	Anas	Sadheer Sarwar	7-1-16	920346560178
+6910	23-4-24	Ayesha Gul	Asmatullah	2-10-14	9203005559405
+6908	23-4-24	M.Bilal	Abdul Hafeez	8-9-14	9203115458214
+6909	23-4-24	M.Kashan	Naheed Khan	17-1-14	9203135301650
+5728	8-5-18	Usman Khaliq	Abdul Khaliq	8-7-13	9203075595178
+7006	27-5-24	Eshan Waqas	Waqasullah	14-6-14	9203165395876
+7023	9-8-24	Syed Aoun Abbas	Kamran Hussain	20-12-14	9203335319092
+7026	26-8-24	Afnan Zahid	Zahid Qazi Khan	8-7-13	9203075595178
