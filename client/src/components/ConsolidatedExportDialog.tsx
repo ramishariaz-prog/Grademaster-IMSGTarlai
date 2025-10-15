@@ -31,6 +31,7 @@ export interface ConsolidatedExportSettings {
   reportType: "detailed" | "master";
   format: "pdf" | "csv";
   grade: string;
+  sections: string[];
   examType: string;
   subjects: string[];
   includeMarks: boolean;
@@ -55,6 +56,7 @@ export function ConsolidatedExportDialog({
       reportType: "master",
       format: "pdf",
       grade: "",
+      sections: [],
       examType: "",
       subjects: [],
       includeMarks: true,
@@ -65,10 +67,27 @@ export function ConsolidatedExportDialog({
   });
 
   const selectedSubjects = form.watch("subjects");
+  const selectedSections = form.watch("sections");
+  const selectedGrade = form.watch("grade");
   const reportType = form.watch("reportType");
   const format = form.watch("format");
   const examType = form.watch("examType");
   const isSpellingBee = examType === "Spelling Bee";
+
+  const availableSections = selectedGrade === "Prep" || selectedGrade === "I"
+    ? ["A", "B"]
+    : selectedGrade === "1" || selectedGrade === "4"
+    ? ["A", "B"]
+    : ["A", "B", "C"];
+
+  const handleSectionToggle = (section: string, checked: boolean) => {
+    const currentSections = selectedSections;
+    if (checked) {
+      form.setValue("sections", [...currentSections, section]);
+    } else {
+      form.setValue("sections", currentSections.filter((s) => s !== section));
+    }
+  };
 
   const handleSubjectToggle = (subject: string, checked: boolean) => {
     const currentSubjects = selectedSubjects;
@@ -97,7 +116,7 @@ export function ConsolidatedExportDialog({
         <DialogHeader>
           <DialogTitle>Export Consolidated Result Sheet</DialogTitle>
           <DialogDescription>
-            Select grade, assessment type, subjects, and parameters to include
+            Select grade, sections, assessment type, subjects, and parameters to include
             in the consolidated result sheet.
           </DialogDescription>
         </DialogHeader>
@@ -115,7 +134,10 @@ export function ConsolidatedExportDialog({
                     <FormItem>
                       <FormLabel>Grade *</FormLabel>
                       <Select
-                        onValueChange={field.onChange}
+                        onValueChange={(value) => {
+                          field.onChange(value);
+                          form.setValue("sections", []);
+                        }}
                         value={field.value}
                       >
                         <FormControl>
@@ -163,6 +185,34 @@ export function ConsolidatedExportDialog({
                 />
               </div>
             </div>
+
+            {selectedGrade && (
+              <div className="space-y-4">
+                <h4 className="font-medium text-sm">Select Sections (Optional)</h4>
+                <p className="text-sm text-muted-foreground">
+                  Leave empty to include all sections
+                </p>
+                <div className="grid grid-cols-3 gap-3">
+                  {availableSections.map((section) => (
+                    <div
+                      key={section}
+                      className="flex items-center space-x-2 space-y-0"
+                    >
+                      <Checkbox
+                        checked={selectedSections.includes(section)}
+                        onCheckedChange={(checked) =>
+                          handleSectionToggle(section, checked as boolean)
+                        }
+                        data-testid={`consolidated-checkbox-section-${section.toLowerCase()}`}
+                      />
+                      <label className="text-sm font-normal cursor-pointer">
+                        Section {section}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {!isSpellingBee && (
               <div className="space-y-4">

@@ -325,6 +325,7 @@ export function exportAllResultsToCSV(results: ExamResult[], settings?: ExportSe
 export interface ConsolidatedExportSettings {
   reportType: "detailed" | "master";
   grade: string;
+  sections: string[];
   examType: string;
   subjects: string[];
   includeMarks: boolean;
@@ -333,13 +334,13 @@ export interface ConsolidatedExportSettings {
   includePassFail: boolean;
 }
 
-export function exportConsolidatedReportCard(
+export async function exportConsolidatedReportCard(
   results: ExamResult[],
   settings: ConsolidatedExportSettings
-): boolean {
+): Promise<boolean> {
   try {
     if (settings.reportType === "master") {
-      return exportMasterSheet(results, settings);
+      return await exportMasterSheet(results, settings);
     }
     
     const filteredResults = results.filter(
@@ -351,7 +352,6 @@ export function exportConsolidatedReportCard(
     const subjectLabelsMap = new Map<string, string>();
     
     if (isSpellingBee) {
-      // For Spelling Bee, include all results sorted by date and use unique ID as key
       const sortedResults = filteredResults.sort((a, b) => 
         new Date(a.date).getTime() - new Date(b.date).getTime()
       );
@@ -362,7 +362,6 @@ export function exportConsolidatedReportCard(
         subjectLabelsMap.set(uniqueKey, displayLabel);
       });
     } else {
-      // For regular exams, filter by selected subjects
       filteredResults.forEach((result) => {
         if (result.subject && settings.subjects.includes(result.subject)) {
           subjectResultsMap.set(result.subject, result);
@@ -379,110 +378,146 @@ export function exportConsolidatedReportCard(
       return false;
     }
 
-  const rows: string[][] = [];
-
-  rows.push([
-    `Consolidated Result Sheet - Grade ${settings.grade} - ${settings.examType}`,
-  ]);
-  rows.push([]);
-
-  const headerRow: string[] = ["Student Name"];
-  availableSubjects.forEach((subject) => {
-    const label = subjectLabelsMap.get(subject) || subject;
-    if (settings.includeMarks) headerRow.push(`${label} - Marks`);
-    if (settings.includePercentage) headerRow.push(`${label} - %`);
-    if (settings.includeGrade) headerRow.push(`${label} - Grade`);
-    if (settings.includePassFail) headerRow.push(`${label} - Pass/Fail`);
-  });
-  rows.push(headerRow);
-
-  PAKISTANI_STUDENTS.forEach((student) => {
-    const row: string[] = [student.name];
-
-    availableSubjects.forEach((subject) => {
-      const result = subjectResultsMap.get(subject);
-      if (!result) {
-        if (settings.includeMarks) row.push("-");
-        if (settings.includePercentage) row.push("-");
-        if (settings.includeGrade) row.push("-");
-        if (settings.includePassFail) row.push("-");
-        return;
-      }
-
-      const scoreData = result.studentScores[student.id];
-      
-      if (!scoreData) {
-        if (settings.includeMarks) row.push("-");
-        if (settings.includePercentage) row.push("-");
-        if (settings.includeGrade) row.push("-");
-        if (settings.includePassFail) row.push("-");
-        return;
-      }
-
-      if (scoreData.absent) {
-        if (settings.includeMarks) row.push("Absent");
-        if (settings.includePercentage) row.push("-");
-        if (settings.includeGrade) row.push("-");
-        if (settings.includePassFail) row.push("Absent");
-        return;
-      }
-
-      const score = scoreData.score;
-      if (score === null) {
-        if (settings.includeMarks) row.push("-");
-        if (settings.includePercentage) row.push("-");
-        if (settings.includeGrade) row.push("-");
-        if (settings.includePassFail) row.push("-");
-        return;
-      }
-
-      const percentage = calculatePercentage(score, result.totalMarks);
-      const grade = calculateGrade(percentage);
-      const passFail = percentage >= 50 ? "Pass" : "Fail";
-
-      if (settings.includeMarks) row.push(`${score}/${result.totalMarks}`);
-      if (settings.includePercentage) row.push(`${percentage}%`);
-      if (settings.includeGrade) row.push(grade);
-      if (settings.includePassFail) row.push(passFail);
+    const allStudentIds = new Set<string>();
+    Array.from(subjectResultsMap.values()).forEach((result) => {
+      Object.keys(result.studentScores).forEach((id) => allStudentIds.add(id));
     });
 
-    rows.push(row);
-  });
+    const students: Student[] = await Promise.all(
+      Array.from(allStudentIds).map(async (id) => {
+        try {
+          const response = await fetch(`/api/students/${id}`);
+          if (!response.ok) {
+            return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
+          }
+          return await response.json();
+        } catch {
+          return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
+        }
+      })
+    );
 
-  rows.push([]);
-  rows.push(["Report generated on:", new Date().toLocaleDateString()]);
-  const subjectList = availableSubjects.map(s => subjectLabelsMap.get(s) ?? s).join(", ");
-  rows.push(["Subjects included:", subjectList]);
+    const filteredStudents = students.filter(student => {
+      const studentData = student as any;
+      if (settings.sections.length === 0) return true;
+      return settings.sections.some(section => {
+        const sectionName = studentData.section || studentData.className?.split(' - ')[1];
+        return sectionName === section;
+      });
+    }).sort((a, b) => 
+      a.rollNumber.localeCompare(b.rollNumber, undefined, { numeric: true })
+    );
 
-  const csvContent = rows
-    .map((row) => row.map((cell) => `"${cell}"`).join(","))
-    .join("\n");
+    const rows: string[][] = [];
+    const sectionsText = settings.sections.length > 0 
+      ? ` - Sections: ${settings.sections.join(', ')}` 
+      : '';
+    rows.push([
+      `Consolidated Result Sheet - Grade ${settings.grade}${sectionsText} - ${settings.examType}`,
+    ]);
+    rows.push([]);
 
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  const link = document.createElement("a");
-  const url = URL.createObjectURL(blob);
+    const headerRow: string[] = ["Roll No.", "Student Name"];
+    availableSubjects.forEach((subject) => {
+      const label = subjectLabelsMap.get(subject) || subject;
+      if (settings.includeMarks) headerRow.push(`${label} - Marks`);
+      if (settings.includePercentage) headerRow.push(`${label} - %`);
+      if (settings.includeGrade) headerRow.push(`${label} - Grade`);
+      if (settings.includePassFail) headerRow.push(`${label} - Pass/Fail`);
+    });
+    rows.push(headerRow);
 
-  const today = new Date().toISOString().split("T")[0];
-  link.setAttribute("href", url);
-  link.setAttribute(
-    "download",
-    `consolidated_report_${settings.grade}_${settings.examType}_${today}.csv`
-  );
-  link.style.visibility = "hidden";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  
-  return true;
+    filteredStudents.forEach((student) => {
+      const row: string[] = [student.rollNumber, student.name];
+
+      availableSubjects.forEach((subject) => {
+        const result = subjectResultsMap.get(subject);
+        if (!result) {
+          if (settings.includeMarks) row.push("-");
+          if (settings.includePercentage) row.push("-");
+          if (settings.includeGrade) row.push("-");
+          if (settings.includePassFail) row.push("-");
+          return;
+        }
+
+        const scoreData = result.studentScores[student.id];
+        
+        if (!scoreData) {
+          if (settings.includeMarks) row.push("-");
+          if (settings.includePercentage) row.push("-");
+          if (settings.includeGrade) row.push("-");
+          if (settings.includePassFail) row.push("-");
+          return;
+        }
+
+        if (scoreData.absent) {
+          if (settings.includeMarks) row.push("Absent");
+          if (settings.includePercentage) row.push("-");
+          if (settings.includeGrade) row.push("-");
+          if (settings.includePassFail) row.push("Absent");
+          return;
+        }
+
+        const score = scoreData.score;
+        if (score === null) {
+          if (settings.includeMarks) row.push("-");
+          if (settings.includePercentage) row.push("-");
+          if (settings.includeGrade) row.push("-");
+          if (settings.includePassFail) row.push("-");
+          return;
+        }
+
+        const percentage = calculatePercentage(score, result.totalMarks);
+        const grade = calculateGrade(percentage);
+        const passFail = percentage >= 50 ? "Pass" : "Fail";
+
+        if (settings.includeMarks) row.push(`${score}/${result.totalMarks}`);
+        if (settings.includePercentage) row.push(`${percentage}%`);
+        if (settings.includeGrade) row.push(grade);
+        if (settings.includePassFail) row.push(passFail);
+      });
+
+      rows.push(row);
+    });
+
+    rows.push([]);
+    rows.push(["Report generated on:", new Date().toLocaleDateString()]);
+    const subjectList = availableSubjects.map(s => subjectLabelsMap.get(s) ?? s).join(", ");
+    rows.push(["Subjects included:", subjectList]);
+    if (settings.sections.length > 0) {
+      rows.push(["Sections included:", settings.sections.join(", ")]);
+    }
+
+    const csvContent = rows
+      .map((row) => row.map((cell) => `"${cell}"`).join(","))
+      .join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+
+    const today = new Date().toISOString().split("T")[0];
+    const sectionsFile = settings.sections.length > 0 ? `_${settings.sections.join('-')}` : '';
+    link.setAttribute("href", url);
+    link.setAttribute(
+      "download",
+      `consolidated_report_${settings.grade}${sectionsFile}_${settings.examType}_${today}.csv`
+    );
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    return true;
   } catch (error) {
     return false;
   }
 }
 
-export function exportMasterSheet(
+export async function exportMasterSheet(
   results: ExamResult[],
   settings: ConsolidatedExportSettings
-): boolean {
+): Promise<boolean> {
   const filteredResults = results.filter(
     (r) => r.grade === settings.grade && r.examType === settings.examType
   );
@@ -492,7 +527,6 @@ export function exportMasterSheet(
   const subjectLabelsMap = new Map<string, string>();
   
   if (isSpellingBee) {
-    // For Spelling Bee, include all results sorted by date and use unique ID as key
     const sortedResults = filteredResults.sort((a, b) => 
       new Date(a.date).getTime() - new Date(b.date).getTime()
     );
@@ -503,7 +537,6 @@ export function exportMasterSheet(
       subjectLabelsMap.set(uniqueKey, displayLabel);
     });
   } else {
-    // For regular exams, filter by selected subjects
     filteredResults.forEach((result) => {
       if (result.subject && settings.subjects.includes(result.subject)) {
         subjectResultsMap.set(result.subject, result);
@@ -525,9 +558,38 @@ export function exportMasterSheet(
     return sum + (result?.totalMarks || 0);
   }, 0);
 
+  const allStudentIds = new Set<string>();
+  Array.from(subjectResultsMap.values()).forEach((result) => {
+    Object.keys(result.studentScores).forEach((id) => allStudentIds.add(id));
+  });
+
+  const students: Student[] = await Promise.all(
+    Array.from(allStudentIds).map(async (id) => {
+      try {
+        const response = await fetch(`/api/students/${id}`);
+        if (!response.ok) {
+          return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
+        }
+        return await response.json();
+      } catch {
+        return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
+      }
+    })
+  );
+
+  const filteredStudents = students.filter(student => {
+    const studentData = student as any;
+    if (settings.sections.length === 0) return true;
+    return settings.sections.some(section => {
+      const sectionName = studentData.section || studentData.className?.split(' - ')[1];
+      return sectionName === section;
+    });
+  });
+
   interface StudentMasterData {
     id: string;
     name: string;
+    rollNumber: string;
     subjectMarks: Record<string, number | "Absent" | null>;
     totalObtained: number | null;
     percentage: number | null;
@@ -537,7 +599,7 @@ export function exportMasterSheet(
     hasAnyAbsent: boolean;
   }
 
-  const studentMasterData: StudentMasterData[] = PAKISTANI_STUDENTS.map((student) => {
+  const studentMasterData: StudentMasterData[] = filteredStudents.map((student) => {
     const subjectMarks: Record<string, number | "Absent" | null> = {};
     let totalObtained = 0;
     let hasAnyAbsent = false;
@@ -583,6 +645,7 @@ export function exportMasterSheet(
     return {
       id: student.id,
       name: student.name,
+      rollNumber: student.rollNumber,
       subjectMarks,
       totalObtained: finalTotalObtained,
       percentage,
@@ -592,6 +655,10 @@ export function exportMasterSheet(
       hasAnyAbsent,
     };
   });
+
+  studentMasterData.sort((a, b) => 
+    a.rollNumber.localeCompare(b.rollNumber, undefined, { numeric: true })
+  );
 
   const presentStudents = studentMasterData.filter(
     (s) => s.totalObtained !== null
@@ -629,10 +696,13 @@ export function exportMasterSheet(
   }
 
   const rows: string[][] = [];
-  rows.push([`Master Sheet - Grade ${settings.grade} - ${settings.examType}`]);
+  const sectionsText = settings.sections.length > 0 
+    ? ` - Sections: ${settings.sections.join(', ')}` 
+    : '';
+  rows.push([`Master Sheet - Grade ${settings.grade}${sectionsText} - ${settings.examType}`]);
   rows.push([]);
 
-  const headerRow: string[] = ["Student Name"];
+  const headerRow: string[] = ["Roll No.", "Student Name"];
   availableSubjects.forEach((subject) => {
     const result = subjectResultsMap.get(subject);
     const label = subjectLabelsMap.get(subject) || subject;
@@ -645,7 +715,7 @@ export function exportMasterSheet(
   rows.push(headerRow);
 
   studentMasterData.forEach((student) => {
-    const row: string[] = [student.name];
+    const row: string[] = [student.rollNumber, student.name];
 
     availableSubjects.forEach((subject) => {
       const mark = student.subjectMarks[subject];
@@ -670,6 +740,9 @@ export function exportMasterSheet(
   rows.push(["Report generated on:", new Date().toLocaleDateString()]);
   const subjectListMaster = availableSubjects.map(s => subjectLabelsMap.get(s) ?? s).join(", ");
   rows.push(["Subjects included:", subjectListMaster]);
+  if (settings.sections.length > 0) {
+    rows.push(["Sections included:", settings.sections.join(", ")]);
+  }
   rows.push(["Combined Total Marks:", combinedTotalMarks.toString()]);
 
   const csvContent = rows
@@ -681,10 +754,11 @@ export function exportMasterSheet(
   const url = URL.createObjectURL(blob);
 
   const today = new Date().toISOString().split("T")[0];
+  const sectionsFile = settings.sections.length > 0 ? `_${settings.sections.join('-')}` : '';
   link.setAttribute("href", url);
   link.setAttribute(
     "download",
-    `master_sheet_${settings.grade}_${settings.examType}_${today}.csv`
+    `master_sheet_${settings.grade}${sectionsFile}_${settings.examType}_${today}.csv`
   );
   link.style.visibility = "hidden";
   document.body.appendChild(link);

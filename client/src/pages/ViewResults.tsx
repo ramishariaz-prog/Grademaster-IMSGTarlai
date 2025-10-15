@@ -277,11 +277,11 @@ export default function ViewResults() {
       if (settings.format === "pdf") {
         await exportConsolidatedReportCardToPDF(schoolFilteredResults, settings);
         
-        // Track consolidated export in PostHog
         posthog.capture('consolidated_export_generated', {
           format: 'PDF',
           reportType: settings.reportType,
           grade: settings.grade,
+          sections: settings.sections?.join(', ') || 'All',
           examType: settings.examType,
           subjectCount: settings.subjects?.length || 0,
           subjects: settings.subjects?.join(', ') || 'N/A'
@@ -292,13 +292,13 @@ export default function ViewResults() {
           description: "Consolidated report exported to PDF file",
         });
       } else {
-        const success = exportConsolidatedReportCard(schoolFilteredResults, settings);
+        const success = await exportConsolidatedReportCard(schoolFilteredResults, settings);
         if (success) {
-          // Track consolidated export in PostHog
           posthog.capture('consolidated_export_generated', {
             format: 'CSV',
             reportType: settings.reportType,
             grade: settings.grade,
+            sections: settings.sections?.join(', ') || 'All',
             examType: settings.examType,
             subjectCount: settings.subjects?.length || 0,
             subjects: settings.subjects?.join(', ') || 'N/A'

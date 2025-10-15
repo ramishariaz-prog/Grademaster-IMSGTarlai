@@ -153,6 +153,7 @@ export interface ConsolidatedExportSettings {
   reportType: "detailed" | "master";
   format: "pdf" | "csv";
   grade: string;
+  sections: string[];
   examType: string;
   subjects: string[];
   includeMarks: boolean;
