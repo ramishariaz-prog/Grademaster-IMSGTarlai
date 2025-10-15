@@ -1,0 +1,37 @@
+Admission No	Date of Admission	 Name of Student	Father’s Name 	 Date of Birth	Telephone (Office/Res.) 
+6812	14-5-2023	Feroz Mehmood	Naheed Mehmood	2-5-2016	92336-5270369
+6819	17-5-2023	M. Hasnain Tahir	Tahir Mehmood	2-2-2017	923325300632
+6752	5-5-2023	Ali Dastagir	Muhammad Bashir	25-3-2018	923425196647
+6760	5-5-2023	Abdul Hadi	Muhammad Arif	24-4-2018	923075486381
+6755	5-5-2023	M. Ahmed	Sajjad Ahmed	26-4-2015	923215099648
+6813	4-5-2023	M. Wasiullah	Azhar Mehmood	9-5-2016	923105927574
+6756	5-5-2023	Subhan Umair	Umair Mehmood	20-1-2016	92311377776
+6757	5-5-2023	Mehak Zara	Asad Ali Mirani	7-11-2017	923339204621
+6741	3-5-2023	M. Umer Shahid	Shahid Mehmood	26-12-2016	923365270369
+6750	5-5-2023	Syeda Ishal Zahra	Syed Safdar Hussain	22-7-2017	519217041
+6808	13-5-2023	M. Ayan	Zahoor Khan	9-12-2017	923215214478
+6809	13-5-2023	Ch. M. Shayan	Ch. Shanaqat	19-8-2017	923455184421
+6749	5-5-2023	Shariq Abbasi	Zeeshan Abbasi	20-7-2016	9231352160453
+6748	5-5-2023	Subhan Waheed Awan	Waheed Ahmed Awan	13-1-2018	923455414147
+6747	5-5-2023	Sardar Rohan Ali	Sardar Arfaq Ahmed	25-01-2017	923335506453
+6759	5-5-2023	M. Affan Ali	Esrar Hussain	22-1-2017	923135289869
+6743	3-5-2023	Szeeda Batool Zahra	Syed Kashif Hussain Shah	30-4-2017	9234347226252
+6744	5-5-2023	Hamza Ali	Muhammad Maskeen	7-1-2017	923429154566
+6745	5-5-2023	M. Huzaifa Zaheer	Zaheer Ahmed Awan	15-5-2018	923445211577
+6746	5-5-2023	M. Ammar Habib	Muhammad Rizan	5-11-2018	923455181876
+6156	5-10-2020	M. Mustafa Zaman	Ali Zaman	14-11-2014	923005370733
+6195	5-11-2020	Eshmal	Johar Ali	4-11-2016	923225184738
+6466	17-8-2021	Yashfa Noor	Sajjad	30-6-2017	923425636643
+6835	24-5-2023	Abdul Rafay Riaz	Muhammad Riaz	28-3-2017	923111533906
+6924	22-4-2024	Bilawal Shahid	Shahid Qayyum	30-4-2016	923152391198
+6926	23-4-2024	Muhammad Muneeb	Sanaullah	4-9-2017	923268626961
+6927	23-4-2024	Javeria Shabir	Mohammad Shabir	21-4-2014	923334632976
+6925	22-4-2024	Muhammad Ahmed Khan	Souhbatullah Khan	20-10-2015	923135191568
+6984	29-4-2024	Barrah Khabab	Khabab Ahsan	7-7-2016	923235255517
+6978	26-4-2024	Irfa Haroon	Haroon-ur-Rashid	1-12-2016	923437085094
+6928	23-4-2024	Hoorah Bibi	Nasir Khan	17-7-2015	923451590014
+5701	5-10-2020	Reham Shah	Zahoor Shah	14-8-2013	923125851090
+7060	17-04-25	M. Mahi Mughal	Zafar Hussain	27-07-2016	923005313328
+7059	17-04-25	Ubaid ur Rehman	Tanveer Ahmad	29-01-2018	923120888165
+7058	17-04-25	Farhan Haider	Waqar Ahmed	09-07-2017	923124637333
+5905	26-04-10	Laiba	Abdul Rehman	14-09-2014	923135997134
