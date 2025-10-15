@@ -18,7 +18,7 @@ export interface ExamResult {
 interface Student {
   id: string;
   name: string;
-  rollNumber: string;
+  admissionRegisterNo: string;
 }
 
 export async function exportResultToCSV(result: ExamResult): Promise<void> {
@@ -30,13 +30,13 @@ export async function exportResultToCSV(result: ExamResult): Promise<void> {
       try {
         const response = await fetch(`/api/students/${id}`);
         if (!response.ok) {
-          // Fallback: use student ID as name and rollNumber
-          return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
+          // Fallback: use student ID as name and admissionRegisterNo
+          return { id, name: `Student ${id.slice(0, 8)}`, admissionRegisterNo: id.slice(0, 8) };
         }
         return await response.json();
       } catch {
-        // Fallback: use student ID as name and rollNumber
-        return { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) };
+        // Fallback: use student ID as name and admissionRegisterNo
+        return { id, name: `Student ${id.slice(0, 8)}`, admissionRegisterNo: id.slice(0, 8) };
       }
     })
   );
@@ -83,7 +83,7 @@ export async function exportResultToCSV(result: ExamResult): Promise<void> {
     return {
       id: student.id,
       name: student.name,
-      rollNumber: student.rollNumber,
+      admissionRegisterNo: student.admissionRegisterNo,
       score: scoreData.score,
       absent: scoreData.absent,
       percentage,
@@ -105,13 +105,13 @@ export async function exportResultToCSV(result: ExamResult): Promise<void> {
   });
 
   studentResults.sort((a, b) => 
-    a.rollNumber.localeCompare(b.rollNumber, undefined, { numeric: true })
+    a.admissionRegisterNo.localeCompare(b.admissionRegisterNo, undefined, { numeric: true })
   );
 
   studentResults.forEach((student) => {
     rows.push([
       student.position?.toString() || "-",
-      student.rollNumber,
+      student.admissionRegisterNo,
       student.name,
       student.absent
         ? "-"
@@ -389,7 +389,7 @@ export async function exportConsolidatedReportCard(
           const studentResponse = await fetch(`/api/students/${id}`);
           if (!studentResponse.ok) {
             return { 
-              student: { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) },
+              student: { id, name: `Student ${id.slice(0, 8)}`, admissionRegisterNo: id.slice(0, 8) },
               classSection: null
             };
           }
@@ -412,7 +412,7 @@ export async function exportConsolidatedReportCard(
           return { student, classSection: null };
         } catch {
           return { 
-            student: { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) },
+            student: { id, name: `Student ${id.slice(0, 8)}`, admissionRegisterNo: id.slice(0, 8) },
             classSection: null
           };
         }
@@ -430,7 +430,7 @@ export async function exportConsolidatedReportCard(
       })
       .map(({ student }) => student)
       .sort((a, b) => 
-        a.rollNumber.localeCompare(b.rollNumber, undefined, { numeric: true })
+        a.admissionRegisterNo.localeCompare(b.admissionRegisterNo, undefined, { numeric: true })
       );
 
     const rows: string[][] = [];
@@ -453,7 +453,7 @@ export async function exportConsolidatedReportCard(
     rows.push(headerRow);
 
     filteredStudents.forEach((student) => {
-      const row: string[] = [student.rollNumber, student.name];
+      const row: string[] = [student.admissionRegisterNo, student.name];
 
       availableSubjects.forEach((subject) => {
         const result = subjectResultsMap.get(subject);
@@ -594,7 +594,7 @@ export async function exportMasterSheet(
         const studentResponse = await fetch(`/api/students/${id}`);
         if (!studentResponse.ok) {
           return { 
-            student: { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) },
+            student: { id, name: `Student ${id.slice(0, 8)}`, admissionRegisterNo: id.slice(0, 8) },
             classSection: null
           };
         }
@@ -617,7 +617,7 @@ export async function exportMasterSheet(
         return { student, classSection: null };
       } catch {
         return { 
-          student: { id, name: `Student ${id.slice(0, 8)}`, rollNumber: id.slice(0, 8) },
+          student: { id, name: `Student ${id.slice(0, 8)}`, admissionRegisterNo: id.slice(0, 8) },
           classSection: null
         };
       }
@@ -638,7 +638,7 @@ export async function exportMasterSheet(
   interface StudentMasterData {
     id: string;
     name: string;
-    rollNumber: string;
+    admissionRegisterNo: string;
     subjectMarks: Record<string, number | "Absent" | null>;
     totalObtained: number | null;
     percentage: number | null;
@@ -694,7 +694,7 @@ export async function exportMasterSheet(
     return {
       id: student.id,
       name: student.name,
-      rollNumber: student.rollNumber,
+      admissionRegisterNo: student.admissionRegisterNo,
       subjectMarks,
       totalObtained: finalTotalObtained,
       percentage,
@@ -706,7 +706,7 @@ export async function exportMasterSheet(
   });
 
   studentMasterData.sort((a, b) => 
-    a.rollNumber.localeCompare(b.rollNumber, undefined, { numeric: true })
+    a.admissionRegisterNo.localeCompare(b.admissionRegisterNo, undefined, { numeric: true })
   );
 
   const presentStudents = studentMasterData.filter(
@@ -764,7 +764,7 @@ export async function exportMasterSheet(
   rows.push(headerRow);
 
   studentMasterData.forEach((student) => {
-    const row: string[] = [student.rollNumber, student.name];
+    const row: string[] = [student.admissionRegisterNo, student.name];
 
     availableSubjects.forEach((subject) => {
       const mark = student.subjectMarks[subject];

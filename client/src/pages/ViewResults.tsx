@@ -317,6 +317,7 @@ export default function ViewResults() {
         }
       }
     } catch (error: any) {
+      console.error("Export error:", error);
       toast({
         title: "Export failed",
         description: error?.message || "Failed to export consolidated report. Please try again.",
