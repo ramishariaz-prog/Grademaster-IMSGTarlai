@@ -2,7 +2,8 @@
 
 ## Recent Changes (October 15, 2025)
 
--   **Grade-Based Profile System**: Completely transformed from teacher-based profiles to grade-based profiles. Users now select a school and grade (Prep, 1, 2, 3, 4, 5) instead of school and teacher. All data filtering throughout the application now uses the selected grade. Forms automatically pre-fill the grade from the selected profile. This simplifies the workflow for managing results by grade level.
+-   **Section-Based Profile System**: Transformed from grade-based to **class-based profiles** (school + grade + section). Users now select a specific class (e.g., "Grade 1, Section A") and see ONLY students from that section. Each section is completely isolated - Grade 1 A students are separate from Grade 1 B. Profile selection stores classId, grade, and section. All filtering uses classId for complete data isolation between sections.
+-   **Removed Duplicate Class**: Eliminated duplicate "Grade I, Section A" class (33 students) which was a duplicate of "Grade 1, A". Migration files updated to reflect 496 students across 15 classes (down from 529 students, 16 classes).
 -   **Prep Grade Support**: Added "Prep" (Preparatory) grade support alongside Grades 1-5. Profile selection and all grade displays now correctly show "Prep" without "Grade" prefix, while numbered grades show as "Grade 1", "Grade 2", etc.
 
 ## Previous Changes (October 8, 2025)
@@ -43,7 +44,7 @@ The frontend is built with **React + TypeScript** for a component-based UI with 
 
 **Key Features:**
 
--   **Grade-Based Profile Selection**: Users select a school and grade (Prep, 1, 2, 3, 4, 5) to work with. Profile selection is persisted locally. Protected routes redirect to selection if no profile is set. All data is filtered by the selected school and grade throughout the application.
+-   **Class-Based Profile Selection**: Users select a school and specific class/section (e.g., "Prep, Section A" or "Grade 1, Section B") to work with. Profile selection stores classId, grade, and section, persisted locally. Protected routes redirect to selection if no profile is set. All data is filtered by the selected classId throughout the application - each section is completely isolated.
 -   **School Management**: Full CRUD operations for schools, with unique naming, and cascade deletion to associated classes, students, and results.
 -   **Data Isolation**: Ensures users only access data related to their selected school and grade through filtering at both frontend and backend levels.
 -   **Class Management**: Creation and management of student classes linked to schools, including grade and optional section name. Student profiles include admission register number, name, father's name, dates, and contact information.

@@ -11,6 +11,7 @@ export const examResults = pgTable("exam_results", {
   subject: text("subject"),
   totalMarks: integer("total_marks").notNull(),
   studentScores: text("student_scores").notNull(),
+  classId: varchar("class_id").references(() => classes.id, { onDelete: "cascade" }),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
