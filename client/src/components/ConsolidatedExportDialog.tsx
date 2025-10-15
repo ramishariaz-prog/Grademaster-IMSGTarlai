@@ -66,8 +66,8 @@ export function ConsolidatedExportDialog({
     },
   });
 
-  const selectedSubjects = form.watch("subjects");
-  const selectedSections = form.watch("sections");
+  const selectedSubjects = form.watch("subjects") || [];
+  const selectedSections = form.watch("sections") || [];
   const selectedGrade = form.watch("grade");
   const reportType = form.watch("reportType");
   const format = form.watch("format");
@@ -126,64 +126,35 @@ export function ConsolidatedExportDialog({
             <>
             <div className="space-y-4">
               <h4 className="font-medium text-sm">Basic Filters</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="grade"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Grade *</FormLabel>
-                      <Select
-                        onValueChange={(value) => {
-                          field.onChange(value);
-                          form.setValue("sections", []);
-                        }}
-                        value={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger data-testid="consolidated-select-grade">
-                            <SelectValue placeholder="Select grade" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {GRADES.map((grade) => (
-                            <SelectItem key={grade} value={grade}>
-                              {grade}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="examType"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Assessment Type *</FormLabel>
-                      <Select
-                        onValueChange={field.onChange}
-                        value={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger data-testid="consolidated-select-exam-type">
-                            <SelectValue placeholder="Select assessment type" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {EXAM_TYPES.map((type) => (
-                            <SelectItem key={type} value={type}>
-                              {type}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </FormItem>
-                  )}
-                />
-              </div>
+              <FormField
+                control={form.control}
+                name="grade"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Grade *</FormLabel>
+                    <Select
+                      onValueChange={(value) => {
+                        field.onChange(value);
+                        form.setValue("sections", []);
+                      }}
+                      value={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger data-testid="consolidated-select-grade">
+                          <SelectValue placeholder="Select grade" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {GRADES.map((grade) => (
+                          <SelectItem key={grade} value={grade}>
+                            {grade}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
             </div>
 
             {selectedGrade && (
@@ -213,6 +184,35 @@ export function ConsolidatedExportDialog({
                 </div>
               </div>
             )}
+
+            <div className="space-y-4">
+              <FormField
+                control={form.control}
+                name="examType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Assessment Type *</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      value={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger data-testid="consolidated-select-exam-type">
+                          <SelectValue placeholder="Select assessment type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {EXAM_TYPES.map((type) => (
+                          <SelectItem key={type} value={type}>
+                            {type}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+            </div>
 
             {!isSpellingBee && (
               <div className="space-y-4">
