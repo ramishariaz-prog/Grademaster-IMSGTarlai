@@ -2,7 +2,9 @@ import { createContext, useContext, useState, useEffect, type ReactNode } from "
 import type { School } from "@shared/schema";
 
 interface SelectedProfile {
+  classId: string;
   grade: string;
+  section: string;
   school: School;
 }
 
