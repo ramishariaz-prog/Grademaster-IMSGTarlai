@@ -41,7 +41,7 @@ export default function Dashboard() {
   const { data: classes = [] } = useQuery<Class[]>({
     queryKey: ["/api/classes", { schoolId: selectedProfile?.school.id }],
     enabled: !!selectedProfile,
-    select: (data) => data.filter(c => c.grade === selectedProfile?.grade),
+    select: (data) => data.filter(c => c.id === selectedProfile?.classId),
   });
 
   const { data: allSchoolStudents = [] } = useQuery<any[]>({
@@ -72,15 +72,14 @@ export default function Dashboard() {
 
   const schoolFilteredResults = useMemo(() => {
     if (schoolStudentIds.size === 0) {
-      const schoolGrades = new Set(classes.map(c => c.grade));
-      return parsedResults.filter(result => schoolGrades.has(result.grade));
+      return [];
     }
     
     return parsedResults.filter(result => {
       const resultStudentIds = Object.keys(result.studentScores);
       return resultStudentIds.some(studentId => schoolStudentIds.has(studentId));
     });
-  }, [parsedResults, schoolStudentIds, classes]);
+  }, [parsedResults, schoolStudentIds]);
 
   const classStats = useMemo(() => {
     const stats = new Map<string, {
