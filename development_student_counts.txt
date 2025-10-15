@@ -1,0 +1,37 @@
+DEVELOPMENT DATABASE (CORRECT - 496 STUDENTS TOTAL):
+=========================================================
+Prep A: 27 students
+Prep B: 23 students
+Grade 1 A: 33 students
+Grade 1 B: 31 students
+Grade 2 A: 31 students
+Grade 2 B: 26 students
+Grade 2 C: 31 students
+Grade 3 A: 37 students
+Grade 3 B: 38 students
+Grade 3 C: 36 students
+Grade 4 A: 45 students
+Grade 4 B: 39 students
+Grade 5 A: 31 students
+Grade 5 B: 29 students
+Grade 5 C: 39 students
+=========================================================
+TOTAL: 496 STUDENTS
+
+RUN THIS IN PRODUCTION TO SEE WHAT'S MISSING:
+Copy and paste into production SQL runner:
+
+SELECT 
+  c.grade, 
+  c.name as section, 
+  COUNT(s.id) as student_count 
+FROM classes c 
+LEFT JOIN students s ON s.class_id = c.id 
+WHERE c.school_id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2' 
+GROUP BY c.id, c.grade, c.name 
+ORDER BY 
+  CASE 
+    WHEN c.grade = 'Prep' THEN 0 
+    ELSE CAST(c.grade AS INTEGER) 
+  END, 
+  c.name;
