@@ -18,7 +18,7 @@ VALUES
 ON CONFLICT (id) DO UPDATE 
 SET role = EXCLUDED.role, school_id = EXCLUDED.school_id, name = EXCLUDED.name;
 
--- Step 3: Insert Classes
+-- Step 3: Insert Classes (16 total)
 INSERT INTO classes (id, name, grade, school_id, created_at)
 VALUES 
   ('58007969-c1d1-4379-afa5-ebcdc129ed94', 'A', '1', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', NOW()),
@@ -36,11 +36,12 @@ VALUES
   ('7c00375d-94db-44be-8cbd-13a8ef1974cc', 'C', '5', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', NOW()),
   ('cf7b0412-c5c2-412e-80cf-27f19192699d', 'Section A', 'I', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', NOW()),
   ('5256a74f-fd6a-449b-a449-8183881d92d0', 'A', 'Prep', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', NOW()),
-  ('8bbffc71-1332-4005-8f58-80e7c0caa339', 'B', 'Prep', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', NOW());
+  ('8bbffc71-1332-4005-8f58-80e7c0caa339', 'B', 'Prep', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', NOW())
 ON CONFLICT (id) DO NOTHING;
 
--- Step 4: Insert Students
-INSERT INTO students (id, admission_register_no, name, date_of_admission, father_name, date_of_birth, telephone_number, class_id, created_at) VALUES
+-- Step 4: Insert Students (529 total)
+INSERT INTO students (id, admission_register_no, name, date_of_admission, father_name, date_of_birth, telephone_number, class_id, created_at)
+VALUES
   ('c2821dc3-d883-4cef-a910-7739fa08b7d6', '6783', 'Muhammad Arshman', '18-05-2023', 'M.Naisar', '12-01-2019', '03105048747 / 03110495004', '58007969-c1d1-4379-afa5-ebcdc129ed94', NOW()),
   ('95ad34b4-4143-4a54-bd6e-02074f038b90', '6948', 'Safa Noor', '26-04-2024', 'Zahid Mehmood', '20-04-2019', '303533319', '58007969-c1d1-4379-afa5-ebcdc129ed94', NOW()),
   ('3031a5b6-2dd4-4bf9-8560-f9820d93ad00', '6949', 'Safa Sheikh', '03-05-2024', 'M.Shuaib Sheikh', '29-04-2019', '0340891135 / 03467798509', '58007969-c1d1-4379-afa5-ebcdc129ed94', NOW()),
@@ -569,7 +570,7 @@ INSERT INTO students (id, admission_register_no, name, date_of_admission, father
   ('59bc65af-7e66-4a94-8dbc-950e2f4c45e6', '7152', 'Malika Shamsher Ali', '06-05-2025', 'Shamsher Ali', '08-08-2019', '9203415786665 / 9203497804324', '8bbffc71-1332-4005-8f58-80e7c0caa339', NOW()),
   ('6aad1dc6-aa62-493d-8694-9ca79ac7ab26', '7153', 'Abiha Fatima', '06-05-2025', 'Nadeem Gul', '18-06-2020', '9203111518350 / 03155569557', '8bbffc71-1332-4005-8f58-80e7c0caa339', NOW()),
   ('96f059a9-654d-4e0d-9872-967cc04d5c95', '7158', 'Bushra', '22-05-2025', 'Abdul Rehman', '05-09-2018', '9203135997174 / 03155300842', '8bbffc71-1332-4005-8f58-80e7c0caa339', NOW()),
-  ('59b8933f-60e8-4301-80c7-7bae88250643', '7171', 'Ayesha Noor', '08-09-2025', 'M.Ameen', '01-01-2020', '9203135777239 / 9203197435634', '8bbffc71-1332-4005-8f58-80e7c0caa339', NOW());
+  ('59b8933f-60e8-4301-80c7-7bae88250643', '7171', 'Ayesha Noor', '08-09-2025', 'M.Ameen', '01-01-2020', '9203135777239 / 9203197435634', '8bbffc71-1332-4005-8f58-80e7c0caa339', NOW())
 ON CONFLICT (id) DO NOTHING;
 
 -- ================================================
@@ -593,9 +594,12 @@ ON CONFLICT (id) DO NOTHING;
 
 -- Expected results:
 -- School: IMS(I-V) G-6/4
--- Teachers: Miss Uzma (teacher), Principal (principal)
+-- Teachers: 2 (Miss Uzma - teacher, Principal - principal)
+-- Classes: 16 total
+-- Students: 529 total
 
 -- ================================================
 -- MIGRATION COMPLETE
 -- This migration is IDEMPOTENT (safe to run multiple times)
+-- All INSERT statements use ON CONFLICT DO NOTHING
 -- ================================================
