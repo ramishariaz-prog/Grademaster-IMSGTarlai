@@ -1,13 +1,21 @@
--- Step 1: School and Teachers
--- Run this first in Production database
+-- ================================================
+-- Step 1: Insert School and Teachers
+-- RUN THIS FIRST
+-- ================================================
 
+-- Insert School
 INSERT INTO schools (id, name, created_at)
-VALUES ('26af7213-0628-44d8-9400-94ea493913d3', 'IMCG (Golra)', NOW())
+VALUES ('829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', 'IMS(I-V) G-6/4', NOW())
 ON CONFLICT (id) DO NOTHING;
 
+-- Insert Teachers
 INSERT INTO teachers (id, name, school_id, role, created_at)
 VALUES 
-  ('a6318aec-a02a-49e7-b6b5-7b6a728b0472', 'Miss. Shazia Faisal', '26af7213-0628-44d8-9400-94ea493913d3', 'teacher', NOW()),
-  ('4bf7e418-f339-4352-b921-0a9d5b037a18', 'Principal', '26af7213-0628-44d8-9400-94ea493913d3', 'principal', NOW())
+  ('f77c5bb2-f9ad-4361-be8a-c0b100e1d1b1', 'Miss Uzma', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', 'teacher', NOW()),
+  ('de8a9ce5-5959-48c8-9e69-cea1934fdaa4', 'Principal', '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2', 'principal', NOW())
 ON CONFLICT (id) DO UPDATE 
 SET role = EXCLUDED.role, school_id = EXCLUDED.school_id, name = EXCLUDED.name;
+
+-- Verify
+-- SELECT * FROM schools WHERE id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2';
+-- SELECT * FROM teachers WHERE school_id = '829e991a-5c1f-4c48-9d81-2ad4bc8ed9f2';
