@@ -1,0 +1,39 @@
+Admission No	Date of Admission	 Name of Student	Father’s Name 	 Date of Birth	Telephone (Office/Res.) 
+5905	26-4-19	Laiba	 Abdul Rehman	14-09-14	923135997174
+5904	26-4-19	Ayesha	Muhammad Zubair	29-11-13	923215134611
+6643	2-8-22	 Ayat Fatima	Iftikhar Hussain	4-3-2017	923005253128
+6642	02-08-22	Zahra Batool	Ramiz Anjum	25-1-17	923499230275
+6644	2-8-22	Nadra Bibi	M. Ilyas Khan	9-9-17	923325393702
+6647	2-8-22	Maham Noor	Adil Murad	6-8-2017	92331592211
+6648	2-8-22	Sataish	Aqeel Iqbal	20-12-16  	923240094144
+6445	17-8-21	Zainab Shamsher	Shamsher Ali	16-3-2017	92338429369
+6685	23-8-22	Ume Roman	Kashif Javed	23-6-18	923185364505
+6583	2-8-22	Asifa Sikandar	Sikandar Hayat	18-7-2015	923165546120
+6572	2-8-22	Ayesha Waheed	Abdul Waheed	29-8-16	923125990425
+6697	23-8-22	Konain Zahra	M. Altaf Hussain	3-11-2016	923205555052
+6920	23-4-24	 Eraj Choudhary	Muhammad Nadeem 	22-2-16	923145328534
+6635	2-8-22	 Sheikh Kamil Ali 	Sheikh Rasheed 	22-8-16	923235002038
+6628	2-8-22	Arham 	Khuram Shehzad 	3-12-17	92331567935
+6634	2-8-22	Muhammad Aqeel	Ishtiaq Ahmed 	15-6-17	923335635495
+6669	12-8-22	Ghulam Mustafa Aslam	M. Aslam Khan	12-11-16	923243438590
+6407	17-8-21	Muhammad Umair Ali	M. Shahzad	13-4-16 	923325037732
+6414	17-8-21	Ch. M. Zohaib	M. Nadeem	14-5-2016	923215468104
+6423	17-8-21	Ammad Adeel	M. Adeel 	4-8-2017	923009722823
+6692	25-9-25	M. Ahsan	M. Javed	 25-9-14	
+6472	20-9-21	Muhammad Hussain	Munsaf Khan 	21-4-16	923235539964
+6875	17-8-23	Anoosh Shahbaz	Shahbaz Masih	26-9-17	923085720337
+6417	17-8-21	Muhammad Raffay	M. Faisal	9-2-2017	923315578922
+6420	17-8-21 	Muhammad Ali 	Aamir Khan	23-10-2015	923445495769
+6922	23-4-2024	M. Ahmed Ali	Tauqeer Ahmed	17-12-2015	923215446845
+6975	 24-4-24	Syed Murtijiz Ali	Syed Nasir Abbas	27-11-14	923358291243
+6975	 24-4-24	Habib ur Rehman 	Muhammad Najam 	1-8-12	923425916580
+7001	10-6-24	Fawad Hassan	Tanveer Abbas	14-8-14	923045403740
+7032		Abdul Hadi	 Late Raja Muhammad Zaheer	28-4-2017	923369397246
+6731	20-10-22	Muhammad Asif	Seen Gul	15-4-2017	923218509887
+6921	23-4-2024	Maimoona Gul	Asmatullah	18-8-2017	923212105000
+7055	23-4-2024	 M. Arham	 Rashid Mehmood Abbasi	29-7-2016	923125324302
+7057	17-4-2025	Kinza Fatima 	Ehsan Abbas	11-10-2017	
+7056	17-4-2025	Ayan Ali	 Arif Ali	20-5-2016	923055238689
+7052	17-4-2025	M. Abdullah	 Amjad Hussain	 28-2-2017	923107951919
+7054	17-4-2025	 Mohsan	Muhammad Akram	6-8-2015	923406089519
+7053	17-4-2025	 M. Ahmed	Amjad Hussain	28-2-2017	923335562550
