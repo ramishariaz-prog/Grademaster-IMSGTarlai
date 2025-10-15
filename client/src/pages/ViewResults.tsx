@@ -65,7 +65,7 @@ export default function ViewResults() {
   const { data: classes = [] } = useQuery<Class[]>({
     queryKey: ["/api/classes", { schoolId: selectedProfile?.school.id }],
     enabled: !!selectedProfile,
-    select: (data) => data.filter(c => c.grade === selectedProfile?.grade),
+    select: (data) => data.filter(c => c.id === selectedProfile?.classId),
   });
 
   const deleteMutation = useMutation({
@@ -129,15 +129,15 @@ export default function ViewResults() {
     });
   }, [classes]);
 
-  // Filter results to only show those that contain students from this school
+  // Filter results to only show those that contain students from this specific class
   const schoolFilteredResults = useMemo(() => {
     if (schoolStudentIds.size === 0) {
-      // If no students yet, fall back to grade-based filtering
-      const schoolGrades = new Set(classes.map(c => c.grade));
-      return parsedResults.filter(result => schoolGrades.has(result.grade));
+      // If no students yet, fall back to class-based filtering
+      const classIds = new Set(classes.map(c => c.id));
+      return parsedResults.filter(result => classIds.has(result.classId));
     }
     
-    // Filter by checking if any student in the result is from this school
+    // Filter by checking if any student in the result is from this class
     return parsedResults.filter(result => {
       const resultStudentIds = Object.keys(result.studentScores);
       return resultStudentIds.some(studentId => schoolStudentIds.has(studentId));
