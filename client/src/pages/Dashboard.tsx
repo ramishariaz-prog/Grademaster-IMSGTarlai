@@ -91,7 +91,7 @@ export default function Dashboard() {
     }>();
 
     classes.forEach((classItem) => {
-      const classResults = schoolFilteredResults.filter(r => r.grade === classItem.grade);
+      const classResults = schoolFilteredResults;
       const classStudents = allSchoolStudents.filter((s: any) => s.classId === classItem.id);
       
       let totalScores = 0;
