@@ -38,12 +38,13 @@ interface AddClassDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   schoolId: string;
+  initialGrade?: string;
 }
 
-export function AddClassDialog({ open, onOpenChange, schoolId }: AddClassDialogProps) {
+export function AddClassDialog({ open, onOpenChange, schoolId, initialGrade }: AddClassDialogProps) {
   const { toast } = useToast();
   const [sectionName, setSectionName] = useState("");
-  const [grade, setGrade] = useState("");
+  const [grade, setGrade] = useState(initialGrade || "");
   const [students, setStudents] = useState<StudentInput[]>([
     { 
       id: "1", 

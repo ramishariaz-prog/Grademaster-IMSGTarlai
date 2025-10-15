@@ -1,8 +1,8 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
-import type { Teacher, School } from "@shared/schema";
+import type { School } from "@shared/schema";
 
 interface SelectedProfile {
-  teacher: Teacher;
+  grade: string;
   school: School;
 }
 
@@ -10,12 +10,11 @@ interface SelectedProfileContextType {
   selectedProfile: SelectedProfile | null;
   setSelectedProfile: (profile: SelectedProfile | null) => void;
   clearSelectedProfile: () => void;
-  isPrincipal: boolean;
 }
 
 const SelectedProfileContext = createContext<SelectedProfileContextType | undefined>(undefined);
 
-const STORAGE_KEY = "selectedTeacherProfile";
+const STORAGE_KEY = "selectedGradeProfile";
 
 export function SelectedProfileProvider({ children }: { children: ReactNode }) {
   const [selectedProfile, setSelectedProfileState] = useState<SelectedProfile | null>(() => {
@@ -61,10 +60,8 @@ export function SelectedProfileProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(STORAGE_KEY);
   };
 
-  const isPrincipal = selectedProfile?.teacher?.role === "principal";
-
   return (
-    <SelectedProfileContext.Provider value={{ selectedProfile, setSelectedProfile, clearSelectedProfile, isPrincipal }}>
+    <SelectedProfileContext.Provider value={{ selectedProfile, setSelectedProfile, clearSelectedProfile }}>
       {children}
     </SelectedProfileContext.Provider>
   );

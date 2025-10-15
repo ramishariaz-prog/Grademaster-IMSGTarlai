@@ -65,6 +65,7 @@ export default function ViewResults() {
   const { data: classes = [] } = useQuery<Class[]>({
     queryKey: ["/api/classes", { schoolId: selectedProfile?.school.id }],
     enabled: !!selectedProfile,
+    select: (data) => data.filter(c => c.grade === selectedProfile?.grade),
   });
 
   const deleteMutation = useMutation({

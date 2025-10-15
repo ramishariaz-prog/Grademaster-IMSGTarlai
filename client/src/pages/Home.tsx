@@ -83,7 +83,7 @@ export default function Home() {
         presentCount: presentCount,
         schoolId: selectedProfile?.school.id,
         schoolName: selectedProfile?.school.name,
-        teacherName: selectedProfile?.teacher.name
+        selectedGrade: selectedProfile?.grade
       });
 
       toast({
@@ -126,7 +126,11 @@ export default function Home() {
       <div className="max-w-7xl mx-auto px-6 py-8">
         <Card className="p-8 mb-8">
           <h2 className="text-xl font-semibold mb-6">Enter Exam Details</h2>
-          <ExamParameterForm onSubmit={handleParameterSubmit} schoolId={selectedProfile.school.id} />
+          <ExamParameterForm 
+            onSubmit={handleParameterSubmit} 
+            schoolId={selectedProfile.school.id} 
+            initialGrade={selectedProfile.grade}
+          />
         </Card>
 
         {examParams && (

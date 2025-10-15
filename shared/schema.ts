@@ -113,6 +113,24 @@ export const insertTeacherSchema = createInsertSchema(teachers).omit({
 export type InsertTeacher = z.infer<typeof insertTeacherSchema>;
 export type Teacher = typeof teachers.$inferSelect;
 
+// Grade profiles schema - replaces teacher-based profiles
+export const gradeProfiles = pgTable("grade_profiles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  schoolId: varchar("school_id").notNull().references(() => schools.id, { onDelete: "cascade" }),
+  grade: text("grade").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  uniqueGradePerSchool: unique().on(table.grade, table.schoolId),
+}));
+
+export const insertGradeProfileSchema = createInsertSchema(gradeProfiles).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertGradeProfile = z.infer<typeof insertGradeProfileSchema>;
+export type GradeProfile = typeof gradeProfiles.$inferSelect;
+
 export const dataMigrations = pgTable("data_migrations", {
   version: varchar("version").primaryKey(),
   appliedAt: timestamp("applied_at").defaultNow().notNull(),

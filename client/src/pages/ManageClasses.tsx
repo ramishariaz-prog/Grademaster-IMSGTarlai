@@ -37,9 +37,10 @@ export default function ManageClasses() {
   const [expandedClasses, setExpandedClasses] = useState<Set<string>>(new Set());
 
   const { data: classes = [], isLoading, refetch } = useQuery<Class[]>({
-    queryKey: ["/api/classes", { schoolId: selectedProfile?.school.id }],
-    enabled: !!selectedProfile && !!selectedProfile.school?.id,
+    queryKey: ["/api/classes", { schoolId: selectedProfile?.school.id, grade: selectedProfile?.grade }],
+    enabled: !!selectedProfile && !!selectedProfile.school?.id && !!selectedProfile.grade,
     staleTime: 0,
+    select: (data) => data.filter(c => c.grade === selectedProfile?.grade),
   });
 
   useEffect(() => {
@@ -49,11 +50,11 @@ export default function ManageClasses() {
   }, [classes]);
 
   useEffect(() => {
-    if (selectedProfile?.school.id) {
+    if (selectedProfile?.school.id && selectedProfile?.grade) {
       queryClient.invalidateQueries({ queryKey: ["/api/classes"] });
       refetch();
     }
-  }, [selectedProfile?.school.id, refetch]);
+  }, [selectedProfile?.school.id, selectedProfile?.grade, refetch]);
 
   const { data: studentsData = {} } = useQuery<Record<string, Student[]>>({
     queryKey: ["/api/students/by-classes", { classIds: classes.map(c => c.id).join(",") }],
@@ -237,6 +238,7 @@ export default function ManageClasses() {
           open={isAddDialogOpen}
           onOpenChange={setIsAddDialogOpen}
           schoolId={selectedProfile.school.id}
+          initialGrade={selectedProfile.grade}
         />
       )}
 

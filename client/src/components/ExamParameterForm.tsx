@@ -38,9 +38,10 @@ type FormData = z.infer<typeof formSchema>;
 interface ExamParameterFormProps {
   onSubmit: (data: FormData) => void;
   schoolId: string;
+  initialGrade?: string;
 }
 
-export function ExamParameterForm({ onSubmit, schoolId }: ExamParameterFormProps) {
+export function ExamParameterForm({ onSubmit, schoolId, initialGrade }: ExamParameterFormProps) {
   const { data: classes = [], isLoading: isLoadingClasses } = useQuery<Class[]>({
     queryKey: ["/api/classes", { schoolId }],
   });
@@ -60,7 +61,7 @@ export function ExamParameterForm({ onSubmit, schoolId }: ExamParameterFormProps
     resolver: zodResolver(formSchema),
     defaultValues: {
       date: "",
-      grade: "",
+      grade: initialGrade || "",
       examType: "",
       subject: "",
       totalMarks: "",
