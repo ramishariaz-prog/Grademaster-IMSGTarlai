@@ -99,7 +99,26 @@ export default function SelectProfile() {
     const selectedCombo = allGradeSections.find(gs => gs.value === selectedGradeSection);
 
     if (school && selectedCombo) {
-      setSelectedProfile({ school, grade: selectedCombo.grade });
+      // Find the matching class from database
+      const matchingClass = classes.find(
+        c => c.grade === selectedCombo.grade && c.name === selectedCombo.section
+      );
+
+      if (!matchingClass) {
+        toast({
+          title: "Class Not Found",
+          description: `No class found for ${selectedCombo.label}. Please create the class first.`,
+          variant: "destructive",
+        });
+        return;
+      }
+
+      setSelectedProfile({ 
+        school, 
+        classId: matchingClass.id,
+        grade: selectedCombo.grade,
+        section: selectedCombo.section
+      });
       setLocation("/dashboard");
     }
   };
