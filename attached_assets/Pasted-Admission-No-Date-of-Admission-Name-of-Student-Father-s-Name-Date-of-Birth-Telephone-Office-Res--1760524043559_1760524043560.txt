@@ -1,0 +1,32 @@
+Admission No	Date of Admission	 Name of Student	Father’s Name 	 Date of Birth	Telephone (Office/Res.) 
+6721	15-9-22	Saima Noor	Muhammad Hussain	8-2-2017	923017400008
+6595	2-8-22	Muntaha Sajjad	Sajjad Ahmed	2-6-2017	923445394655
+6606	2-8-22	Hasnain Adil	Adil Rehman	9-4-2018	923025273326
+6893	17-10-23	Hammad	Abdul Ghaffar	11-3-2018	923212134277
+6610	2-8-22	Hoorain Zard	S. Zahoor Hussain Shah	13-9-2018	923452674563
+6614	2-8-22	Muhammad Aqiib	Manzoor Ahmed	31-8-2018	923335636992
+6711	2-8-22	Umaima	Mukhtar Amal	15-7-2018	923336731486
+6801	12-5-23	Raja Furqan Ali	Raja Faizan Ali	16-7-2018	923115452519
+6781	8-5-23	Fiza Batool	Rameez Anjum	17-12-2018	923405746263
+6784	8-5-23	Warisha Abid	Abid Khan	6-10-2018	923405986402
+6782	8-5-23	Warisha Fatima	Allah Ditta	7-6-2018	923009539001
+6810	13-5-23	Kanwal Asif	Muhammad Asif	15-1-2019	923095988139
+6800	12-5-23	Fahad Anees	Anees Ahmed Touqeer	10-6-2018	923465245087
+6779	8-5-23	Muhammad Talha	Asif Khan	5-9-2018	923345442172
+6780	8-5-23	Ayeza Fatima	Khurram Shahzad	20-4-2010	923339810371
+6802	12-5-23	Abdul Moiz	Raza Ahmed	20-8-2018	923465171891
+6832	22-5-23	Rania Khalid	Khalid Hussain	26-3-2018	923125434518
+6720	15-5-22	Iqra Noor	Muhammad Hussain	25-2-2018	923017400008
+6843	25-5-23	Mahnoor	Abdul Rauf Rufee	01-12-2017	923315010308
+6849	29-5-23	Hajra Shafi	Shafi-ur-Rehman	21-8-2017	923345082540
+6877	22-8-23	Amara Imran	Muhammad Imran Rafiq	11-12-2017	923335258218
+6889	3-10-23	Aima Sadheer	Sadheer Sarwar	27-6-2019	923465601738
+6894	25-10-23	M. Ibrahim Khan	Danish Khan	19-9-2018	923215300480
+7021	13-8-24	Syed Wasif Hussain	Kamran Hussain Shah	28-6-2018	923335319092
+7030	17-10-24	Hayan Ali	Raja Muhammad Zahoor	17-10-2017	923363972246
+6585	2-8-22	Mahrukh Bibi	Umar Bilal Shah	12-9-2013	923325495996
+6630	2-8-22	Muhammad Ibrahim	Faisal Mehmood	2-7-2018	923008309041
+6649	2-8-22	Rubab Mohsin	M. Mohsin Raza	25-9-2018	923008309041
+6826	17-5-23	Syed Ahmed Ali	Syed Ali Raza Jaffri	19-7-2018	923005561436
+6873	15-8-23	Muhammad Rayyan	Noman Shahzad	27-3-2019	923348743838
+6876	22-8-23	M. Hashir Khan	M. Ilyas Khan	12-08-2019	923325393702
