@@ -22,7 +22,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { Plus, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import { GRADES } from "@/lib/students";
+import { GRADES, GRADE_SECTIONS } from "@/lib/students";
 
 interface StudentInput {
   id: string;
@@ -59,7 +59,7 @@ export function AddClassDialog({ open, onOpenChange, schoolId, initialGrade }: A
 
   const createClassMutation = useMutation({
     mutationFn: async (data: {
-      name: string | null;
+      name: string;
       grade: string;
       schoolId: string;
       students: StudentInput[];
@@ -144,6 +144,15 @@ export function AddClassDialog({ open, onOpenChange, schoolId, initialGrade }: A
       return;
     }
 
+    if (!sectionName) {
+      toast({
+        title: "Missing information",
+        description: "Please select a section.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     // Check for incomplete students
     const incompleteStudents = students.filter((s) => {
       const hasAnyData = s.admissionRegisterNo || s.name || 
@@ -184,7 +193,7 @@ export function AddClassDialog({ open, onOpenChange, schoolId, initialGrade }: A
     }
 
     createClassMutation.mutate({
-      name: sectionName || null,
+      name: sectionName,
       grade,
       schoolId,
       students: completeStudents,
@@ -197,7 +206,7 @@ export function AddClassDialog({ open, onOpenChange, schoolId, initialGrade }: A
         <DialogHeader>
           <DialogTitle>Add New Class</DialogTitle>
           <DialogDescription>
-            Select a grade and optionally add a section name, then add students with their complete profiles
+            Select a grade and section, then add students with their complete profiles
           </DialogDescription>
         </DialogHeader>
 
@@ -205,7 +214,13 @@ export function AddClassDialog({ open, onOpenChange, schoolId, initialGrade }: A
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="grade">Grade</Label>
-              <Select value={grade} onValueChange={setGrade}>
+              <Select 
+                value={grade} 
+                onValueChange={(value) => {
+                  setGrade(value);
+                  setSectionName("");
+                }}
+              >
                 <SelectTrigger id="grade" data-testid="select-grade">
                   <SelectValue placeholder="Select grade" />
                 </SelectTrigger>
@@ -219,14 +234,23 @@ export function AddClassDialog({ open, onOpenChange, schoolId, initialGrade }: A
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="section-name">Section Name (Optional)</Label>
-              <Input
-                id="section-name"
-                placeholder="e.g., A, B, C"
-                value={sectionName}
-                onChange={(e) => setSectionName(e.target.value)}
-                data-testid="input-section-name"
-              />
+              <Label htmlFor="section-name">Section</Label>
+              <Select 
+                value={sectionName} 
+                onValueChange={setSectionName}
+                disabled={!grade}
+              >
+                <SelectTrigger id="section-name" data-testid="select-section">
+                  <SelectValue placeholder={grade ? "Select section" : "Select grade first"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {grade && GRADE_SECTIONS[grade]?.map((section) => (
+                    <SelectItem key={section} value={section}>
+                      {section}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 

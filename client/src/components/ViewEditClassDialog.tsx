@@ -12,6 +12,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, X, Save } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -24,6 +31,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { GRADE_SECTIONS } from "@/lib/students";
 
 interface StudentInput {
   id: string;
@@ -203,14 +211,22 @@ export function ViewEditClassDialog({
               <Input value={classData.grade} disabled data-testid="input-grade" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="edit-section-name">Section Name (Optional)</Label>
-              <Input
-                id="edit-section-name"
-                placeholder="e.g., A, B, C"
-                value={sectionName}
-                onChange={(e) => setSectionName(e.target.value)}
-                data-testid="input-edit-section-name"
-              />
+              <Label htmlFor="edit-section-name">Section</Label>
+              <Select 
+                value={sectionName} 
+                onValueChange={setSectionName}
+              >
+                <SelectTrigger id="edit-section-name" data-testid="select-edit-section">
+                  <SelectValue placeholder="Select section" />
+                </SelectTrigger>
+                <SelectContent>
+                  {classData && GRADE_SECTIONS[classData.grade]?.map((section) => (
+                    <SelectItem key={section} value={section}>
+                      {section}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 

@@ -12,8 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import type { School } from "@shared/schema";
 import { GraduationCap, Plus } from "lucide-react";
-
-const GRADES = ["Prep", "1", "2", "3", "4", "5"];
+import { GRADES } from "@/lib/students";
 
 export default function SelectProfile() {
   const [, setLocation] = useLocation();

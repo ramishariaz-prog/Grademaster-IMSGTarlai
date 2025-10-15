@@ -16,23 +16,16 @@ export const PAKISTANI_STUDENTS = [
   { id: "15", name: "Saad Iqbal" },
 ];
 
-export const GRADES = [
-  "Prep - A",
-  "Prep - B",
-  "1 - A",
-  "1 - B",
-  "2 - A",
-  "2 - B",
-  "2 - C",
-  "3 - A",
-  "3 - B",
-  "3 - C",
-  "4 - A",
-  "4 - B",
-  "5 - A",
-  "5 - B",
-  "5 - C",
-];
+export const GRADES = ["Prep", "1", "2", "3", "4", "5"];
+
+export const GRADE_SECTIONS: Record<string, string[]> = {
+  "Prep": ["A", "B"],
+  "1": ["A", "B"],
+  "2": ["A", "B", "C"],
+  "3": ["A", "B", "C"],
+  "4": ["A", "B"],
+  "5": ["A", "B", "C"],
+};
 
 export const EXAM_TYPES = [
   "Term Assessment",
