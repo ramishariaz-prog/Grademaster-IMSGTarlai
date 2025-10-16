@@ -14,6 +14,7 @@ import { queryClient } from "@/lib/queryClient";
 import type { School, Class, Teacher } from "@shared/schema";
 import { GraduationCap, BookOpen, ShieldCheck } from "lucide-react";
 import { GRADES, GRADE_SECTIONS, getGradeLabel } from "@/lib/students";
+import { posthog } from "@/lib/posthog";
 
 export default function SelectProfile() {
   const [, setLocation] = useLocation();
@@ -75,6 +76,15 @@ export default function SelectProfile() {
     const firstClass = classes[0];
     
     if (firstClass && selectedPrincipal) {
+      posthog.capture('profile_selected', {
+        role: 'principal',
+        schoolId: school.id,
+        schoolName: school.name,
+        teacherId: selectedPrincipal.id,
+        teacherName: selectedPrincipal.name,
+        totalClasses: classes.length
+      });
+      
       setSelectedProfile({ 
         school, 
         classId: firstClass.id,
@@ -118,6 +128,15 @@ export default function SelectProfile() {
         });
         return;
       }
+
+      posthog.capture('profile_selected', {
+        role: 'teacher',
+        schoolId: school.id,
+        schoolName: school.name,
+        grade: selectedCombo.grade,
+        section: selectedCombo.section,
+        classId: matchingClass.id
+      });
 
       setSelectedProfile({ 
         school, 
@@ -175,7 +194,14 @@ export default function SelectProfile() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Card 
                 className="cursor-pointer hover-elevate transition-colors border-2" 
-                onClick={() => setLoginType("principal")}
+                onClick={() => {
+                  posthog.capture('login_type_selected', {
+                    loginType: 'principal',
+                    schoolId: school.id,
+                    schoolName: school.name
+                  });
+                  setLoginType("principal");
+                }}
                 data-testid="card-principal-login"
               >
                 <CardContent className="pt-6 pb-6 text-center">
@@ -189,7 +215,14 @@ export default function SelectProfile() {
 
               <Card 
                 className="cursor-pointer hover-elevate transition-colors border-2" 
-                onClick={() => setLoginType("grade")}
+                onClick={() => {
+                  posthog.capture('login_type_selected', {
+                    loginType: 'teacher',
+                    schoolId: school.id,
+                    schoolName: school.name
+                  });
+                  setLoginType("grade");
+                }}
                 data-testid="card-grade-login"
               >
                 <CardContent className="pt-6 pb-6 text-center">
