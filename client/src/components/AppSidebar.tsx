@@ -9,6 +9,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarHeader,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { useSelectedProfile } from "@/contexts/SelectedProfileContext";
 import { Plus, FileText, Users, School, LogOut, GraduationCap, BarChart } from "lucide-react";
@@ -44,10 +45,16 @@ const menuItems = [
 export function AppSidebar() {
   const [location, setLocation] = useLocation();
   const { selectedProfile, clearSelectedProfile } = useSelectedProfile();
+  const { setOpenMobile } = useSidebar();
 
   const handleChangeProfile = () => {
     clearSelectedProfile();
     setLocation("/");
+  };
+
+  const handleMenuClick = () => {
+    // Close sidebar on mobile when a menu item is clicked
+    setOpenMobile(false);
   };
 
   if (!selectedProfile) {
@@ -74,7 +81,7 @@ export function AppSidebar() {
                     isActive={location === item.url}
                     data-testid={item.testId}
                   >
-                    <Link href={item.url}>
+                    <Link href={item.url} onClick={handleMenuClick}>
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
                     </Link>
