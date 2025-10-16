@@ -7,6 +7,7 @@ export function initPostHog() {
     const posthogKey = import.meta.env.VITE_POSTHOG_KEY;
     
     if (posthogKey) {
+      console.log('Initializing PostHog analytics...');
       posthog.init(posthogKey, {
         api_host: 'https://app.posthog.com',
         autocapture: false,
@@ -15,6 +16,7 @@ export function initPostHog() {
         disable_session_recording: true,
       });
       isInitialized = true;
+      console.log('PostHog initialized successfully');
     } else {
       console.warn('PostHog API key not found. Analytics will not be tracked.');
     }

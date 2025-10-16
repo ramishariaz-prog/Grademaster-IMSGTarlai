@@ -73,6 +73,7 @@ function AppContent() {
   const { selectedProfile } = useSelectedProfile();
 
   useEffect(() => {
+    console.log('Capturing pageview event for:', window.location.pathname);
     posthog.capture('$pageview', {
       $current_url: window.location.origin + window.location.pathname,
       $pathname: window.location.pathname,
