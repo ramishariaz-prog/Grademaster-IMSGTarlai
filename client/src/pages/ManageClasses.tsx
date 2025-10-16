@@ -38,10 +38,16 @@ export default function ManageClasses() {
   const [expandedClasses, setExpandedClasses] = useState<Set<string>>(new Set());
 
   const { data: classes = [], isLoading, refetch } = useQuery<Class[]>({
-    queryKey: ["/api/classes", { schoolId: selectedProfile?.school.id, classId: selectedProfile?.classId }],
-    enabled: !!selectedProfile && !!selectedProfile.school?.id && !!selectedProfile.classId,
+    queryKey: ["/api/classes", { schoolId: selectedProfile?.school.id }],
+    enabled: !!selectedProfile && !!selectedProfile.school?.id,
     staleTime: 0,
-    select: (data) => data.filter(c => c.id === selectedProfile?.classId),
+    select: (data) => {
+      // Principals can see all classes, teachers only see their assigned class
+      if (selectedProfile?.teacherRole === "principal") {
+        return data;
+      }
+      return data.filter(c => c.id === selectedProfile?.classId);
+    },
   });
 
   useEffect(() => {
@@ -51,11 +57,11 @@ export default function ManageClasses() {
   }, [classes]);
 
   useEffect(() => {
-    if (selectedProfile?.school.id && selectedProfile?.classId) {
+    if (selectedProfile?.school.id) {
       queryClient.invalidateQueries({ queryKey: ["/api/classes"] });
       refetch();
     }
-  }, [selectedProfile?.school.id, selectedProfile?.classId, refetch]);
+  }, [selectedProfile?.school.id, refetch]);
 
   const { data: studentsData = {} } = useQuery<Record<string, Student[]>>({
     queryKey: ["/api/students/by-classes", { classIds: classes.map(c => c.id).join(",") }],

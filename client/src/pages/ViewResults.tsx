@@ -65,7 +65,13 @@ export default function ViewResults() {
   const { data: classes = [] } = useQuery<Class[]>({
     queryKey: ["/api/classes", { schoolId: selectedProfile?.school.id }],
     enabled: !!selectedProfile,
-    select: (data) => data.filter(c => c.id === selectedProfile?.classId),
+    select: (data) => {
+      // Principals can see all classes, teachers only see their assigned class
+      if (selectedProfile?.teacherRole === "principal") {
+        return data;
+      }
+      return data.filter(c => c.id === selectedProfile?.classId);
+    },
   });
 
   const deleteMutation = useMutation({
