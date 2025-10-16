@@ -8,10 +8,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
-import type { School, Class } from "@shared/schema";
-import { GraduationCap, Plus } from "lucide-react";
+import type { School, Class, Teacher } from "@shared/schema";
+import { GraduationCap, Plus, ShieldCheck, User } from "lucide-react";
 import { GRADES, GRADE_SECTIONS, getGradeLabel } from "@/lib/students";
 
 export default function SelectProfile() {
@@ -20,12 +21,18 @@ export default function SelectProfile() {
   const { toast } = useToast();
 
   const [selectedSchoolId, setSelectedSchoolId] = useState<string>("");
+  const [selectedTeacherId, setSelectedTeacherId] = useState<string>("");
   const [selectedGradeSection, setSelectedGradeSection] = useState<string>("");
   const [onboardDialogOpen, setOnboardDialogOpen] = useState(false);
   const [newSchoolName, setNewSchoolName] = useState("");
 
   const { data: schools = [], isLoading: loadingSchools } = useQuery<School[]>({
     queryKey: ["/api/schools"],
+  });
+
+  const { data: teachers = [], isLoading: loadingTeachers } = useQuery<Teacher[]>({
+    queryKey: ["/api/schools", selectedSchoolId, "teachers"],
+    enabled: !!selectedSchoolId,
   });
 
   const { data: classes = [], isLoading: loadingClasses } = useQuery<Class[]>({
@@ -85,11 +92,50 @@ export default function SelectProfile() {
     },
   });
 
+  const selectedTeacher = teachers.find(t => t.id === selectedTeacherId);
+  const isPrincipal = selectedTeacher?.role === "principal";
+
   const handleContinue = () => {
-    if (!selectedSchoolId || !selectedGradeSection) {
+    if (!selectedSchoolId || !selectedTeacherId) {
       toast({
         title: "Selection Required",
-        description: "Please select school and grade.",
+        description: "Please select school and your name.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // For principals, allow skipping grade/class selection
+    if (isPrincipal && !selectedGradeSection) {
+      const school = schools.find((s) => s.id === selectedSchoolId);
+      if (school && selectedTeacher) {
+        // Principals don't need a specific class - use first available or create placeholder
+        const firstClass = classes[0];
+        if (firstClass) {
+          setSelectedProfile({ 
+            school, 
+            classId: firstClass.id,
+            grade: firstClass.grade,
+            section: firstClass.name || "",
+            teacherId: selectedTeacher.id,
+            teacherRole: "principal"
+          });
+          setLocation("/dashboard");
+        } else {
+          toast({
+            title: "No Classes Found",
+            description: "Please create at least one class first.",
+            variant: "destructive",
+          });
+        }
+      }
+      return;
+    }
+
+    if (!selectedGradeSection) {
+      toast({
+        title: "Selection Required",
+        description: "Please select your assigned grade.",
         variant: "destructive",
       });
       return;
@@ -98,7 +144,7 @@ export default function SelectProfile() {
     const school = schools.find((s) => s.id === selectedSchoolId);
     const selectedCombo = allGradeSections.find(gs => gs.value === selectedGradeSection);
 
-    if (school && selectedCombo) {
+    if (school && selectedCombo && selectedTeacher) {
       // Find the matching class from database
       const matchingClass = classes.find(
         c => c.grade === selectedCombo.grade && c.name === selectedCombo.section
@@ -117,7 +163,9 @@ export default function SelectProfile() {
         school, 
         classId: matchingClass.id,
         grade: selectedCombo.grade,
-        section: selectedCombo.section
+        section: selectedCombo.section,
+        teacherId: selectedTeacher.id,
+        teacherRole: selectedTeacher.role
       });
       setLocation("/dashboard");
     }
@@ -151,7 +199,11 @@ export default function SelectProfile() {
             <Label htmlFor="school-select">Select School</Label>
             <Select
               value={selectedSchoolId}
-              onValueChange={setSelectedSchoolId}
+              onValueChange={(value) => {
+                setSelectedSchoolId(value);
+                setSelectedTeacherId("");
+                setSelectedGradeSection("");
+              }}
               disabled={loadingSchools}
             >
               <SelectTrigger id="school-select" data-testid="select-school">
@@ -178,33 +230,87 @@ export default function SelectProfile() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="grade-select">Select Grade</Label>
+            <Label htmlFor="teacher-select">Select Your Name</Label>
             <Select
-              value={selectedGradeSection}
-              onValueChange={setSelectedGradeSection}
-              disabled={!selectedSchoolId}
+              value={selectedTeacherId}
+              onValueChange={setSelectedTeacherId}
+              disabled={!selectedSchoolId || loadingTeachers}
             >
-              <SelectTrigger id="grade-select" data-testid="select-grade">
-                <SelectValue placeholder={!selectedSchoolId ? "First select a school" : "Select grade"} />
+              <SelectTrigger id="teacher-select" data-testid="select-teacher">
+                <SelectValue placeholder={!selectedSchoolId ? "First select a school" : loadingTeachers ? "Loading..." : "Select your name"} />
               </SelectTrigger>
               <SelectContent>
-                {allGradeSections.map((gradeSection) => (
-                  <SelectItem 
-                    key={gradeSection.value} 
-                    value={gradeSection.value}
-                    data-testid={`grade-option-${gradeSection.value}`}
-                  >
-                    {gradeSection.label}
-                  </SelectItem>
-                ))}
+                {teachers.length === 0 ? (
+                  <div className="px-2 py-6 text-center text-sm text-muted-foreground">
+                    No teachers found for this school.
+                  </div>
+                ) : (
+                  teachers.map((teacher) => (
+                    <SelectItem 
+                      key={teacher.id} 
+                      value={teacher.id}
+                      data-testid={`teacher-option-${teacher.id}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        {teacher.role === "principal" ? (
+                          <ShieldCheck className="h-4 w-4 text-primary" />
+                        ) : (
+                          <User className="h-4 w-4" />
+                        )}
+                        <span>{teacher.name}</span>
+                        {teacher.role === "principal" && (
+                          <Badge variant="secondary" className="ml-auto">Principal</Badge>
+                        )}
+                      </div>
+                    </SelectItem>
+                  ))
+                )}
               </SelectContent>
             </Select>
           </div>
 
+          {!isPrincipal && (
+            <div className="space-y-2">
+              <Label htmlFor="grade-select">Select Your Assigned Grade</Label>
+              <Select
+                value={selectedGradeSection}
+                onValueChange={setSelectedGradeSection}
+                disabled={!selectedTeacherId}
+              >
+                <SelectTrigger id="grade-select" data-testid="select-grade">
+                  <SelectValue placeholder={!selectedTeacherId ? "First select your name" : "Select grade"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {allGradeSections.map((gradeSection) => (
+                    <SelectItem 
+                      key={gradeSection.value} 
+                      value={gradeSection.value}
+                      data-testid={`grade-option-${gradeSection.value}`}
+                    >
+                      {gradeSection.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          {isPrincipal && (
+            <div className="rounded-md bg-muted p-3">
+              <div className="flex items-center gap-2 text-sm">
+                <ShieldCheck className="h-4 w-4 text-primary" />
+                <span className="font-medium">Principal Access</span>
+              </div>
+              <p className="text-sm text-muted-foreground mt-1">
+                You have access to all classes and grades in this school.
+              </p>
+            </div>
+          )}
+
           <Button
             className="w-full"
             onClick={handleContinue}
-            disabled={!selectedSchoolId || !selectedGradeSection}
+            disabled={!selectedSchoolId || !selectedTeacherId || (!isPrincipal && !selectedGradeSection)}
             data-testid="button-continue"
           >
             Continue
