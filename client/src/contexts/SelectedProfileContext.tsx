@@ -6,6 +6,8 @@ interface SelectedProfile {
   grade: string;
   section: string;
   school: School;
+  teacherId: string;
+  teacherRole: "teacher" | "principal";
 }
 
 interface SelectedProfileContextType {
