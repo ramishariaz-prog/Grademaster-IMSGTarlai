@@ -130,8 +130,9 @@ export default function Home() {
           <ExamParameterForm 
             onSubmit={handleParameterSubmit} 
             schoolId={selectedProfile.school.id} 
-            initialGrade={selectedProfile.grade}
-            initialClassId={selectedProfile.classId}
+            initialGrade={selectedProfile.teacherRole === "principal" ? undefined : selectedProfile.grade}
+            initialClassId={selectedProfile.teacherRole === "principal" ? undefined : selectedProfile.classId}
+            isPrincipal={selectedProfile.teacherRole === "principal"}
           />
         </Card>
 

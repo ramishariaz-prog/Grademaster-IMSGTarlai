@@ -165,7 +165,7 @@ export default function SelectProfile() {
         grade: selectedCombo.grade,
         section: selectedCombo.section,
         teacherId: selectedTeacher.id,
-        teacherRole: selectedTeacher.role
+        teacherRole: selectedTeacher.role as "teacher" | "principal"
       });
       setLocation("/dashboard");
     }

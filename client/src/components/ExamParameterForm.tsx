@@ -40,12 +40,19 @@ interface ExamParameterFormProps {
   schoolId: string;
   initialGrade?: string;
   initialClassId?: string;
+  isPrincipal?: boolean;
 }
 
-export function ExamParameterForm({ onSubmit, schoolId, initialGrade, initialClassId }: ExamParameterFormProps) {
+export function ExamParameterForm({ onSubmit, schoolId, initialGrade, initialClassId, isPrincipal = false }: ExamParameterFormProps) {
   const { data: classes = [], isLoading: isLoadingClasses } = useQuery<Class[]>({
     queryKey: ["/api/classes", { schoolId }],
-    select: (data) => initialClassId ? data.filter(c => c.id === initialClassId) : data,
+    select: (data) => {
+      // Principals can see all classes, teachers only see their assigned class
+      if (isPrincipal) {
+        return data;
+      }
+      return initialClassId ? data.filter(c => c.id === initialClassId) : data;
+    },
   });
 
   // Get unique grades from actual classes
