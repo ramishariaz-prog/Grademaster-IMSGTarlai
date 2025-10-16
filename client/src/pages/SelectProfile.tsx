@@ -195,7 +195,6 @@ export default function SelectProfile() {
               <Card 
                 className="cursor-pointer hover-elevate transition-colors border-2" 
                 onClick={() => {
-                  console.log('Sending login_type_selected event to PostHog');
                   posthog.capture('login_type_selected', {
                     loginType: 'principal',
                     schoolId: school.id,
