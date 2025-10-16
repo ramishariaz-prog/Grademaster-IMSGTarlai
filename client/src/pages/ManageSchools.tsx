@@ -20,6 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { posthog } from "@/lib/posthog";
 
 function SchoolTeachers({ schoolId }: { schoolId: string }) {
   const { data: teachers = [], isLoading } = useQuery<Teacher[]>({
@@ -79,7 +80,12 @@ export default function ManageSchools() {
       const response = await apiRequest("PUT", `/api/schools/${data.id}`, { name: data.name });
       return await response.json();
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
+      posthog.capture('school_updated', {
+        schoolId: variables.id,
+        schoolName: variables.name
+      });
+      
       queryClient.invalidateQueries({ queryKey: ["/api/schools"] });
       toast({
         title: "School Updated",
@@ -102,7 +108,12 @@ export default function ManageSchools() {
     mutationFn: async (id: string) => {
       await apiRequest("DELETE", `/api/schools/${id}`);
     },
-    onSuccess: () => {
+    onSuccess: (_, id) => {
+      posthog.capture('school_deleted', {
+        schoolId: id,
+        schoolName: selectedSchool?.name
+      });
+      
       queryClient.invalidateQueries({ queryKey: ["/api/schools"] });
       toast({
         title: "School Deleted",
@@ -125,7 +136,12 @@ export default function ManageSchools() {
       const response = await apiRequest("POST", "/api/schools", { name });
       return await response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data, name) => {
+      posthog.capture('school_created', {
+        schoolId: data.id,
+        schoolName: name
+      });
+      
       queryClient.invalidateQueries({ queryKey: ["/api/schools"] });
       toast({
         title: "School Created",
@@ -151,7 +167,16 @@ export default function ManageSchools() {
       const response = await apiRequest("POST", "/api/teachers", data);
       return await response.json();
     },
-    onSuccess: (_, variables) => {
+    onSuccess: (data, variables) => {
+      const school = schools.find(s => s.id === variables.schoolId);
+      
+      posthog.capture('teacher_added', {
+        teacherId: data.id,
+        teacherName: variables.name,
+        schoolId: variables.schoolId,
+        schoolName: school?.name
+      });
+      
       queryClient.invalidateQueries({ queryKey: ["/api/schools", variables.schoolId, "teachers"] });
       queryClient.invalidateQueries({ queryKey: ["/api/all-teachers-with-schools"] });
       toast({
