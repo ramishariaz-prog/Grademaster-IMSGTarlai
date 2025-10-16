@@ -232,10 +232,10 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-8 space-y-6 md:space-y-8">
         {/* Overview Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="p-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          <Card className="p-4 md:p-6">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                 <TrendingUp className="h-6 w-6 text-primary" />
@@ -249,7 +249,7 @@ export default function Dashboard() {
             </div>
           </Card>
 
-          <Card className="p-6">
+          <Card className="p-4 md:p-6">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-green-500/10">
                 <Award className="h-6 w-6 text-green-600" />
@@ -263,7 +263,7 @@ export default function Dashboard() {
             </div>
           </Card>
 
-          <Card className="p-6">
+          <Card className="p-4 md:p-6">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-500/10">
                 <Calendar className="h-6 w-6 text-blue-600" />
@@ -277,7 +277,7 @@ export default function Dashboard() {
             </div>
           </Card>
 
-          <Card className="p-6">
+          <Card className="p-4 md:p-6">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-purple-500/10">
                 <Users className="h-6 w-6 text-purple-600" />
@@ -294,8 +294,8 @@ export default function Dashboard() {
 
         {/* Performance Trends */}
         {monthlyTrends.length > 0 && (
-          <Card className="p-6">
-            <h2 className="text-lg font-semibold mb-6">Performance Trends Over Time</h2>
+          <Card className="p-4 md:p-6">
+            <h2 className="text-lg font-semibold mb-4 md:mb-6">Performance Trends Over Time</h2>
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={monthlyTrends}>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -317,8 +317,8 @@ export default function Dashboard() {
 
         {/* Class Performance Comparison */}
         {classPerformanceData.length > 0 && (
-          <Card className="p-6">
-            <h2 className="text-lg font-semibold mb-6">Class Performance Comparison</h2>
+          <Card className="p-4 md:p-6">
+            <h2 className="text-lg font-semibold mb-4 md:mb-6">Class Performance Comparison</h2>
             <ResponsiveContainer width="100%" height={300}>
               <RechartsBarChart data={classPerformanceData}>
                 <CartesianGrid strokeDasharray="3 3" />
@@ -334,9 +334,9 @@ export default function Dashboard() {
         )}
 
         {/* Class Details */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
           {Array.from(classStats.values()).map((stat) => (
-            <Card key={stat.grade} className="p-6">
+            <Card key={stat.grade} className="p-4 md:p-6">
               <h3 className="text-lg font-semibold mb-4">{stat.grade}</h3>
               <div className="space-y-3">
                 <div className="flex justify-between">

@@ -109,7 +109,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       <div className="border-b">
-        <div className="max-w-7xl mx-auto px-6 py-4">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 md:py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <BookOpen className="h-8 w-8 text-primary" />
@@ -124,8 +124,8 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
-        <Card className="p-8 mb-8">
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-8">
+        <Card className="p-4 md:p-8 mb-6 md:mb-8">
           <h2 className="text-xl font-semibold mb-6">Enter Exam Details</h2>
           <ExamParameterForm 
             onSubmit={handleParameterSubmit} 
@@ -137,11 +137,11 @@ export default function Home() {
         </Card>
 
         {examParams && (
-          <div className="mb-8">
-            <Card className="p-8">
+          <div className="mb-6 md:mb-8">
+            <Card className="p-4 md:p-8">
               <div className="mb-6">
                 <h3 className="text-lg font-semibold mb-2">Current Exam</h3>
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 md:gap-4 text-sm">
                   <div>
                     <span className="text-muted-foreground">Date:</span>{" "}
                     <span className="font-medium">

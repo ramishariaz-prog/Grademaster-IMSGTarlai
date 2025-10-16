@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Search, Pencil, Trash2, Plus } from "lucide-react";
 import type { Student } from "@shared/schema";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -114,66 +115,130 @@ export function StudentProfileTable({ students, classId }: StudentProfileTablePr
           {searchTerm ? "No students found matching your search." : "No students in this class yet."}
         </div>
       ) : (
-        <div className="border rounded-lg overflow-hidden">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-32">Adm. Reg. No.</TableHead>
-                  <TableHead className="min-w-[150px]">Student Name</TableHead>
-                  <TableHead className="min-w-[150px]">Father's Name</TableHead>
-                  <TableHead className="w-32">Date of Birth</TableHead>
-                  <TableHead className="w-32">Date of Admission</TableHead>
-                  <TableHead className="w-32">Telephone</TableHead>
-                  <TableHead className="w-24 text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredStudents.map((student) => (
-                  <TableRow
-                    key={student.id}
-                    data-testid={`row-student-profile-${student.id}`}
-                  >
-                    <TableCell className="font-mono text-sm">
-                      {student.admissionRegisterNo}
-                    </TableCell>
-                    <TableCell className="font-medium">{student.name}</TableCell>
-                    <TableCell>{student.fatherName}</TableCell>
-                    <TableCell>
-                      {new Date(student.dateOfBirth).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell>
-                      {new Date(student.dateOfAdmission).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell className="font-mono text-sm">
-                      {student.telephoneNumber}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleEdit(student)}
-                          data-testid={`button-edit-student-${student.id}`}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleDelete(student)}
-                          data-testid={`button-delete-student-${student.id}`}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
+        <>
+          {/* Mobile Card View */}
+          <div className="md:hidden space-y-4">
+            {filteredStudents.map((student) => (
+              <Card key={student.id} data-testid={`card-student-profile-${student.id}`}>
+                <CardContent className="p-4">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-lg">{student.name}</h3>
+                      <p className="text-sm text-muted-foreground font-mono">
+                        {student.admissionRegisterNo}
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleEdit(student)}
+                        data-testid={`button-edit-student-${student.id}`}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDelete(student)}
+                        data-testid={`button-delete-student-${student.id}`}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 gap-2 text-sm">
+                    <div>
+                      <span className="text-muted-foreground">Father's Name:</span>
+                      <p className="font-medium">{student.fatherName}</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <span className="text-muted-foreground">Date of Birth:</span>
+                        <p className="font-medium">
+                          {new Date(student.dateOfBirth).toLocaleDateString()}
+                        </p>
                       </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                      <div>
+                        <span className="text-muted-foreground">Admission:</span>
+                        <p className="font-medium">
+                          {new Date(student.dateOfAdmission).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Telephone:</span>
+                      <p className="font-medium font-mono">{student.telephoneNumber}</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
-        </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden md:block border rounded-lg overflow-hidden">
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-32">Adm. Reg. No.</TableHead>
+                    <TableHead className="min-w-[150px]">Student Name</TableHead>
+                    <TableHead className="min-w-[150px]">Father's Name</TableHead>
+                    <TableHead className="w-32">Date of Birth</TableHead>
+                    <TableHead className="w-32">Date of Admission</TableHead>
+                    <TableHead className="w-32">Telephone</TableHead>
+                    <TableHead className="w-24 text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredStudents.map((student) => (
+                    <TableRow
+                      key={student.id}
+                      data-testid={`row-student-profile-${student.id}`}
+                    >
+                      <TableCell className="font-mono text-sm">
+                        {student.admissionRegisterNo}
+                      </TableCell>
+                      <TableCell className="font-medium">{student.name}</TableCell>
+                      <TableCell>{student.fatherName}</TableCell>
+                      <TableCell>
+                        {new Date(student.dateOfBirth).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell>
+                        {new Date(student.dateOfAdmission).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell className="font-mono text-sm">
+                        {student.telephoneNumber}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleEdit(student)}
+                            data-testid={`button-edit-student-${student.id}`}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleDelete(student)}
+                            data-testid={`button-delete-student-${student.id}`}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        </>
       )}
 
       <StudentProfileDialog
