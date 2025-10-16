@@ -72,7 +72,18 @@ export default function ViewResults() {
     mutationFn: async (id: string) => {
       return await apiRequest("DELETE", `/api/results/${id}`);
     },
-    onSuccess: () => {
+    onSuccess: (data, id) => {
+      const deletedResult = parsedResults.find(r => r.id === id);
+      if (deletedResult) {
+        posthog.capture('result_deleted', {
+          resultId: id,
+          grade: deletedResult.grade,
+          examType: deletedResult.examType,
+          subject: deletedResult.subject || 'N/A',
+          studentCount: Object.keys(deletedResult.studentScores).length
+        });
+      }
+      
       queryClient.invalidateQueries({ queryKey: ["/api/results"] });
       toast({
         title: "Result deleted",
@@ -171,6 +182,15 @@ export default function ViewResults() {
     }
 
     results.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    posthog.capture('results_filtered', {
+      filterDate: !!filters.date,
+      filterGrade: !!filters.grade,
+      filterSubject: !!filters.subject,
+      filterExamType: !!filters.examType,
+      totalFilters: [filters.date, filters.grade, filters.subject, filters.examType].filter(Boolean).length,
+      resultsCount: results.length
+    });
 
     setFilteredResults(results);
     toast({
