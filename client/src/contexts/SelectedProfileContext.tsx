@@ -6,7 +6,7 @@ interface SelectedProfile {
   grade: string;
   section: string;
   school: School;
-  teacherId: string;
+  teacherId?: string; // Optional - only set for principal logins
   teacherRole: "teacher" | "principal";
 }
 
