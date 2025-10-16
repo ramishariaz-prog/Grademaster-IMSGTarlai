@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { posthog } from "@/lib/posthog";
 
 interface StudentProfileDialogProps {
   open: boolean;
@@ -92,7 +93,13 @@ export function StudentProfileDialog({
       const response = await apiRequest("POST", "/api/students", data);
       return await response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
+      posthog.capture('student_added', {
+        classId: variables.classId,
+        hasAdmissionNumber: !!variables.admissionRegisterNo,
+        hasContactInfo: !!variables.telephoneNumber
+      });
+      
       queryClient.invalidateQueries({ queryKey: ["/api/students"] });
       queryClient.invalidateQueries({ queryKey: ["/api/students/by-classes"] });
       toast({
@@ -116,7 +123,13 @@ export function StudentProfileDialog({
       const response = await apiRequest("PUT", `/api/students/${student?.id}`, data);
       return await response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
+      posthog.capture('student_updated', {
+        studentId: student?.id,
+        classId: student?.classId,
+        fieldsUpdated: Object.keys(variables).length
+      });
+      
       queryClient.invalidateQueries({ queryKey: ["/api/students"] });
       queryClient.invalidateQueries({ queryKey: ["/api/students/by-classes"] });
       toast({

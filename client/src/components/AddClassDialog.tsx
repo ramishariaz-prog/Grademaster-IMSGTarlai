@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Plus, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { GRADES, GRADE_SECTIONS } from "@/lib/students";
+import { posthog } from "@/lib/posthog";
 
 interface StudentInput {
   id: string;
@@ -73,7 +74,19 @@ export function AddClassDialog({ open, onOpenChange, schoolId, initialGrade }: A
 
       return await response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
+      const completeStudents = variables.students.filter(s => 
+        s.admissionRegisterNo && s.name && s.dateOfAdmission && 
+        s.fatherName && s.dateOfBirth && s.telephoneNumber
+      );
+      
+      posthog.capture('class_created', {
+        schoolId: variables.schoolId,
+        grade: variables.grade,
+        section: variables.name,
+        studentCount: completeStudents.length
+      });
+      
       queryClient.invalidateQueries({ queryKey: ["/api/classes"] });
       toast({
         title: "Class created",

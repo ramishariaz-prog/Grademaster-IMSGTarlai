@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { getGradeLabel } from "@/lib/students";
 import type { Class, Student } from "@shared/schema";
 import { AddClassDialog } from "@/components/AddClassDialog";
+import { posthog } from "@/lib/posthog";
 import { StudentProfileTable } from "@/components/StudentProfileTable";
 import { useSelectedProfile } from "@/contexts/SelectedProfileContext";
 import {
@@ -91,7 +92,18 @@ export default function ManageClasses() {
       if (!response.ok) throw new Error("Failed to delete class");
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (_, classId) => {
+      const deletedClass = classes.find(c => c.id === classId);
+      const studentCount = studentsData[classId]?.length || 0;
+      
+      posthog.capture('class_deleted', {
+        schoolId: selectedProfile?.school.id,
+        schoolName: selectedProfile?.school.name,
+        grade: deletedClass?.grade,
+        section: deletedClass?.name,
+        studentCount: studentCount
+      });
+      
       queryClient.invalidateQueries({ queryKey: ["/api/classes"] });
       toast({
         title: "Class deleted",

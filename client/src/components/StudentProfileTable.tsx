@@ -26,6 +26,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { StudentProfileDialog } from "./StudentProfileDialog";
+import { posthog } from "@/lib/posthog";
 
 interface StudentProfileTableProps {
   students: Student[];
@@ -48,6 +49,14 @@ export function StudentProfileTable({ students, classId }: StudentProfileTablePr
       return response.json();
     },
     onSuccess: () => {
+      if (studentToDelete) {
+        posthog.capture('student_deleted', {
+          studentId: studentToDelete.id,
+          classId: studentToDelete.classId,
+          studentName: studentToDelete.name
+        });
+      }
+      
       queryClient.invalidateQueries({ queryKey: ["/api/students"] });
       queryClient.invalidateQueries({ queryKey: ["/api/students/by-classes"] });
       toast({
