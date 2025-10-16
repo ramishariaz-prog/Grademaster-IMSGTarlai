@@ -1,10 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { useSelectedProfile } from "@/contexts/SelectedProfileContext";
 import { BarChart, TrendingUp, Users, Award, Calendar } from "lucide-react";
 import { LineChart, Line, BarChart as RechartsBarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import type { Class } from "@shared/schema";
+import { posthog } from "@/lib/posthog";
 
 interface ExamResult {
   id: string;
@@ -211,6 +212,20 @@ export default function Dashboard() {
       totalStudents: allSchoolStudents.length,
     };
   }, [schoolFilteredResults, allSchoolStudents]);
+
+  useEffect(() => {
+    if (selectedProfile) {
+      posthog.capture('dashboard_viewed', {
+        schoolId: selectedProfile.school.id,
+        schoolName: selectedProfile.school.name,
+        role: selectedProfile.teacherRole || 'teacher',
+        grade: selectedProfile.grade,
+        section: selectedProfile.section,
+        totalResults: schoolFilteredResults.length,
+        totalStudents: allSchoolStudents.length
+      });
+    }
+  }, [selectedProfile, schoolFilteredResults.length, allSchoolStudents.length]);
 
   if (!selectedProfile) {
     return null;
