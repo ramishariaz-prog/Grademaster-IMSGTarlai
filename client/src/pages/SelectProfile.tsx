@@ -20,24 +20,25 @@ export default function SelectProfile() {
   const { setSelectedProfile } = useSelectedProfile();
   const { toast } = useToast();
 
-  const [selectedSchoolId, setSelectedSchoolId] = useState<string>("");
+  const [loginType, setLoginType] = useState<"principal" | "teacher" | null>(null);
   const [selectedTeacherId, setSelectedTeacherId] = useState<string>("");
   const [selectedGradeSection, setSelectedGradeSection] = useState<string>("");
-  const [onboardDialogOpen, setOnboardDialogOpen] = useState(false);
-  const [newSchoolName, setNewSchoolName] = useState("");
 
+  // Auto-fetch the single school (IMS I-V)
   const { data: schools = [], isLoading: loadingSchools } = useQuery<School[]>({
     queryKey: ["/api/schools"],
   });
 
+  const school = schools[0]; // Single school
+
   const { data: teachers = [], isLoading: loadingTeachers } = useQuery<Teacher[]>({
-    queryKey: ["/api/schools", selectedSchoolId, "teachers"],
-    enabled: !!selectedSchoolId,
+    queryKey: ["/api/schools", school?.id, "teachers"],
+    enabled: !!school?.id,
   });
 
   const { data: classes = [], isLoading: loadingClasses } = useQuery<Class[]>({
-    queryKey: ["/api/classes", { schoolId: selectedSchoolId }],
-    enabled: !!selectedSchoolId,
+    queryKey: ["/api/classes", { schoolId: school?.id }],
+    enabled: !!school?.id,
   });
 
   // Generate all grade-section combinations
@@ -58,94 +59,56 @@ export default function SelectProfile() {
     return combinations;
   }, []);
 
-  const onboardMutation = useMutation({
-    mutationFn: async (schoolName: string) => {
-      const response = await fetch("/api/schools", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: schoolName }),
-      });
-      if (!response.ok) throw new Error("Failed to create school");
-      return await response.json();
-    },
-    onSuccess: async (newSchool: School) => {
-      await queryClient.invalidateQueries({ queryKey: ["/api/schools"] });
-      
-      toast({
-        title: "School Added",
-        description: `Successfully added ${newSchool.name}`,
-      });
-
-      setOnboardDialogOpen(false);
-      setNewSchoolName("");
-    },
-    onError: (error: Error) => {
-      const errorMessage = error.message.includes("unique")
-        ? "This school name already exists. Please use a different name."
-        : error.message;
-      
-      toast({
-        title: "Error",
-        description: errorMessage,
-        variant: "destructive",
-      });
-    },
-  });
-
+  const principals = teachers.filter(t => t.role === "principal");
+  const teachersList = teachers.filter(t => t.role === "teacher");
   const selectedTeacher = teachers.find(t => t.id === selectedTeacherId);
-  const isPrincipal = selectedTeacher?.role === "principal";
 
   const handleContinue = () => {
-    if (!selectedSchoolId || !selectedTeacherId) {
+    if (!school || !selectedTeacherId) {
       toast({
         title: "Selection Required",
-        description: "Please select school and your name.",
+        description: "Please select your name to continue.",
         variant: "destructive",
       });
       return;
     }
 
-    // For principals, allow skipping grade/class selection
-    if (isPrincipal && !selectedGradeSection) {
-      const school = schools.find((s) => s.id === selectedSchoolId);
-      if (school && selectedTeacher) {
-        // Principals don't need a specific class - use first available or create placeholder
-        const firstClass = classes[0];
-        if (firstClass) {
-          setSelectedProfile({ 
-            school, 
-            classId: firstClass.id,
-            grade: firstClass.grade,
-            section: firstClass.name || "",
-            teacherId: selectedTeacher.id,
-            teacherRole: "principal"
-          });
-          setLocation("/dashboard");
-        } else {
-          toast({
-            title: "No Classes Found",
-            description: "Please create at least one class first.",
-            variant: "destructive",
-          });
-        }
+    // For principals
+    if (loginType === "principal") {
+      const firstClass = classes[0];
+      if (firstClass) {
+        setSelectedProfile({ 
+          school, 
+          classId: firstClass.id,
+          grade: firstClass.grade,
+          section: firstClass.name || "",
+          teacherId: selectedTeacher!.id,
+          teacherRole: "principal"
+        });
+        setLocation("/dashboard");
+      } else {
+        toast({
+          title: "No Classes Found",
+          description: "Please create at least one class first.",
+          variant: "destructive",
+        });
       }
       return;
     }
 
+    // For teachers
     if (!selectedGradeSection) {
       toast({
         title: "Selection Required",
-        description: "Please select your assigned grade.",
+        description: "Please select your assigned class.",
         variant: "destructive",
       });
       return;
     }
 
-    const school = schools.find((s) => s.id === selectedSchoolId);
     const selectedCombo = allGradeSections.find(gs => gs.value === selectedGradeSection);
 
-    if (school && selectedCombo && selectedTeacher) {
-      // Find the matching class from database
+    if (selectedCombo && selectedTeacher) {
       const matchingClass = classes.find(
         c => c.grade === selectedCombo.grade && c.name === selectedCombo.section
       );
@@ -165,103 +128,211 @@ export default function SelectProfile() {
         grade: selectedCombo.grade,
         section: selectedCombo.section,
         teacherId: selectedTeacher.id,
-        teacherRole: selectedTeacher.role as "teacher" | "principal"
+        teacherRole: "teacher"
       });
       setLocation("/dashboard");
     }
   };
 
-  const handleOnboard = () => {
-    if (!newSchoolName.trim()) {
-      toast({
-        title: "School Name Required",
-        description: "Please enter a school name.",
-        variant: "destructive",
-      });
-      return;
-    }
+  if (loadingSchools || loadingTeachers) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <Card className="w-full max-w-md">
+          <CardContent className="py-12 text-center">
+            <p className="text-muted-foreground">Loading...</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
-    onboardMutation.mutate(newSchoolName.trim());
-  };
+  if (!school) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <Card className="w-full max-w-md">
+          <CardContent className="py-12 text-center">
+            <p className="text-muted-foreground">No school found. Please contact administrator.</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
+  // Show login type selection screen
+  if (!loginType) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <Card className="w-full max-w-lg">
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-4">
+              <GraduationCap className="h-12 w-12 text-primary" />
+            </div>
+            <CardTitle className="text-2xl">{school.name}</CardTitle>
+            <CardDescription>Student Result Compilation System</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-center text-sm text-muted-foreground mb-6">
+              Choose your login type to continue
+            </p>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Card 
+                className="cursor-pointer hover-elevate transition-colors border-2" 
+                onClick={() => setLoginType("principal")}
+                data-testid="card-principal-login"
+              >
+                <CardContent className="pt-6 pb-6 text-center">
+                  <ShieldCheck className="h-12 w-12 text-primary mx-auto mb-3" />
+                  <h3 className="font-semibold text-lg mb-2">Principal Login</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Access all classes and school-wide data
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card 
+                className="cursor-pointer hover-elevate transition-colors border-2" 
+                onClick={() => setLoginType("teacher")}
+                data-testid="card-teacher-login"
+              >
+                <CardContent className="pt-6 pb-6 text-center">
+                  <User className="h-12 w-12 text-primary mx-auto mb-3" />
+                  <h3 className="font-semibold text-lg mb-2">Class Login</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Access your assigned class data
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Principal Login Form
+  if (loginType === "principal") {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="mb-2 w-fit" 
+              onClick={() => {
+                setLoginType(null);
+                setSelectedTeacherId("");
+              }}
+            >
+              ← Back
+            </Button>
+            <div className="flex items-center gap-3">
+              <ShieldCheck className="h-8 w-8 text-primary" />
+              <div>
+                <CardTitle className="text-xl">Principal Login</CardTitle>
+                <CardDescription>{school.name}</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="rounded-md bg-muted p-3">
+              <p className="text-sm">
+                You will have access to all classes and grades in the school.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="principal-select">Select Principal Name</Label>
+              <Select
+                value={selectedTeacherId}
+                onValueChange={setSelectedTeacherId}
+              >
+                <SelectTrigger id="principal-select" data-testid="select-principal">
+                  <SelectValue placeholder="Select your name" />
+                </SelectTrigger>
+                <SelectContent>
+                  {principals.length === 0 ? (
+                    <div className="px-2 py-6 text-center text-sm text-muted-foreground">
+                      No principals found.
+                    </div>
+                  ) : (
+                    principals.map((principal) => (
+                      <SelectItem 
+                        key={principal.id} 
+                        value={principal.id}
+                        data-testid={`principal-option-${principal.id}`}
+                      >
+                        {principal.name}
+                      </SelectItem>
+                    ))
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Button
+              className="w-full"
+              onClick={handleContinue}
+              disabled={!selectedTeacherId}
+              data-testid="button-principal-continue"
+            >
+              Continue
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Teacher/Class Login Form
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <div className="flex justify-center mb-4">
-            <GraduationCap className="h-12 w-12 text-primary" />
+        <CardHeader>
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="mb-2 w-fit" 
+            onClick={() => {
+              setLoginType(null);
+              setSelectedTeacherId("");
+              setSelectedGradeSection("");
+            }}
+          >
+            ← Back
+          </Button>
+          <div className="flex items-center gap-3">
+            <User className="h-8 w-8 text-primary" />
+            <div>
+              <CardTitle className="text-xl">Class Login</CardTitle>
+              <CardDescription>{school.name}</CardDescription>
+            </div>
           </div>
-          <CardTitle className="text-2xl">Student Result Compilation</CardTitle>
-          <CardDescription>Select your school and grade to continue</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="space-y-2">
-            <Label htmlFor="school-select">Select School</Label>
-            <Select
-              value={selectedSchoolId}
-              onValueChange={(value) => {
-                setSelectedSchoolId(value);
-                setSelectedTeacherId("");
-                setSelectedGradeSection("");
-              }}
-              disabled={loadingSchools}
-            >
-              <SelectTrigger id="school-select" data-testid="select-school">
-                <SelectValue placeholder={loadingSchools ? "Loading..." : "Select school"} />
-              </SelectTrigger>
-              <SelectContent>
-                {schools.length === 0 ? (
-                  <div className="px-2 py-6 text-center text-sm text-muted-foreground">
-                    No schools found. Add a new school to get started.
-                  </div>
-                ) : (
-                  schools.map((school) => (
-                    <SelectItem 
-                      key={school.id} 
-                      value={school.id}
-                      data-testid={`school-option-${school.id}`}
-                    >
-                      {school.name}
-                    </SelectItem>
-                  ))
-                )}
-              </SelectContent>
-            </Select>
-          </div>
-
           <div className="space-y-2">
             <Label htmlFor="teacher-select">Select Your Name</Label>
             <Select
               value={selectedTeacherId}
               onValueChange={setSelectedTeacherId}
-              disabled={!selectedSchoolId || loadingTeachers}
             >
               <SelectTrigger id="teacher-select" data-testid="select-teacher">
-                <SelectValue placeholder={!selectedSchoolId ? "First select a school" : loadingTeachers ? "Loading..." : "Select your name"} />
+                <SelectValue placeholder="Select your name" />
               </SelectTrigger>
               <SelectContent>
-                {teachers.length === 0 ? (
+                {teachersList.length === 0 ? (
                   <div className="px-2 py-6 text-center text-sm text-muted-foreground">
-                    No teachers found for this school.
+                    No teachers found.
                   </div>
                 ) : (
-                  teachers.map((teacher) => (
+                  teachersList.map((teacher) => (
                     <SelectItem 
                       key={teacher.id} 
                       value={teacher.id}
                       data-testid={`teacher-option-${teacher.id}`}
                     >
-                      <div className="flex items-center gap-2">
-                        {teacher.role === "principal" ? (
-                          <ShieldCheck className="h-4 w-4 text-primary" />
-                        ) : (
-                          <User className="h-4 w-4" />
-                        )}
-                        <span>{teacher.name}</span>
-                        {teacher.role === "principal" && (
-                          <Badge variant="secondary" className="ml-auto">Principal</Badge>
-                        )}
-                      </div>
+                      {teacher.name}
                     </SelectItem>
                   ))
                 )}
@@ -269,109 +340,38 @@ export default function SelectProfile() {
             </Select>
           </div>
 
-          {!isPrincipal && (
-            <div className="space-y-2">
-              <Label htmlFor="grade-select">Select Your Assigned Grade</Label>
-              <Select
-                value={selectedGradeSection}
-                onValueChange={setSelectedGradeSection}
-                disabled={!selectedTeacherId}
-              >
-                <SelectTrigger id="grade-select" data-testid="select-grade">
-                  <SelectValue placeholder={!selectedTeacherId ? "First select your name" : "Select grade"} />
-                </SelectTrigger>
-                <SelectContent>
-                  {allGradeSections.map((gradeSection) => (
-                    <SelectItem 
-                      key={gradeSection.value} 
-                      value={gradeSection.value}
-                      data-testid={`grade-option-${gradeSection.value}`}
-                    >
-                      {gradeSection.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-
-          {isPrincipal && (
-            <div className="rounded-md bg-muted p-3">
-              <div className="flex items-center gap-2 text-sm">
-                <ShieldCheck className="h-4 w-4 text-primary" />
-                <span className="font-medium">Principal Access</span>
-              </div>
-              <p className="text-sm text-muted-foreground mt-1">
-                You have access to all classes and grades in this school.
-              </p>
-            </div>
-          )}
+          <div className="space-y-2">
+            <Label htmlFor="class-select">Select Your Class</Label>
+            <Select
+              value={selectedGradeSection}
+              onValueChange={setSelectedGradeSection}
+              disabled={!selectedTeacherId}
+            >
+              <SelectTrigger id="class-select" data-testid="select-class">
+                <SelectValue placeholder={!selectedTeacherId ? "First select your name" : "Select your assigned class"} />
+              </SelectTrigger>
+              <SelectContent>
+                {allGradeSections.map((gradeSection) => (
+                  <SelectItem 
+                    key={gradeSection.value} 
+                    value={gradeSection.value}
+                    data-testid={`class-option-${gradeSection.value}`}
+                  >
+                    {gradeSection.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
           <Button
             className="w-full"
             onClick={handleContinue}
-            disabled={!selectedSchoolId || !selectedTeacherId || (!isPrincipal && !selectedGradeSection)}
-            data-testid="button-continue"
+            disabled={!selectedTeacherId || !selectedGradeSection}
+            data-testid="button-teacher-continue"
           >
             Continue
           </Button>
-
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">Or</span>
-            </div>
-          </div>
-
-          <Dialog open={onboardDialogOpen} onOpenChange={setOnboardDialogOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline" className="w-full" data-testid="button-add-school">
-                <Plus className="mr-2 h-4 w-4" />
-                Add New School
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Add New School</DialogTitle>
-                <DialogDescription>
-                  Register a new school in the system.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4 py-4">
-                <div className="space-y-2">
-                  <Label htmlFor="new-school-name">School Name</Label>
-                  <Input
-                    id="new-school-name"
-                    placeholder="Enter school name"
-                    value={newSchoolName}
-                    onChange={(e) => setNewSchoolName(e.target.value)}
-                    data-testid="input-school-name"
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setOnboardDialogOpen(false);
-                    setNewSchoolName("");
-                  }}
-                  data-testid="button-cancel-onboard"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={handleOnboard}
-                  disabled={onboardMutation.isPending}
-                  data-testid="button-submit-onboard"
-                >
-                  {onboardMutation.isPending ? "Adding..." : "Add School"}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
         </CardContent>
       </Card>
     </div>
