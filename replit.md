@@ -1,6 +1,10 @@
 # Teacher Result Compilation Tool
 
-## Recent Changes (October 15, 2025)
+## Recent Changes (October 16, 2025)
+
+-   **PostHog Analytics Configuration**: Configured PostHog analytics platform using environment variable (`VITE_POSTHOG_KEY`) for secure API key management. Analytics now track: pageviews, result creation, result viewing, individual exports (CSV/PDF), and consolidated exports. All tracking includes contextual metadata (grade, exam type, subject, student counts) for comprehensive usage insights.
+
+## Previous Changes (October 15, 2025)
 
 -   **Complete Section-Based Isolation**: Achieved full class-level data isolation. New exam results now persist with `classId` foreign key. All filtering (ViewResults, Dashboard, ManageClasses) uses `classId` instead of grade. Profile validation checks both school and class existence, clearing stale profiles automatically. Sections are now completely isolated - Grade 1 A cannot see Grade 1 B data.
 -   **Section-Based Profile System**: Transformed from grade-based to **class-based profiles** (school + grade + section). Users now select a specific class (e.g., "Grade 1, Section A") and see ONLY students from that section. Each section is completely isolated - Grade 1 A students are separate from Grade 1 B. Profile selection stores classId, grade, and section. All filtering uses classId for complete data isolation between sections.
