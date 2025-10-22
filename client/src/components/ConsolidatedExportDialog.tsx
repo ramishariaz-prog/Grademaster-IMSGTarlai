@@ -25,7 +25,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Download } from "lucide-react";
-import { GRADES, EXAM_TYPES, SUBJECTS } from "@/lib/students";
+import { GRADES, EXAM_TYPES, SUBJECTS, GRADE_SECTIONS } from "@/lib/students";
 
 export interface ConsolidatedExportSettings {
   reportType: "detailed" | "master";
@@ -74,11 +74,7 @@ export function ConsolidatedExportDialog({
   const examType = form.watch("examType");
   const isSpellingBee = examType === "Spelling Bee";
 
-  const availableSections = selectedGrade === "Prep" || selectedGrade === "I"
-    ? ["A", "B"]
-    : selectedGrade === "1" || selectedGrade === "4"
-    ? ["A", "B"]
-    : ["A", "B", "C"];
+  const availableSections = selectedGrade ? (GRADE_SECTIONS[selectedGrade] || []) : [];
 
   const handleSectionToggle = (section: string, checked: boolean) => {
     const currentSections = selectedSections;

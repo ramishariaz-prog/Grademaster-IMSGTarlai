@@ -16,15 +16,17 @@ export const PAKISTANI_STUDENTS = [
   { id: "15", name: "Saad Iqbal" },
 ];
 
-export const GRADES = ["Prep", "1", "2", "3", "4", "5"];
+export const GRADES = ["Class 1", "Class 2", "Class 3", "Class 4", "Class 5", "Class 6", "Class 7", "Class 8"];
 
 export const GRADE_SECTIONS: Record<string, string[]> = {
-  "Prep": ["A", "B"],
-  "1": ["A", "B"],
-  "2": ["A", "B", "C"],
-  "3": ["A", "B", "C"],
-  "4": ["A", "B"],
-  "5": ["A", "B", "C"],
+  "Class 1": [],
+  "Class 2": [],
+  "Class 3": [],
+  "Class 4": [],
+  "Class 5": [],
+  "Class 6": [],
+  "Class 7": [],
+  "Class 8": [],
 };
 
 export const EXAM_TYPES = [
@@ -60,6 +62,5 @@ export function calculatePercentage(score: number, totalMarks: number): number {
 }
 
 export function getGradeLabel(grade: string, sectionName?: string | null): string {
-  const gradePrefix = grade === "Nursery" || grade === "Prep" ? grade : `Grade ${grade}`;
-  return sectionName ? `${gradePrefix} - ${sectionName}` : gradePrefix;
+  return sectionName ? `${grade} - ${sectionName}` : grade;
 }
