@@ -47,15 +47,26 @@ export default function SelectProfile() {
     const combinations: Array<{ value: string; label: string; grade: string; section: string }> = [];
     GRADES.forEach(grade => {
       const sections = GRADE_SECTIONS[grade] || [];
-      sections.forEach(section => {
-        const label = getGradeLabel(grade, section);
+      if (sections.length === 0) {
+        // No sections, just add the grade itself
+        const label = getGradeLabel(grade, null);
         combinations.push({
-          value: `${grade}-${section}`,
+          value: grade,
           label,
           grade,
-          section
+          section: ""
         });
-      });
+      } else {
+        sections.forEach(section => {
+          const label = getGradeLabel(grade, section);
+          combinations.push({
+            value: `${grade}-${section}`,
+            label,
+            grade,
+            section
+          });
+        });
+      }
     });
     return combinations;
   }, []);
@@ -117,7 +128,7 @@ export default function SelectProfile() {
 
     if (selectedCombo) {
       const matchingClass = classes.find(
-        c => c.grade === selectedCombo.grade && c.name === selectedCombo.section
+        c => c.grade === selectedCombo.grade && (c.name || "") === selectedCombo.section
       );
 
       if (!matchingClass) {
