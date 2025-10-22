@@ -90,7 +90,9 @@ export default function Dashboard() {
 
   const classStats = useMemo(() => {
     const stats = new Map<string, {
+      id: string;
       grade: string;
+      name: string | null;
       totalResults: number;
       averageScore: number;
       passRate: number;
@@ -123,7 +125,9 @@ export default function Dashboard() {
       const passRate = totalCount > 0 ? (passedCount / totalCount) * 100 : 0;
 
       stats.set(classItem.id, {
+        id: classItem.id,
         grade: classItem.grade,
+        name: classItem.name,
         totalResults: classResults.length,
         averageScore: Math.round(averagePercentage),
         passRate: Math.round(passRate),
@@ -186,7 +190,7 @@ export default function Dashboard() {
 
   const classPerformanceData = useMemo(() => {
     return Array.from(classStats.values()).map(stat => ({
-      grade: stat.grade,
+      grade: stat.name ? `${stat.grade}-${stat.name}` : stat.grade,
       averageScore: stat.averageScore,
       passRate: stat.passRate,
     }));
@@ -357,8 +361,8 @@ export default function Dashboard() {
         {/* Class Details */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
           {Array.from(classStats.values()).map((stat) => (
-            <Card key={stat.grade} className="p-4 md:p-6">
-              <h3 className="text-lg font-semibold mb-4">{stat.grade}</h3>
+            <Card key={stat.id} className="p-4 md:p-6">
+              <h3 className="text-lg font-semibold mb-4">{stat.name ? `${stat.grade}-${stat.name}` : stat.grade}</h3>
               <div className="space-y-3">
                 <div className="flex justify-between">
                   <span className="text-sm text-muted-foreground">Students</span>
