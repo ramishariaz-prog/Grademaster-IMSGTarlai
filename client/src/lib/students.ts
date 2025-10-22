@@ -32,7 +32,6 @@ export const GRADE_SECTIONS: Record<string, string[]> = {
 export const EXAM_TYPES = [
   "Term Assessment",
   "Mid-Term",
-  "Spelling Bee",
   "Monthly Assessment",
   "Class Practice Test",
 ];
