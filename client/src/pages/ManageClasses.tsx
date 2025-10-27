@@ -43,10 +43,31 @@ export default function ManageClasses() {
     staleTime: 0,
     select: (data) => {
       // Principals can see all classes, teachers only see their assigned class
-      if (selectedProfile?.teacherRole === "principal") {
-        return data;
+      let filteredData = data;
+      if (selectedProfile?.teacherRole !== "principal") {
+        filteredData = data.filter(c => c.id === selectedProfile?.classId);
       }
-      return data.filter(c => c.id === selectedProfile?.classId);
+      
+      // Sort classes in order: Class 1, Class 2, Class 3A, Class 3B, Class 4A, Class 4B, Class 5A, Class 5B, Class 6, Class 7, Class 8
+      return filteredData.sort((a, b) => {
+        // Extract grade number (e.g., "Class 3" -> 3)
+        const gradeA = parseInt(a.grade.replace('Class ', ''));
+        const gradeB = parseInt(b.grade.replace('Class ', ''));
+        
+        // Sort by grade number first
+        if (gradeA !== gradeB) {
+          return gradeA - gradeB;
+        }
+        
+        // If same grade, sort by section (empty string first, then A, then B)
+        const sectionA = a.name || '';
+        const sectionB = b.name || '';
+        
+        if (sectionA === sectionB) return 0;
+        if (sectionA === '') return -1;
+        if (sectionB === '') return 1;
+        return sectionA.localeCompare(sectionB);
+      });
     },
   });
 
