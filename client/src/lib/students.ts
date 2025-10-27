@@ -21,7 +21,7 @@ export const GRADES = ["Class 1", "Class 2", "Class 3", "Class 4", "Class 5", "C
 export const GRADE_SECTIONS: Record<string, string[]> = {
   "Class 1": [],
   "Class 2": [],
-  "Class 3": [],
+  "Class 3": ["A", "B"],
   "Class 4": ["A"],
   "Class 5": ["A", "B"],
   "Class 6": [],
