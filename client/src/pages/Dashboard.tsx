@@ -52,8 +52,10 @@ export default function Dashboard() {
   });
 
   const { data: allSchoolStudents = [] } = useQuery<any[]>({
-    queryKey: ["/api/students/school", selectedProfile?.school.id],
+    queryKey: ["/api/students/school", selectedProfile?.school.id, classes.map(c => c.id).join(',')],
     queryFn: async () => {
+      if (classes.length === 0) return [];
+      
       const studentPromises = classes.map(async (classItem) => {
         const response = await fetch(`/api/students/class/${classItem.id}`);
         if (!response.ok) return [];
