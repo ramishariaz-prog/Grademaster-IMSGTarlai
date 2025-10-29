@@ -1,0 +1,48 @@
+Admission No.	Date of Admission	Name of Student	Father's Name	Date of Birth	Telephone No.
+5085	23-9-21	Eman Fatima	M. Hanif	1-2-2017	3185334612
+6033	23-5-22	Maham Gul	Peer Gul	21-4-2015	3407714377
+6032	22-5-22	Muqadas	Peer Gul	22-6-2016	-
+6438	26-4-23	Iqra Mushtaq	M. Mushtaq	19-12-2014	348523807
+6064	26-4-23	Nayab Fatima	M. Ilyas	28-4-2013	346538609
+6031	23-5-22	Sakina Gul	Peer Gul	25-8-2017	3407714377
+6431	26-4-23	Manahil Fatima	M. Imran	25-12-2009	3407093062
+6433	26-4-23	Muskan Khan	M. Mushtaq	14-2-2019	3407093062
+6566	17-11-23	Hania Bibi	Jabir Hussain	19-6-2017	3408939304
+6575	2-5-23	Muniba Fatima	Quyum	17-3-2019	3405363167
+6602	15-5-23	Rose Merry	Faryad Masih	2-7-2018	3063370769
+7178	9-8-24	Syeda Khadija	Syed Mehmood	31-12-2016	3105727212
+7181	15-8-24	Zainab Amjad	Amjad Ali	20-3-2017	3181836655
+7174	6-8-24	Hurain Bibi	Syed Bilal	5-12-2018	3135258735
+6445		Urwa Aimal	Shakeel Anjum	23-8-2018	3186729564
+6622	18-6-23	Humma Tayaba	Saeed Ahmed	6-5-2018	3015175398
+6682	16-1-24	Saman Noor	Noor Ahmed	30-10-2015	3189491098
+7003	24-4-24	Rabail Fatima	Usman Asghar	17-6-2017	3199642641
+7005	24-4-24	Anabia Fatima	Shafique Ahmed	18-9-2017	3452391036
+7115	6-5-24	Amna Bibi	Shafique Ahmed	15-12-2017	3452391036
+7210	26-8-24	Ume-Hani	Shazab	8-12-2016	3126908925
+7220	26-8-24	Nabeela Noor	Noor Zad Khan	19-3-2013	3005588947
+7221	3-9-24	Waliha Ijaz	Ejaz Ahmed	13-3-2016	3420008173
+7297	14-9-25	Fiza Noman		28-5-2018	3015575251
+7296	14-4-25	Hurain Rehan	Rehan Inwar	28-5-2018	3013205555
+7386	21-4-25	Naima	Maqbool Hussain	28-3-2017	3165856417
+7397	23-4-25	Anaya Fatima	M. Imran	25-9-2017	3119577886
+7402	23-4-25	Sonia Bibi	Imtiaz Ali	18-10-2016	3464014380
+7405	23-4-25	Esha Fatima	Aqeel Ahmed	5-4-2018	3496961586
+7422		Hoorain Saqib	Saqib Akhtar	16-10-2018	3445440769
+7392	21-4-25	Amna Shakeel	Shakeel Ahmed	1-2-2018	3321515559
+7452	6-5-2025	Emab	Maz-ullah	25-12-2019	-
+7473	6-5-2025	Anabia Naveed	M. Naveed	31-8-2017	
+7472	6-5-2025	Ayesha Fazal	Fazal Sher	27-12-2017	3185081385
+7471		Hoor-ul-Ain	Mir Fasal	1-9-2017	3338404884
+7482	15-5-2025	Rida Fatima	M. Afzal	15-9-2016	
+7470	6-5-2025	Hifza Bin Abbas	M. Zaheer Abbas	5-2-2018	
+7485	15-5-2025	Shamsa	Mushtaq Khan	21-8-2017	
+7459	15-5-2025	Asiya Bibi	Dowda Khan	19-9-2015	
+7490	15-5-2025	Ayesha Bibi	Dowda Khan	22-3-2018	
+7502	16-6-2025	Zainab Fatima	Mirza Awais Masood	22-3-2018	
+7507	4-8-2025	Mahnoor Hafiz	Abdul Hafiz	30-12-2017	
+7519	7-8-2025	Khadija	Shamsuddin	12-7-2017	
+7527	19-8-2025	Nighat Fatima	Hafiz Samiullah	24-1-2018	
+7534	19-8-2025	Malika Waseem	Waseem Saeed	24-1-2018	
+7540	25-8-2025	Wajeeha Zainab	Ali Raza	4-2-2018	
+7520	4-8-2025	Javeria Batool	Rafiq Ahmed	5-6-2018	
