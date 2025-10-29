@@ -1,0 +1,39 @@
+Admission No.	Name of Student	Father's Name	Date of Birth	Telephone No.	Date of Admission
+6051	Ajwa Kaleem	Kaleem	21-05-2014	3159161810	03-06-22
+7224	Minsa Faiz	Faiz Alam	20-02-2014	3467483414	3-9-2024
+4978	Alishba Faisal	M. Faisal	26-08-2016	3151537165	16-10-2020
+6014	Nayab Fatima	M. Ilyas	25-07-2017	3475437337	23-5-22
+6374	Zufeshan Karim	M. Babar Ahmad	35-12-2016	3197513850	19-10-22
+6035	Anaya Yousaf	M. Yousaf	15-09-2017	3405985517	23-05-22
+6047	Abeer Fatima	Irfan Ali	21-10-2018	3405985517	23-05-22
+6021	Anaya Choudhary	Rafaqat Hussain	25-10-2006	3154685147	23-05-22
+6022	Aiman Jibran	M. Jibran	02-08-2017	3157173882	23-05-22
+6419	Amna Riaz	Riaz Hussain	07-06-2015	333333655	12-01-23
+6349	Dua Bibi	Irshad Ahmed	20-12-2015	3200908253	10-10-22
+6012	Dua Fatima Ehsan	Ehsan Ul Haq	03-09-2018	3120777916	23-05-22
+6043	Eman Bibi	Bahar Ali	22-10-2011	3336661957	23-05-22
+5028	Hajra Qadeer	M. Qadeer	08-08-2017	2125148799	09-08-21
+6011	Hajra Bibi	Kamran Ismail	10-07-2018	3155772619	23-05-22
+6030	Rukhsar Gul	Peer Gul Khan	27-12-2013	3407714377	23-05-22
+6026	Samabil Nadeem	M. Nadeem	02-02-2018	3189757731	23-05-22
+6437	Hadia Naseem	M. Naseem	16-12-2015	3425341540	26-4-23
+6560	Mediha Bibi	A. Naseer Ahmed	09-05-2019	3445605827	02-05-23
+6573	Mahnoor Fatima	Abdul Qayyum	08-01-2018	3317770781	02-05-23
+6663	Dua Fatima (Noman)	Noman Shakoor	18-12-2015	3365621712	18-6-23
+7007	Anaya Batool	M. Zubair	03-10-2015	3315667601	24-4-24
+7008	Asia Gul	Aftab Ahmed	02-09-2016	3105052837	24-4-24
+7000	Narjis Fatima	Syed Fetheer	17-05-2016	3161571124	24-4-24
+7114	Malaika Hassan	Mehmood-ul-Hassan	02-04-2017	3165844113	24-4-24
+7228	Aliya Bilal	M. Bilal	28-05-2015	3165844113	03-09-24
+7230	Momina Javed	M. Javed	15-03-2016	3195376817	09-09-24
+7249	Rafia Maqsood	Maqsood Javed	05-09-2017	303501792	13-10-24
+7269	Rafia Irfan	Irfan Munir	25-06-2015	303501792	17-11-24
+7014	Abeera Usman	M. Usman Shabir	01-09-2018	3495052807	26-04-24
+7298	Mahnoor Hafiz	Abdul Hafiz	22-03-2018	3175272103	14-4-25
+7300	Muskan Habib	Habib ur Rehman			
+7447	Romaisa Hassan	Rehan Hassan	13-10-2015	313569939	14-4-25
+7500	Ayesha Bibi	Zahid Tanveer	05-10-2018	300434913	03-06-25
+7515	Shanza Arif	M. Arif	02-03-2018		4-8-25
+7512	Abiha Fatima	Rafaqat 	19-06-2013		7-8-25
+7518	Ayesha Gul	Momin Khan	03-02-2015		15-09-25
+7554	Ayesha Noor	Ashfiq Khan	05-09-2016		-
